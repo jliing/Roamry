@@ -12,6 +12,7 @@ import {
   User,
 } from 'lucide-react';
 import React from 'react';
+import { Link } from 'react-router';
 import ToggleSwitch from '../components/Settings/ToggleSwitch';
 import { SUPPORTED_LANGUAGES, useTranslation } from '../i18n';
 import { IDP_LOGIN_URL, useLogin } from './login/useLogin';
@@ -21,6 +22,7 @@ import { heading as headingOf, submitLabel } from './login/loginModel';
 import MfaCodeStep from './login/MfaCodeStep';
 import { LANGUAGE_CORNER_CLASS } from './login/languageCorner';
 import PasswordChecklist from '../components/shared/PasswordChecklist';
+import { EXPLORE_COPY, EXPLORE_PATH, getExploreLanguage } from './publicExplore/exploreCopy';
 
 /** Fixed so the sky does not reshuffle on every render. */
 const STARFIELD = [
@@ -1201,6 +1203,11 @@ export default function LoginPage(): React.ReactElement {
               <Plane size={18} />
               {t('login.demoHint')}
             </button>
+          )}
+          {mode === 'login' && !mfaStep && !passwordChangeStep && !redirectScreen && !configWait && (
+            <Link className="mt-5 block text-center text-caption font-medium text-accent-on underline" to={EXPLORE_PATH}>
+              {EXPLORE_COPY[getExploreLanguage(language)].title}
+            </Link>
           )}
         </div>
       </div>

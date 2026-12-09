@@ -10,13 +10,13 @@ Use a Node.js version supported by [package.json](package.json) and install from
 
 ```sh
 npm ci
-npm run dev
+NODE_OPTIONS=--max-old-space-size=4096 npm run dev
 ```
 
 The dev client listens on port 5173. Open the guest map at `http://localhost:5173/public/explore` or sign in to exercise the inherited trip workflows.
 
 ```sh
-npm run build
+NODE_OPTIONS=--max-old-space-size=4096 npm run build
 npm test
 npm run test:ci-scripts
 ```
