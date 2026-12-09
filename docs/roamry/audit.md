@@ -54,6 +54,8 @@ The baseline tracks 14,887 paths across the client, server, shared contracts,
 native projects, standalone SDK, deployment files and upstream guides. The
 guest map is loaded as a route chunk. It defers the existing map renderer until
 the route is opened and keeps device coordinates in memory for that visit.
+The Phase 1 production web build precached 473 entries (about 61 MiB).
+Measure the first-install cost on mobile before setting a production budget.
 
 The npm advisory snapshot on 2026-12-09 returned these package counts. They
 reflect the registry's report at audit time and can change independently of

@@ -69,7 +69,7 @@ const malay: ExploreCopy = {
 
 export const EXPLORE_PATH = '/public/explore';
 export const EXPLORE_COPY = { en: english, zh: chinese, ms: malay };
-export type ExploreLanguage = keyof typeof EXPLORE_COPY;
+type ExploreLanguage = keyof typeof EXPLORE_COPY;
 
 export function getExploreLanguage(language: string, requested?: string | null): ExploreLanguage {
   if (requested === 'en' || requested === 'zh' || requested === 'ms') return requested;
