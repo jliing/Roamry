@@ -7,7 +7,7 @@ name: Security Scan
 # overrides, which a regenerated lockfile keeps.
 #
 #   - npm-audit reads the lockfile only, so it runs in seconds on every PR
-#     and push into dev and main. It audits what the image installs (the
+#     and push into develop, dev and main. It audits what the image installs (the
 #     server and shared workspaces without dev dependencies) and the
 #     standalone plugin-sdk.
 #   - scout scans the built image, base image packages included. It needs
@@ -16,9 +16,9 @@ name: Security Scan
 #     docker job, which a red scan cannot hide.
 on:
   pull_request:
-    branches: [main, dev]
+    branches: [main, dev, develop]
   push:
-    branches: [main, dev]
+    branches: [main, dev, develop]
 
 permissions:
   contents: read

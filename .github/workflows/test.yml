@@ -5,8 +5,8 @@ permissions:
 
 # The repo's test/quality CI and SonarQube Cloud analysis in one workflow, so
 # each test suite runs once per event instead of once for the old test.yml and
-# once more for Sonar's coverage. Pushes to dev and main produce branch
-# analysis; pull requests get PR analysis with decoration on the PR itself
+# once more for Sonar's coverage. Pushes to develop, dev and main produce
+# branch analysis; pull requests get PR analysis with decoration on the PR itself
 # (the scanner picks the context up from the Actions environment).
 #
 # Job names read "<Area> <what>[ <variant>][ i/n]", the area one of Changes,
@@ -156,9 +156,9 @@ permissions:
 # one that lands on its own.
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, develop]
   pull_request:
-    branches: [main, dev]
+    branches: [main, dev, develop]
   workflow_dispatch:
 
 # A newer push to the same branch/PR supersedes the running one — cancel it

@@ -1,46 +1,28 @@
-# Contributing to TREK
+# Contributing to Roamry
 
-Thanks for your interest in contributing! Please read these guidelines before opening a pull request.
+Create focused changes from `develop` and open pull requests back to `develop`. Use a draft for work still being verified. Record the user-visible behavior, test commands and results, provider or data-license changes, and linked GitHub issue when available. Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages.
 
-## Ground Rules
+Keep existing installations and data compatible. Carry forward upstream attribution and write tests for changed behavior. See [AGENTS.md](AGENTS.md) for repository rules and [CLAUDE.md](CLAUDE.md) for the inherited code structure and test gates.
 
-1. **Ask in Discord first** — Before writing any code, pitch your idea in the `#github-pr` channel on our [Discord server](https://discord.gg/NhZBDSd4qW). We'll let you know if the PR is wanted and give direction. PRs that show up without prior discussion will be closed
-2. **One change per PR** — Keep it focused. Don't bundle unrelated fixes or refactors
-3. **No breaking changes** — Backwards compatibility is non-negotiable
-4. **Target the `dev` branch** — All PRs must be opened against `dev`, not `main`. Exception: PRs that only modify files under `wiki/` may target any branch
-5. **Match the existing style** — No reformatting, no linter config changes, no "while I'm here" cleanups
-6. **Tests** — Your changes must include tests. The project maintains 80%+ coverage; PRs that drop it will be closed
-7. **Branch up to date** — Your branch must be [up to date with `dev`](https://github.com/liketrek/TREK/wiki/Development-environment#3-keep-your-fork-up-to-date) before submitting a PR
+## Local development
 
-## Pull Requests
+Use a Node.js version supported by [package.json](package.json) and install from the checked-in npm lockfile.
 
-### Your PR should include:
-
-- **Summary** — What does this change and why? (1-3 bullet points)
-- **Test plan** — How did you verify it works?
-- **Linked issue** — Reference the issue (e.g. `Fixes #123`)
-
-### Your PR will be closed if it:
-
-- Wasn't discussed and approved in `#github-pr` on Discord first
-- Introduces breaking changes
-- Adds unnecessary complexity or features beyond scope
-- Reformats or refactors unrelated code
-- Adds dependencies without clear justification
-
-### Commit messages
-
-Use [conventional commits](https://www.conventionalcommits.org/):
-
-```
-fix(maps): correct zoom level on Safari
-feat(budget): add CSV export for expenses
+```sh
+npm ci
+npm run dev
 ```
 
-## Development Environment
+The dev client listens on port 5173. Open the guest map at `http://localhost:5173/public/explore` or sign in to exercise the inherited trip workflows.
 
-See the [Developer Environment page](https://github.com/liketrek/TREK/wiki/Development-environment) for more information on setting up your development environment.
+```sh
+npm run build
+npm test
+npm run test:ci-scripts
+```
 
-## More Details
+Run a focused package test with `npm run test --workspace=client -- <test-path>`. Build shared first when running client or server commands independently. The [upstream developer guide](https://github.com/liketrek/TREK/wiki/Development-environment) covers optional services and the container setup.
 
-See the [Contributing wiki page](https://github.com/liketrek/TREK/wiki/Contributing) for the full tech stack, architecture overview, and detailed guidelines.
+## Upstream contributions
+
+Use [TREK's contributing guide](https://github.com/liketrek/TREK/blob/main/CONTRIBUTING.md) when proposing a change to TREK. Roamry's development branch and release process apply to this fork.
