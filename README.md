@@ -1,3 +1,19 @@
+# Roamry
+
+**Collect moments, not miles.**
+
+Roamry is an open-source travel app based on [TREK](https://github.com/liketrek/TREK). The first development milestone gives guests a world map with opt-in location, while the signed-in app keeps TREK's trip planning, sharing and travel journal workflows.
+
+- Open `/public/explore` on a running Roamry instance to explore the map without an account.
+- See the [roadmap](ROADMAP.md), [source audit](docs/roamry/audit.md), [provider research](docs/roamry/providers.md), and [changelog](CHANGELOG.md).
+- For local development, follow [CONTRIBUTING.md](CONTRIBUTING.md). The guides below describe the inherited TREK application and link to upstream releases, infrastructure, and mobile listings.
+
+Roamry derives from TREK and is distributed under [AGPL-3.0](LICENSE). See [third-party data attributions](NOTICE.md) and the [upstream trademark policy](TRADEMARKS.md).
+
+---
+
+## Upstream TREK documentation
+
 <div align="center">
 
 <picture>

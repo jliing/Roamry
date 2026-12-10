@@ -1,0 +1,288 @@
+.public-explore {
+  /* Roamry's guest route uses its own palette. Semantic tokens stay scoped to this page. */
+  --bg-primary: #f8f4e9;
+  --bg-card: #fffdf6;
+  --text-primary: #273b32;
+  --text-secondary: #53665b;
+  --border-primary: #d4dace;
+  --accent: #315a46;
+  --accent-hover: #244534;
+  --accent-text: #fffdf6;
+  --accent-subtle: #dce8d6;
+  --paper-stamp: #873e33;
+  --paper-shadow: #25392a1a;
+  --map-background: #dbe8ea;
+
+  min-block-size: 100dvh;
+  padding-inline: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  padding-block-start: env(safe-area-inset-top);
+  padding-block-end: env(safe-area-inset-bottom);
+  background-color: var(--bg-primary);
+  background-image: radial-gradient(var(--paper-shadow) 0.6px, transparent 0.6px);
+  background-size: 8px 8px;
+  color: var(--text-primary);
+  color-scheme: light;
+  font-family: 'Geist Sans', system-ui, sans-serif;
+}
+
+.public-explore[data-theme='dark'] {
+  --bg-primary: #182521;
+  --bg-card: #23332c;
+  --text-primary: #f6f0e4;
+  --text-secondary: #c6d4ca;
+  --border-primary: #53655b;
+  --accent: #b9d3aa;
+  --accent-hover: #d5e6cc;
+  --accent-text: #182521;
+  --accent-subtle: #37483c;
+  --paper-stamp: #eba993;
+  --paper-shadow: #cabba226;
+  --map-background: #202c33;
+
+  color-scheme: dark;
+}
+
+.public-explore__header,
+.public-explore__layout,
+.public-explore__footer {
+  max-inline-size: 82rem;
+  margin-inline: auto;
+}
+
+.public-explore__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding-block: 1.15rem;
+  border-block-end: 1px solid var(--border-primary);
+}
+
+.public-explore__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.public-explore__brand-mark {
+  display: grid;
+  inline-size: 2.4rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px dashed currentColor;
+  border-radius: 50%;
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+  transform: rotate(-12deg);
+}
+
+.public-explore__header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.public-explore__header-actions select,
+.public-explore__icon-button,
+.public-explore__sign-in {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 0.7rem;
+  border: 1px solid var(--border-primary);
+  border-radius: 0.65rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.public-explore__icon-button {
+  min-inline-size: 2.75rem;
+}
+
+.public-explore__sign-in {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.public-explore__header-actions > :hover,
+.public-explore__map-actions button:hover {
+  background: var(--accent-subtle);
+}
+
+.public-explore :is(a, button, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.public-explore__layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.95fr) minmax(0, 2.6fr);
+  align-items: center;
+  gap: clamp(1.25rem, 3.4vw, 3.5rem);
+  padding-block: clamp(1.5rem, 5vh, 4rem);
+}
+
+.public-explore__intro {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 0.9rem;
+}
+
+.public-explore__tagline {
+  color: var(--paper-stamp);
+  font-family: Georgia, serif;
+  font-size: 1.125rem;
+  font-style: italic;
+}
+
+.public-explore__intro h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(2.5rem, 5.2vw, 5.25rem);
+  font-weight: 600;
+  line-height: 1.03;
+  letter-spacing: -0.065em;
+  overflow-wrap: anywhere;
+}
+
+.public-explore__intro h1:lang(zh) {
+  letter-spacing: -0.025em;
+}
+
+.public-explore__directions {
+  max-inline-size: 30ch;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.public-explore__locate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-block-size: 3rem;
+  padding-inline: 1.1rem;
+  border-radius: 0.75rem;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.public-explore__locate:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.public-explore__locate:disabled {
+  cursor: wait;
+}
+
+.public-explore__privacy,
+.public-explore__location-status {
+  max-inline-size: 40ch;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.public-explore__location-status {
+  color: var(--paper-stamp);
+}
+
+.public-explore__location-status:empty {
+  margin-block-start: -0.9rem;
+}
+
+.public-explore__map-frame {
+  position: relative;
+  isolation: isolate;
+  min-inline-size: 0;
+  padding: 0.55rem;
+  border: 1px solid var(--border-primary);
+  border-radius: 1.3rem;
+  background: var(--bg-card);
+  box-shadow: 0 16px 32px var(--paper-shadow);
+}
+
+.public-explore__map {
+  inline-size: 100%;
+  block-size: clamp(27rem, 68vh, 44rem);
+  z-index: 0;
+  border-radius: 0.85rem;
+  background: var(--map-background);
+}
+
+.public-explore__location-marker {
+  fill: var(--accent);
+  stroke: var(--bg-card);
+}
+
+.public-explore__map-actions {
+  position: absolute;
+  inset-block-start: 1.2rem;
+  inset-inline-end: 1.2rem;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--border-primary);
+  border-radius: 0.65rem;
+  background: var(--bg-card);
+  box-shadow: 0 4px 12px var(--paper-shadow);
+}
+
+.public-explore__map-actions button {
+  display: grid;
+  inline-size: 2.75rem;
+  aspect-ratio: 1;
+  place-items: center;
+}
+
+.public-explore__map-actions button + button {
+  border-block-start: 1px solid var(--border-primary);
+}
+
+.public-explore__map-actions button:focus-visible {
+  outline-offset: -3px;
+}
+
+.public-explore__footer {
+  padding-block: 0.7rem 1.3rem;
+  border-block-start: 1px solid var(--border-primary);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-align: end;
+}
+
+.public-explore__footer a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+@media (max-width: 48rem) {
+  .public-explore__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .public-explore__intro {
+    gap: 0.65rem;
+  }
+
+  .public-explore__directions,
+  .public-explore__privacy {
+    max-inline-size: 58ch;
+  }
+
+  .public-explore__location-status:empty {
+    margin-block-start: -0.65rem;
+  }
+
+  .public-explore__map {
+    block-size: clamp(20rem, 54vh, 35rem);
+  }
+}

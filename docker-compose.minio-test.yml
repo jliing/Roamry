@@ -1,9 +1,6 @@
 # Manual, license-gated live-provider test for the env-gated S3 driver
-# contract suite, for local/operator use. CI runs this exact suite for
-# same-repo pull requests, via the MINIO_LICENSE_KEY repo secret (see
-# .github/workflows/test.yml's s3-contract job) — this compose file stays
-# the manual procedure for local runs and for fork PRs, which don't get
-# repo secrets and so still need it run by hand.
+# contract suite, for operators who want to verify AIStor specifically.
+# The Server S3 CI job runs this suite against SeaweedFS without repo secrets.
 #
 # MinIO fully dropped the community line (quay.io/minio/minio gets no
 # further updates). The maintained successor is AIStor

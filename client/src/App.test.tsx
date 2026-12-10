@@ -23,6 +23,7 @@ vi.mock('./pages/SettingsPage', () => ({ default: () => <div>Settings</div> }))
 vi.mock('./pages/VacayPage', () => ({ default: () => <div>Vacay</div> }))
 vi.mock('./pages/AtlasPage', () => ({ default: () => <div>Atlas</div> }))
 vi.mock('./pages/SharedTripPage', () => ({ default: () => <div>SharedTrip</div> }))
+vi.mock('./pages/PublicExplorePage', () => ({ default: () => <h1>Explore the world</h1> }))
 vi.mock('./pages/InAppNotificationsPage.tsx', () => ({ default: () => <div>Notifications</div> }))
 
 // Prevent WebSocket side effects from the notification listener
@@ -91,6 +92,14 @@ describe('RootRedirect', () => {
     expect(document.querySelector('.animate-spin')).toBeInTheDocument()
     expect(screen.queryByText('Login')).not.toBeInTheDocument()
   })
+})
+
+it('opens the public world map for a visitor without a session', async () => {
+  seedAuth({ isAuthenticated: false })
+  renderApp('/public/explore')
+  expect(await screen.findByRole('heading', { name: 'Explore the world' })).toBeInTheDocument()
+  expect(currentPath()).toBe('/public/explore')
+  expect(useAuthStore.getState().loadUser).not.toHaveBeenCalled()
 })
 
 // ── RootRedirect — startup destination ────────────────────────────────────────

@@ -43,6 +43,7 @@ describe('LoginPage', () => {
         expect(screen.getByPlaceholderText(EMAIL_PLACEHOLDER)).toBeInTheDocument();
       });
       expect(screen.getByPlaceholderText(PASSWORD_PLACEHOLDER)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Explore the world' })).toHaveAttribute('href', '/public/explore');
     });
   });
 
