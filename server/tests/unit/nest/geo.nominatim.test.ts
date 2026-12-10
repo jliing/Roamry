@@ -122,6 +122,36 @@ describe('nominatimFetch', () => {
     expect(fetchMock.mock.calls[0][1].signal).toBeUndefined();
   });
 
+  it('stops a guest request in the queue when its deadline expires', async () => {
+    await drain(() => nominatimFetch('search', new URLSearchParams({ q: 'seed' })));
+
+    const deadline = new AbortController();
+    const queued = nominatimFetch('search', new URLSearchParams({ q: 'guest' }), {
+      lane: 'background',
+      signal: deadline.signal,
+    });
+    deadline.abort();
+    await expect(queued).rejects.toThrow('aborted while waiting');
+    await vi.runAllTimersAsync();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the validated operator endpoint even if config changes during the wait', async () => {
+    await drain(() => nominatimFetch('search', new URLSearchParams({ q: 'seed' })));
+    const queued = nominatimFetch('search', new URLSearchParams({ q: 'guest' }), {
+      lane: 'background',
+      baseUrl: new URL('https://geo.example.com/geocoding/'),
+      redirect: 'error',
+    });
+    vi.stubEnv('NOMINATIM_URL', 'https://nominatim.openstreetmap.org');
+    await vi.runAllTimersAsync();
+    await queued;
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      'https://geo.example.com/geocoding/search?q=guest',
+      expect.objectContaining({ redirect: 'error' }),
+    );
+  });
+
   it('GEO-006: a background call yields its slot to an interactive one', async () => {
     await drain(() => nominatimFetch('search', new URLSearchParams({ q: 'seed' })));
 

@@ -123,6 +123,9 @@ export const PUBLIC_ROUTE_ALLOW_LIST: string[] = [
   'FeedsPublicController.userFeed',
   // The download link carries its own short-lived token.
   'FilesDownloadController.download',
+  // Opt-in geocoding without access to accounts or private places.
+  'GuestPlaceSearchController.search',
+  'GuestPlaceSearchController.status',
   'HelpController.asset',
   'HelpController.index',
   'HelpController.page',

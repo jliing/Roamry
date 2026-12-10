@@ -11,6 +11,7 @@ Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/
 
 ## 2. Public MVP
 
+- First review step adds submit-only guest search via an operator-configured Nominatim service. Keep public enablement behind provider and release checks.
 - Add provider-backed global place search, nearby discovery and categories for attractions, food, nightlife, shopping and outdoors. Preserve source IDs, attribution, conservative deduplication, provider switching, bounded cache and request budgets. Show popularity with the named evidence and a date window.
 - Let guests select verified stops and request a computed route. Display distance, estimated travel time and mode per leg. Keep private trips, saved locations and journals behind the existing session and ownership checks.
 - Add current conditions, hourly precipitation probability and forecast for a selected location. Label observation or model validity time and forecast time separately. Start with a static presentation and explicit unavailable states. Add motion that can be switched off and respects reduced-motion preferences.

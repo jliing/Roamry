@@ -1,3 +1,4 @@
+import type { GuestPlace } from '@trek/shared';
 import type { Map } from 'leaflet';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -25,9 +26,12 @@ export function usePublicExplore() {
   const dark = theme ? theme === 'dark' : systemDark;
   const [map, setMap] = useState<Map | null>(null);
   const [position, setPosition] = useState<GeoPosition | null>(null);
+  const [selectedPlace, setSelectedPlace] = useState<GuestPlace | null>(null);
+  const [cameraTarget, setCameraTarget] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<GeoOnceErrorCode | null>(null);
   const mounted = useRef(false);
+  const cameraRequest = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
@@ -52,15 +56,25 @@ export function usePublicExplore() {
   }, [copy.title]);
 
   useEffect(() => {
-    if (map && position) map.setView([position.lat, position.lng], 14, { animate: false });
-  }, [map, position]);
+    if (map && cameraTarget) map.setView(cameraTarget, 14, { animate: false });
+  }, [map, cameraTarget]);
+
+  function selectPlace(place: GuestPlace) {
+    cameraRequest.current++;
+    setSelectedPlace(place);
+    setCameraTarget([place.lat, place.lng]);
+  }
 
   async function locate() {
+    const request = ++cameraRequest.current;
     setLocating(true);
     setLocationError(null);
     try {
       const fix = await getCurrentPositionOnce();
-      if (mounted.current) setPosition(fix);
+      if (mounted.current) {
+        setPosition(fix);
+        if (request === cameraRequest.current) setCameraTarget([fix.lat, fix.lng]);
+      }
     } catch (error) {
       if (mounted.current) setLocationError(error instanceof GeoOnceError ? error.code : 'unavailable');
     } finally {
@@ -87,6 +101,8 @@ export function usePublicExplore() {
     map,
     setMap,
     position,
+    selectedPlace,
+    selectPlace,
     locating,
     locationError,
     locate,
