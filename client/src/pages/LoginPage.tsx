@@ -358,7 +358,7 @@ export default function LoginPage(): React.ReactElement {
                 background: 'white',
                 opacity: s.opacity,
                 top: `${s.top}%`,
-                left: `${s.left}%`,
+                left: `${s.xPercent}%`,
                 animationDelay: `${s.delay}s`,
               }}
             />
