@@ -1409,11 +1409,12 @@ jobs:
     name: 'Sonar'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    # Fork PRs and Dependabot runs don't receive SONAR_TOKEN, so skip the scan
-    # rather than fail it. The release pull request mirrors the push run, whose
-    # scan already covers dev, so it skips the scan too.
+    # sonar-project.properties points to TREK's SonarCloud project.
+    # Only the upstream repository has access to scan it. Its fork PRs,
+    # Dependabot runs and mirrored release PRs also skip the scan.
     if: >-
       needs.changes.outputs.mirror != 'true' &&
+      github.repository == 'liketrek/TREK' &&
       github.actor != 'dependabot[bot]' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     # Coverage jobs failing must stop the scan: a missing lcov file would make
