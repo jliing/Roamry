@@ -68,6 +68,10 @@ the lockfile.
 | Server and shared workspaces with development dependencies omitted | 6 | 3 | 1 |
 | Standalone SDK with development dependencies omitted | 0 | 0 | 0 |
 
+The CI repair raised the cross-spawn, DOMPurify and ws dependency floors.
+The server and shared runtime audit then reported six moderate findings and
+zero high or critical findings. The standalone SDK remained at zero.
+
 Treat high and critical findings in release inputs as deployment work. Check
 their actual presence in the browser and server artifacts, apply compatible
 updates, and rerun the advisory and regression checks. The Phase 1 change

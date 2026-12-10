@@ -41,7 +41,7 @@ permissions:
 #                            only), then a slice of the lane (every suite that
 #                            boots the app on the real database module, plus
 #                            PARITY-PG and the write lock; vitest.pg.config.ts)
-#   Server S3                the storage driver against MinIO
+#   Server S3                the storage driver against SeaweedFS
 #   Client types             typecheck and the strict ratchet
 #   Client checks            the page pattern and the source ratchets (RTL,
 #                            size, Prettier, layers, offline path,
@@ -778,15 +778,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     needs: changes
-    # Fork PRs don't get repo secrets, so MINIO_LICENSE_KEY would be empty and
-    # the AIStor container would fail to boot. A run Dependabot triggers gets
-    # only Dependabot secrets, so its PRs (same repo, not a fork) hit the same
-    # wall. Pushes and manual dispatches by anyone else do have secrets, so
-    # only those two are filtered out.
-    if: >-
-      needs.changes.outputs.code == 'true' &&
-      github.actor != 'dependabot[bot]' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: needs.changes.outputs.code == 'true'
 
     steps:
       - uses: actions/checkout@v6
@@ -801,32 +793,16 @@ jobs:
         # the same step in server-tests.
         run: node -e "require('@swc/core').transformSync('let a = 1')"
 
-      - name: Write MinIO license
-        run: printf '%s' "${{ secrets.MINIO_LICENSE_KEY }}" > minio-licence.key
-
-      - name: Start MinIO
-        # `services:` can't pass the `server /data --license ...` command to
-        # the AIStor image, so it starts via docker run. 127.0.0.1 endpoint is
-        # load-bearing: aws-lite picks path-style only for IP/localhost hosts,
-        # which is all stock MinIO/AIStor speaks.
+      - name: Fetch the pinned S3 test server
         run: |
-          docker run -d --name minio -p 127.0.0.1:9000:9000 \
-            -v "$PWD/minio-licence.key:/minio.license:ro" \
-            -e MINIO_ROOT_USER=trekci -e MINIO_ROOT_PASSWORD=trekci-secret \
-            quay.io/minio/aistor/minio:RELEASE.2026-08-07T18-34-35Z server /data --license /minio.license
-
-      - name: Wait for MinIO
-        # curl was removed from the AIStor image — poll from the runner instead.
-        # 60 x 2s gives a wider margin on cold runners than the 30 x 1s the
-        # pre-6fbff835 job used.
-        run: |
-          for _ in $(seq 1 60); do
-            curl -sf http://127.0.0.1:9000/minio/health/live && exit 0
-            sleep 2
-          done
-          echo "MinIO never became healthy" >&2
-          docker logs minio >&2
-          exit 1
+          fixture="$RUNNER_TEMP/seaweedfs"
+          mkdir -p "$fixture/data"
+          curl -fsSL --retry 3 --max-time 120 \
+            https://github.com/seaweedfs/seaweedfs/releases/download/4.57/linux_amd64.tar.gz \
+            -o "$fixture/weed.tar.gz"
+          printf '%s  %s\n' e20d33496bb982551add00186127794731c61933f49d50e3c37ffbc80853cee9 \
+            "$fixture/weed.tar.gz" | sha256sum --check
+          tar -xzf "$fixture/weed.tar.gz" -C "$fixture" weed
 
       - name: Run the S3 driver contract suite
         # No --coverage: the src/nest/storage/** 94/84/97/94 pin must keep
@@ -837,7 +813,28 @@ jobs:
           TREK_TEST_S3_BUCKET: trek-test
           TREK_TEST_S3_ACCESS_KEY_ID: trekci
           TREK_TEST_S3_SECRET_ACCESS_KEY: trekci-secret
-        run: cd server && npx vitest run tests/unit/nest/storage/s3.driver.contract.test.ts
+        run: |
+          fixture="$RUNNER_TEMP/seaweedfs"
+          AWS_ACCESS_KEY_ID="$TREK_TEST_S3_ACCESS_KEY_ID" \
+            AWS_SECRET_ACCESS_KEY="$TREK_TEST_S3_SECRET_ACCESS_KEY" \
+            "$fixture/weed" mini -dir="$fixture/data" -ip=127.0.0.1 -ip.bind=127.0.0.1 \
+              -master.telemetry=false -s3.port=9000 > "$fixture/server.log" 2>&1 &
+          s3_pid=$!
+          trap 'kill "$s3_pid" 2>/dev/null || true' EXIT
+
+          for _ in $(seq 1 60); do
+            if curl -sf --max-time 2 --aws-sigv4 aws:amz:us-east-1:s3 \
+              --user "$TREK_TEST_S3_ACCESS_KEY_ID:$TREK_TEST_S3_SECRET_ACCESS_KEY" \
+              "$TREK_TEST_S3_ENDPOINT/" | grep -q ListAllMyBucketsResult; then
+              cd server
+              npx vitest run tests/unit/nest/storage/s3.driver.contract.test.ts
+              exit
+            fi
+            sleep 2
+          done
+          echo "The S3 test server never accepted a signed request" >&2
+          cat "$fixture/server.log" >&2
+          exit 1
 
   client-types:
     name: 'Client types'
