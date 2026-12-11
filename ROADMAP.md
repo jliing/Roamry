@@ -26,3 +26,9 @@ Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/
 ## Release gates
 
 Every stage requires CI for its changed surfaces and observable provider-failure behavior. Before public deployment, verify authorization and rate limits, ownership checks, data retention and provider terms. Review public endpoints, paid providers, license conflicts, major architecture changes and irreversible changes with the maintainer before proceeding. Track [GitHub pull requests](https://github.com/jliing/Roamry/pulls), [issues](https://github.com/jliing/Roamry/issues), and [change history](CHANGELOG.md).
+
+## Durable guest preview
+
+The separate static preview packages the OpenFreeMap world map, a GeoNames city index, Open-Meteo current and hourly weather, and a local travel journal. It provides a private entry that does not rely on the development machine staying awake. See the [preview source and build](preview/README.md).
+
+Next implementation task is to add a route-planning panel with two verified map stops. Use the existing Valhalla integration in TREK against an operator-approved endpoint. Preserve route geometry, engine distance and duration, and source identity. Label unavailable routing and live transport directly. Add an end-to-end test for a successful computed leg and for provider unavailability before adding an AI itinerary layer.
