@@ -300,6 +300,7 @@ export function deriveIntegrations(raw: RawEnv) {
     nominatimUrl: stripTrailingSlashes(raw.NOMINATIM_URL?.trim() || 'https://nominatim.openstreetmap.org'),
     /** The operator runs a geocoder of their own, so search and reverse stay on it instead of going to Photon. */
     nominatimOwn: Boolean(raw.NOMINATIM_URL?.trim()),
+    guestPlaceSearch: parseBool(raw.ROAMRY_GUEST_PLACE_SEARCH) === true,
     overpassUrl: raw.OVERPASS_URL,
     // Longer than the `[timeout:20]` the query itself carries, or we abort an answer the
     // mirror was still allowed to be working on. See OVERPASS_QUERY_TIMEOUT_S.

@@ -460,8 +460,11 @@ export function applyGlobalMiddleware(
         } else if (res.statusCode >= 400) {
           logWarn(`${req.method} ${req.path} ${res.statusCode} ${ms}ms ip=${req.ip}`);
         }
-        const q = Object.keys(req.query).length ? ` query=${JSON.stringify(redact(req.query))}` : '';
-        const b = req.body && Object.keys(req.body).length ? ` body=${JSON.stringify(redact(req.body))}` : '';
+        // Guest searches can contain home addresses or other personal locations.
+        const guestSearch = /^\/api\/roamry\/guest\/places\/search\/?$/i.test(req.path);
+        const q = !guestSearch && Object.keys(req.query).length ? ` query=${JSON.stringify(redact(req.query))}` : '';
+        const b =
+          !guestSearch && req.body && Object.keys(req.body).length ? ` body=${JSON.stringify(redact(req.body))}` : '';
         logDebug(`${req.method} ${req.path} ${res.statusCode} ${ms}ms ip=${req.ip}${q}${b}`);
       }),
     );

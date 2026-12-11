@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import ContainerResizeWatcher from '../components/Map/ContainerResizeWatcher';
 import { VectorBasemap } from '../components/Map/VectorBasemap';
 import { MAP_MAX_ZOOM, OFM_DARK, OFM_POSITRON } from '../constants/mapDefaults';
+import GuestPlaceSearch from './publicExplore/GuestPlaceSearch';
 import './publicExplore/publicExplore.css';
 import { usePublicExplore } from './publicExplore/usePublicExplore';
 
@@ -18,6 +19,8 @@ export default function PublicExplorePage() {
     map,
     setMap,
     position,
+    selectedPlace,
+    selectPlace,
     locating,
     locationError,
     locate,
@@ -74,6 +77,12 @@ export default function PublicExplorePage() {
           </p>
           <h1>{copy.title}</h1>
           <p className="public-explore__directions">{copy.directions}</p>
+          <GuestPlaceSearch
+            key={selectedLanguage}
+            language={selectedLanguage}
+            selectedId={selectedPlace?.id}
+            onSelect={selectPlace}
+          />
           <button type="button" className="public-explore__locate" disabled={locating} onClick={() => void locate()}>
             <LocateFixed size={20} aria-hidden="true" />
             {locating ? copy.locating : copy.locate}
@@ -104,6 +113,14 @@ export default function PublicExplorePage() {
                 radius={8}
                 interactive={false}
                 pathOptions={{ className: 'public-explore__location-marker', fillOpacity: 1, weight: 3 }}
+              />
+            )}
+            {selectedPlace && (
+              <CircleMarker
+                center={[selectedPlace.lat, selectedPlace.lng]}
+                radius={9}
+                interactive={false}
+                pathOptions={{ className: 'public-explore__place-marker', fillOpacity: 1, weight: 3 }}
               />
             )}
           </MapContainer>

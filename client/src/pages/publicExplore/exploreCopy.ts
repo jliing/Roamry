@@ -18,6 +18,18 @@ const english = {
   source: 'Source code',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
+  search: {
+    label: 'Find a place',
+    submit: 'Search',
+    loading: 'Searching…',
+    invalid: 'Enter a valid place name.',
+    busy: 'Place search is busy. Try again shortly.',
+    unavailable: 'Place search is unavailable.',
+    empty: 'No places found.',
+    found: 'Choose a place to show it on the map.',
+    privacy: 'The place search provider receives your search text and language.',
+    credit: '© OpenStreetMap contributors',
+  },
 };
 
 type ExploreCopy = typeof english;
@@ -42,6 +54,18 @@ const chinese: ExploreCopy = {
   source: '源代码',
   zoomIn: '放大',
   zoomOut: '缩小',
+  search: {
+    label: '查找地点',
+    submit: '搜索',
+    loading: '正在搜索…',
+    invalid: '请输入有效的地名。',
+    busy: '地点搜索繁忙，请稍后重试。',
+    unavailable: '地点搜索暂不可用。',
+    empty: '未找到地点。',
+    found: '选择地点，在地图上查看。',
+    privacy: '地点搜索服务商会收到你的搜索词和语言。',
+    credit: '© OpenStreetMap 贡献者',
+  },
 };
 
 const malay: ExploreCopy = {
@@ -65,6 +89,18 @@ const malay: ExploreCopy = {
   source: 'Kod sumber',
   zoomIn: 'Zum masuk',
   zoomOut: 'Zum keluar',
+  search: {
+    label: 'Cari tempat',
+    submit: 'Cari',
+    loading: 'Sedang mencari…',
+    invalid: 'Masukkan nama tempat yang sah.',
+    busy: 'Carian tempat sedang sibuk. Cuba lagi sebentar lagi.',
+    unavailable: 'Carian tempat tidak tersedia.',
+    empty: 'Tiada tempat ditemui.',
+    found: 'Pilih tempat untuk dipaparkan pada peta.',
+    privacy: 'Penyedia carian tempat menerima teks dan bahasa carian anda.',
+    credit: '© Penyumbang OpenStreetMap',
+  },
 };
 
 export const EXPLORE_PATH = '/public/explore';

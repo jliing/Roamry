@@ -21,6 +21,14 @@ Roamry inherits Leaflet and MapLibre map modes, OpenFreeMap styles, OpenStreetMa
 | Wikivoyage | Community-edited destination context and listings. Reused contributions carry CC BY-SA attribution and share-alike obligations. | Use dated, linked editorial listings for discovery signals and source-linked travel context. Check listing currency independently before applying opening-hours or routing constraints. Identify API clients and cache bounded requests. [Terms](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use) · [Wikivoyage](https://en.wikivoyage.org/wiki/Main_Page) |
 | Wikimedia Commons | POI imagery with author, file page, and per-file license and credit requirements. | Retain the file URL, source, creator, license URL, and required credit wording. Display only files the app can correctly attribute. Keep image enrichment optional and cached. [Reuse requirements](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) · [Wikimedia API usage](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines) |
 
+### Guest place search preview
+
+Guest search defaults to off. For a private test, set `ROAMRY_GUEST_PLACE_SEARCH=true` and set `NOMINATIM_URL` to a Nominatim instance approved by the operator for this workload. Use HTTPS over untrusted networks. The guest service rejects the OpenStreetMap Foundation public endpoint, redirect responses, and URLs containing credentials, a query, or a fragment. Setting `NOMINATIM_URL` also changes the inherited signed-in geocoder.
+
+Submitting the form sends the search text and selected language. The browser omits cookies, and the endpoint accepts neither GPS coordinates nor private records. Roamry suppresses request text in its debug access logs. The location provider or its proxies may keep their own logs.
+
+Search returns up to six OpenStreetMap results and deduplicates by object ID. It limits one active uncached request per process, enforces a 3.5-second deadline including queueing, and limits each IP to 12 attempts per minute. The in-memory result cache serves entries within two minutes of a successful response. Check proxy trust, provider terms, and shared rate limits before public or multi-instance use.
+
 ### Place identity, ranking, and failure handling
 
 - Use provider/source IDs and verified Wikidata QIDs first. For records without stable matches, propose a merge only when normalized multilingual names or aliases, compatible categories, and nearby coordinates all agree. Keep ambiguous records separate. Preserve original source records, field provenance, attribution, and freshness through any merge.

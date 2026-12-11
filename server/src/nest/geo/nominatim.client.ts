@@ -55,18 +55,33 @@ export type GeoLane = 'interactive' | 'background';
 
 let interactiveWaiting = 0;
 
-async function throttle(lane: GeoLane): Promise<void> {
+function waitForSlot(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const abort = () => {
+      clearTimeout(timer);
+      reject(new Error('Nominatim request aborted while waiting for a slot', { cause: signal?.reason }));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', abort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', abort, { once: true });
+  });
+}
+
+async function throttle(lane: GeoLane, signal?: AbortSignal): Promise<void> {
   if (lane === 'interactive') interactiveWaiting++;
   try {
     for (;;) {
+      signal?.throwIfAborted();
       const elapsed = Date.now() - lastCall;
       const wait = minIntervalMs - elapsed;
       if (wait <= 0) break;
-      await new Promise((r) => setTimeout(r, wait));
+      await waitForSlot(wait, signal);
       // A background call that woke up while an interactive one is queued gives
       // up its slot rather than taking it.
       if (lane === 'background' && interactiveWaiting > 0) {
-        await new Promise((r) => setTimeout(r, minIntervalMs));
+        await waitForSlot(minIntervalMs, signal);
       }
     }
     lastCall = Date.now();
@@ -154,7 +169,11 @@ export interface NominatimOptions {
   lane?: GeoLane;
   /** Caller's own deadline. Built AFTER the throttle wait, never before. */
   timeoutMs?: number;
+  /** Caller-controlled signal for the queue and the fetch. */
   signal?: AbortSignal;
+  /** Trusted, previously checked operator endpoint for callers with no public fallback. */
+  baseUrl?: URL;
+  redirect?: RequestInit['redirect'];
 }
 
 /**
@@ -175,10 +194,12 @@ export async function nominatimFetch(
   params: URLSearchParams,
   opts: NominatimOptions = {},
 ): Promise<Response> {
-  await throttle(opts.lane ?? 'interactive');
+  await throttle(opts.lane ?? 'interactive', opts.signal);
   const signal = opts.signal ?? (opts.timeoutMs ? AbortSignal.timeout(opts.timeoutMs) : undefined);
-  return fetch(`${readEnv().integrations.nominatimUrl}/${path}?${params.toString()}`, {
+  const base = opts.baseUrl ? opts.baseUrl.href.replace(/\/+$/, '') : readEnv().integrations.nominatimUrl;
+  return fetch(`${base}/${path}?${params.toString()}`, {
     headers: { 'User-Agent': UA },
+    ...(opts.redirect ? { redirect: opts.redirect } : {}),
     ...(signal ? { signal } : {}),
   });
 }

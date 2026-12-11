@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added opt-in guest place search through a configured Nominatim instance. It runs on submit, credits OpenStreetMap, and distinguishes no results from provider unavailability.
 - Moved the S3 contract check to a license-free test fixture and updated three runtime dependency floors.
 - Added the Roamry guest map with opt-in geolocation and English, simplified Chinese, and Bahasa Melayu copy.
 - Established the `develop` workflow and documented the upstream baseline, data providers, and public-release gates.

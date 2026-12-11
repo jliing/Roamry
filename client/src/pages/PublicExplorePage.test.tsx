@@ -1,23 +1,43 @@
 import userEvent from '@testing-library/user-event';
+import type { GuestPlace } from '@trek/shared';
 import { useEffect, type ReactNode, type RefCallback } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { render, screen, waitFor } from '../../tests/helpers/render';
+import { act, render, screen, waitFor } from '../../tests/helpers/render';
 import { OFM_DARK, OFM_POSITRON } from '../constants/mapDefaults';
 import { GeoOnceError, getCurrentPositionOnce } from '../hooks/useGeolocation';
 import PublicExplorePage from './PublicExplorePage';
 
-const { setView, zoomIn, zoomOut } = vi.hoisted(() => ({ setView: vi.fn(), zoomIn: vi.fn(), zoomOut: vi.fn() }));
+const { setView, zoomIn, zoomOut, mapMount } = vi.hoisted(() => ({
+  setView: vi.fn(),
+  zoomIn: vi.fn(),
+  zoomOut: vi.fn(),
+  mapMount: { deferred: false, attach: () => {} },
+}));
 const camera = { setView, zoomIn, zoomOut };
+const place: GuestPlace = { id: 'way:12', label: 'Petronas Twin Towers', lat: 3.1578, lng: 101.7117 };
 
 vi.mock('react-leaflet', () => ({
   MapContainer: ({ children, ref }: { children: ReactNode; ref: RefCallback<typeof camera> }) => {
     useEffect(() => {
-      ref(camera);
+      mapMount.attach = () => ref(camera);
+      if (!mapMount.deferred) mapMount.attach();
+      return () => {
+        mapMount.attach = () => {};
+      };
     }, [ref]);
     return <div>{children}</div>;
   },
-  CircleMarker: () => null,
+  CircleMarker: ({ pathOptions }: { pathOptions: { className: string } }) => (
+    <span data-testid={pathOptions.className} />
+  ),
+}));
+vi.mock('./publicExplore/GuestPlaceSearch', () => ({
+  default: ({ onSelect }: { onSelect: (place: GuestPlace) => void }) => (
+    <button type="button" onClick={() => onSelect(place)}>
+      {place.label}
+    </button>
+  ),
 }));
 vi.mock('../components/Map/ContainerResizeWatcher', () => ({ default: () => null }));
 vi.mock('../components/Map/VectorBasemap', () => ({
@@ -29,6 +49,7 @@ vi.mock('../hooks/useGeolocation', async (importOriginal) => ({
 }));
 
 beforeEach(() => {
+  mapMount.deferred = false;
   vi.clearAllMocks();
   vi.mocked(getCurrentPositionOnce).mockReset();
 });
@@ -83,5 +104,18 @@ describe('public world map', () => {
     expect(await screen.findByText('Allow location access in your browser to center the map.')).toBeInTheDocument();
     expect(setView).not.toHaveBeenCalled();
     expect(screen.getByRole('region', { name: 'World map' })).toBeInTheDocument();
+  });
+
+  it('centers the chosen place after an initially deferred map mounts', async () => {
+    const user = userEvent.setup();
+    mapMount.deferred = true;
+    render(<PublicExplorePage />);
+
+    await user.click(screen.getByRole('button', { name: place.label }));
+    expect(screen.getByTestId('public-explore__place-marker')).toBeInTheDocument();
+    expect(setView).not.toHaveBeenCalled();
+
+    act(() => mapMount.attach());
+    expect(setView).toHaveBeenCalledWith([place.lat, place.lng], 14, { animate: false });
   });
 });
