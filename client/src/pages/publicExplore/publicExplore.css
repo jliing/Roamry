@@ -116,7 +116,7 @@
   background: var(--accent-subtle);
 }
 
-.public-explore :is(a, button, select):focus-visible {
+.public-explore :is(a, button, input, select):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -162,6 +162,107 @@
   color: var(--text-secondary);
   font-size: 1.05rem;
   line-height: 1.6;
+}
+
+.public-explore__search {
+  display: grid;
+  gap: 0.5rem;
+  inline-size: 100%;
+  max-inline-size: 31rem;
+}
+
+.public-explore__search label {
+  font-weight: 600;
+}
+
+.public-explore__search-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 0.45rem;
+}
+
+.public-explore__search-controls input,
+.public-explore__search-controls button {
+  min-block-size: 2.75rem;
+  padding-inline: 0.7rem;
+  border: 1px solid var(--border-primary);
+  border-radius: 0.65rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.public-explore__search-controls input {
+  min-inline-size: 0;
+}
+
+.public-explore__search-controls button {
+  background: var(--accent-subtle);
+  font-weight: 600;
+}
+
+.public-explore__search-controls button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.public-explore__search-controls button:disabled {
+  opacity: 0.65;
+}
+
+.public-explore__search-status,
+.public-explore__search-credit {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.public-explore__search-status:empty {
+  margin-block-start: -0.5rem;
+}
+
+.public-explore__search-credit {
+  justify-self: start;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.public-explore__search-results {
+  max-block-size: 14rem;
+  overflow-y: auto;
+  border: 1px solid var(--border-primary);
+  border-radius: 0.65rem;
+  background: var(--bg-card);
+}
+
+.public-explore__search-results li + li {
+  border-block-start: 1px solid var(--border-primary);
+}
+
+.public-explore__search-results button {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  text-align: start;
+}
+
+.public-explore__search-results button:focus-visible {
+  outline-offset: -3px;
+}
+
+.public-explore__search-results button:hover,
+.public-explore__search-results button[aria-current='true'] {
+  background: var(--accent-subtle);
+}
+
+.public-explore__search-results svg {
+  flex: 0 0 auto;
+  color: var(--paper-stamp);
+}
+
+.public-explore__search-results span {
+  overflow-wrap: anywhere;
 }
 
 .public-explore__locate {
@@ -221,6 +322,11 @@
 
 .public-explore__location-marker {
   fill: var(--accent);
+  stroke: var(--bg-card);
+}
+
+.public-explore__place-marker {
+  fill: var(--paper-stamp);
   stroke: var(--bg-card);
 }
 

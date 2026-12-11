@@ -93,6 +93,21 @@ describe('X-Request-Id', () => {
 });
 
 describe('requests with a body', () => {
+  it('keeps guest search text out of debug logs, including on a rejected request', async () => {
+    const testApp = app();
+    testApp.post('/api/roamry/guest/places/search', (_req: Request, res: Response) => {
+      res.sendStatus(400);
+    });
+
+    await request(testApp)
+      .post('/api/roamry/guest/places/search/?unexpected=private-query')
+      .send({ query: 'private-body', language: 'en' })
+      .expect(400);
+
+    expect(log.logDebug).toHaveBeenCalledWith(expect.stringContaining('/api/roamry/guest/places/search'));
+    expect(JSON.stringify(log.logDebug.mock.calls)).not.toMatch(/private-query|private-body/);
+  });
+
   it('REQID-007: a JSON body parsed by express.json() keeps the id in the handler', async () => {
     const res = await request(app()).post('/api/with-body').send({ a: 1 });
     expect(res.body).toEqual({ id: res.headers['x-request-id'], body: { a: 1 } });

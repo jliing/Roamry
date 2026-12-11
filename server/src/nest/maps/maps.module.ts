@@ -3,9 +3,12 @@ import { PlaceDetailsCache } from '../../db/entities/PlaceDetailsCache.entity';
 import { Places } from '../../db/entities/Places.entity';
 import { Users } from '../../db/entities/Users.entity';
 import { AppConfigModule } from '../app-config/app-config.module';
+import { RateLimitModule } from '../common/rate-limit.module';
 import { GoogleQuotaModule } from '../google-quota/google-quota.module';
 import { PlacePhotosModule } from '../place-photos/place-photos.module';
 import { StorageModule } from '../storage/storage.module';
+import { GuestPlaceSearchController } from './guest-place-search.controller';
+import { GuestPlaceSearchService } from './guest-place-search.service';
 import { MapsUrlResolver } from './maps-url.resolver';
 import { MapsController } from './maps.controller';
 import { MapsMcp } from './maps.mcp';
@@ -48,14 +51,16 @@ import { Module } from '@nestjs/common';
 @Module({
   imports: [
     AppConfigModule,
+    RateLimitModule,
     PlacePhotosModule,
     StorageModule,
     GoogleQuotaModule,
     MikroOrmModule.forFeature([AppSettings, Users, PlaceDetailsCache, Places]),
   ],
-  controllers: [MapsController],
+  controllers: [MapsController, GuestPlaceSearchController],
   providers: [
     MapsService,
+    GuestPlaceSearchService,
     MapsMcp,
     GooglePlacesClient,
     OsmClient,

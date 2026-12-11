@@ -8,3 +8,11 @@
 - Keep anonymous controllers separate from private data and credentials. Request GPS only in response to a user action. Review cache keys, rate limits and data disclosure before exposing a provider.
 - Report major architecture changes, paid services, license conflicts, security risks and irreversible operations before proceeding.
 - Update the roadmap and changelog when a change affects the product or a release gate.
+
+## Token-efficient development (Caveman-inspired)
+- Use concise technical communication; omit routine narration and repeated summaries.
+- Search before reading; inspect relevant sections and diffs, not whole repositories or generated files.
+- Reuse existing code; prefer minimal patches. Bound logs and tool output; preserve actionable errors.
+- Run targeted tests first and required regression/security checks at milestone gates. Never skip required checks to save tokens.
+- Maintain compact roadmap/checkpoints with commit, tests, blockers and next action; resume without repeating completed analysis.
+- Continue to the next authorized unfinished milestone when checks pass. Respect existing approval, privacy, licensing and cost boundaries.
