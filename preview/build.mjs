@@ -95,8 +95,15 @@ const html = readFileSync(join(preview, "index.html"), "utf8").replace(
   "__ROAMRY_SOURCE_URL__",
   source,
 );
-writeFileSync(join(destination, "index.html"), html);
-writeFileSync(join(explore, "index.html"), html);
+writeFileSync(
+  join(destination, "index.html"),
+  html.replaceAll("__ROAMRY_ROOT__", "./"),
+);
+writeFileSync(
+  join(explore, "index.html"),
+  html.replaceAll("__ROAMRY_ROOT__", "../../"),
+);
+writeFileSync(join(destination, ".nojekyll"), "");
 writeFileSync(
   join(destination, "NOTICES.txt"),
   [
@@ -104,16 +111,16 @@ writeFileSync(
     `Corresponding source: ${source}`,
     "Roamry is based on TREK (https://github.com/liketrek/TREK), distributed under AGPL-3.0.",
     "",
-    `MapLibre GL JS ${version} is licensed under BSD-3-Clause. See /vendor/LICENSE.txt for its notices.`,
+    `MapLibre GL JS ${version} is licensed under BSD-3-Clause. See vendor/LICENSE.txt for its notices.`,
     "Basemap from OpenFreeMap (https://openfreemap.org/).",
     "Map data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).",
     "Map attribution is also visible inside the map.",
     `The WebGL fallback uses Leaflet ${leafletVersion} (BSD-2-Clause, vendor/LEAFLET-LICENSE.txt) and standard OpenStreetMap tiles under the OSM Foundation tile usage policy (https://operations.osmfoundation.org/policies/tiles/).`,
     "",
-    "The city search is a transformed subset of the GeoNames cities15000 archive (https://www.geonames.org/export/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The dataset metadata in /cities.json records the source and input checksum.",
+    "The city search is a transformed subset of the GeoNames cities15000 archive (https://www.geonames.org/export/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The dataset metadata in cities.json records the source and input checksum.",
     "",
     "Weather data by Open-Meteo (https://open-meteo.com/), CC BY 4.0.",
-    "This owner-only, non-commercial preview uses Open-Meteo’s free endpoint. Its hosted service terms apply separately.",
+    "This non-commercial preview uses Open-Meteo’s free endpoint. Its hosted service terms apply separately.",
     "",
   ].join("\n"),
 );
