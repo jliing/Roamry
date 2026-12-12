@@ -2,7 +2,9 @@
 
 Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/TREK). Prioritize a public web MVP and carry forward the signed-in planner, journal, and offline workflows.
 
-## V0.2 · Smart navigation and global discovery
+## V0.2 · Released 2026-12-12
+
+[Public browser verification](DEVELOPMENT_LOG.md) · [Remaining work](docs/HANDOFF.md#stopping-point-and-next-action)
 
 - Real street routing uses one Transitous lookup per deliberate calculation. Edit and reorder the route before requesting each leg. Public transport is a separate point-to-point schedule query. Multi-stop Valhalla remains available on operator infrastructure. [Provider comparison and restrictions](docs/roamry/navigation-v02.md)
 - Discover places in the map area or near a selected point and cross-check optional Wikipedia and Commons sources. Future work includes wider verified opening-hours coverage and search beyond the current area.
@@ -37,7 +39,7 @@ Every stage requires CI for its changed surfaces and observable provider-failure
 
 ## Durable guest preview
 
-The [public MVP](https://jliing.github.io/Roamry/) and [explore page](https://jliing.github.io/Roamry/public/explore/) run on GitHub Pages. The non-commercial build packages an OpenFreeMap world map, a GeoNames city index, Open-Meteo current and hourly weather, and a browser-local journal. The 2026-12-12 release passed desktop and mobile browser checks on both public hosts. [Evidence](docs/HANDOFF.md) · [Deploy and roll back](docs/DEPLOY.md)
+The [public MVP](https://jliing.github.io/Roamry/) and [explore page](https://jliing.github.io/Roamry/public/explore/) run on GitHub Pages. The non-commercial build packages an OpenFreeMap world map, a GeoNames city index, Open-Meteo current and hourly weather, and a browser-local journal. V0.2 passed desktop and mobile checks on GitHub Pages. The independent backup retains V0.1. [Evidence](docs/HANDOFF.md) · [Deploy and roll back](docs/DEPLOY.md)
 
 - **Phase 4** The public build plots a dated Valhalla driving route with real geometry between Kuala Lumpur and Petaling Jaya. V0.2 adds a [live route form](preview/README.md#route-service) and keeps the dated route in a separate disclosure.
 - **Phase 5** The nearby search reads OpenFreeMap POIs or an optional Overpass interpreter and links back to OpenStreetMap. Coverage depends on mapped features. Verify results in each new deployment and keep popularity claims gated on dated evidence.

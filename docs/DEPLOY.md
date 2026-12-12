@@ -1,6 +1,6 @@
 # Deploy the Roamry preview
 
-[Roamry](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [Independent backup](https://roamry-travel.surekite130.chatgpt.site/)
+[Roamry](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [V0.1 backup](https://roamry-travel.surekite130.chatgpt.site/)
 
 The standalone preview runs on static hosting. Each host stores journal entries in the visitor's browser under its own origin. Switching hosts does not transfer entries. The full TREK-derived application requires a separate persistent server.
 
