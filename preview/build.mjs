@@ -16,6 +16,7 @@ const destination = resolve(process.argv[2] ?? join(preview, "dist"));
 const maplibre = resolve(
   process.argv[3] ?? join(root, "node_modules", "maplibre-gl"),
 );
+const leaflet = join(dirname(maplibre), "leaflet");
 const revision =
   process.argv[4] ??
   execFileSync("git", ["rev-parse", "HEAD"], {
@@ -42,6 +43,15 @@ if (license !== "BSD-3-Clause")
   throw new Error(
     "The staged MapLibre assets must use the BSD-3-Clause license.",
   );
+const { version: leafletVersion, license: leafletLicense } = JSON.parse(
+  readFileSync(join(leaflet, "package.json"), "utf8"),
+);
+if (
+  leafletVersion !== lock.packages["node_modules/leaflet"]?.version ||
+  leafletLicense !== "BSD-2-Clause"
+) {
+  throw new Error("Install the locked BSD-2-Clause Leaflet package.");
+}
 const source = `https://github.com/jliing/Roamry/tree/${revision}`;
 
 const vendor = join(destination, "vendor");
@@ -54,6 +64,7 @@ const siteFiles = [
   "city-search.mjs",
   "copy.mjs",
   "journal.mjs",
+  "raster-map.mjs",
   "weather.mjs",
   "roamry.css",
   "roamry-icon.svg",
@@ -69,6 +80,15 @@ for (const name of [
   cpSync(join(maplibre, "dist", name), join(vendor, name));
 }
 cpSync(join(maplibre, "LICENSE.txt"), join(vendor, "LICENSE.txt"));
+cpSync(
+  join(leaflet, "dist", "leaflet-src.esm.js"),
+  join(vendor, "leaflet.mjs"),
+);
+cpSync(join(leaflet, "dist", "leaflet.css"), join(vendor, "leaflet.css"));
+cpSync(join(leaflet, "dist", "images"), join(vendor, "images"), {
+  recursive: true,
+});
+cpSync(join(leaflet, "LICENSE"), join(vendor, "LEAFLET-LICENSE.txt"));
 cpSync(join(root, "LICENSE"), join(destination, "LICENSE.txt"));
 
 const html = readFileSync(join(preview, "index.html"), "utf8").replace(
@@ -88,6 +108,7 @@ writeFileSync(
     "Basemap from OpenFreeMap (https://openfreemap.org/).",
     "Map data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).",
     "Map attribution is also visible inside the map.",
+    `The WebGL fallback uses Leaflet ${leafletVersion} (BSD-2-Clause, vendor/LEAFLET-LICENSE.txt) and standard OpenStreetMap tiles under the OSM Foundation tile usage policy (https://operations.osmfoundation.org/policies/tiles/).`,
     "",
     "The city search is a transformed subset of the GeoNames cities15000 archive (https://www.geonames.org/export/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The dataset metadata in /cities.json records the source and input checksum.",
     "",
