@@ -153,7 +153,9 @@ export function readPhoto(data, file) {
   let licenseUrl;
   if (match) {
     licenseUrl = `https://creativecommons.org/licenses/${match[1].toLowerCase()}/${match[2]}/`;
-    if (meta.LicenseUrl?.value !== licenseUrl) return;
+    // Commons returns both spellings of the same canonical CC license.
+    if (![licenseUrl, licenseUrl.slice(0, -1)].includes(meta.LicenseUrl?.value))
+      return;
   } else if (license === "CC0" || license === "Public domain") {
     licenseUrl =
       license === "CC0"

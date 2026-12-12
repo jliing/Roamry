@@ -9,4 +9,6 @@ Baseline [27e21ec](https://github.com/jliing/Roamry/commit/27e21ec) served by [P
 3. **Planner.** Use real nearby results, proximity ordering and adjustable preferences. Optional on-device classification takes interest text only. Current conditions inform suggestions. No model is required. No admission fees or availability are inferred. Edits invalidate previously linked routes.
 4. **Release.** Desktop Chromium and a 390 px touch viewport tested both entry points, live tiles, GeoNames, Open-Meteo, real cafés, two-day plans, stop changes, browser storage, language and theme. The initial deletion check used an incomplete accessible name. It passed after targeting the full title and accepting the test entry's confirmation. Use the [release procedure](docs/DEPLOY.md) and record the public verification separately after deployment.
 
+A pre-release check at Trafalgar Square found a valid Commons CC BY-SA link without its trailing slash. Accept both exact spellings of the same approved license and keep rejecting unrelated or restricted URLs.
+
 The remaining production dependency is capacity for high traffic and long journeys. No new hosting account or paid API was used.

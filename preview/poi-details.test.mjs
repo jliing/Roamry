@@ -101,6 +101,17 @@ const photo = (data) =>
 
 test("requires attributable free Commons photos, strips author markup and rejects unsafe thumbnails", () => {
   assert.equal(photo(image).artist, "Photographer");
+  const canonical = image.extmetadata.LicenseUrl.value;
+  assert.equal(
+    photo({
+      ...image,
+      extmetadata: {
+        ...image.extmetadata,
+        LicenseUrl: { value: canonical.slice(0, -1) },
+      },
+    }).licenseUrl,
+    canonical,
+  );
   assert.equal(photo(image).source, "https://commons.wikimedia.org/?curid=77");
   for (const edit of [
     { Artist: undefined },
