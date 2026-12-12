@@ -167,19 +167,33 @@
                 Calculating sends only the two city coordinates and selected
                 travel mode to the route service.
               </p>
-              <div class="route-buttons">
-                <a class="credit" href="https://www.openstreetmap.org/copyright"
-                  >© OpenStreetMap contributors, ODbL</a
-                >
-                <a
-                  class="credit"
-                  href="https://www.openstreetmap.org/fixthemap"
-                  data-route-copy="fixMap"
-                  >Fix the map</a
-                >
-              </div>
             </form>
+            <div id="route-saved" hidden>
+              <p class="status">Kuala Lumpur → Petaling Jaya</p>
+              <button
+                class="action"
+                type="button"
+                id="route-show"
+                data-route-copy="show"
+              >
+                Show saved route
+              </button>
+              <p class="fine-print" data-route-copy="snapshot">
+                Calculated on 12 Dec 2026 · Includes tolls
+              </p>
+            </div>
             <p id="route-status" class="status" role="status"></p>
+            <div class="route-buttons">
+              <a class="credit" href="https://www.openstreetmap.org/copyright"
+                >© OpenStreetMap contributors, ODbL</a
+              >
+              <a
+                class="credit"
+                href="https://www.openstreetmap.org/fixthemap"
+                data-route-copy="fixMap"
+                >Fix the map</a
+              >
+            </div>
           </section>
         </aside>
       </div>

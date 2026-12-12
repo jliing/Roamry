@@ -32,7 +32,7 @@ Every stage requires CI for its changed surfaces and observable provider-failure
 
 The public, non-commercial static MVP packages the OpenFreeMap world map, a GeoNames city index, Open-Meteo current and hourly weather, and a local travel journal. It runs independently of the development machine. [Public MVP](https://roamry-travel.surekite130.chatgpt.site/) · [Deploy and roll back](docs/DEPLOY.md)
 
-- **Phase 4** Add a route planner with two verified stops, Valhalla geometry and estimated distance and time per travel mode. Verify successful routing and provider failure in a browser. Keep public upstream routing opt-in until a permitted operator endpoint is configured.
+- **Phase 4** The route planner accepts two verified city stops and plots Valhalla geometry with distance and estimated travel time by mode. Public activation requires an operator-controlled route endpoint and a real browser smoke test. [Route configuration](preview/README.md#route-service)
 - **Phase 6** Extend real conditions to map-wide, optional effects that honor reduced motion and conserve resources on mobile.
 - **Phase 5** Add nearby attractions, restaurants, cafés, shopping and outdoor places from open data with per-source attribution.
 - **Optional AI planning** Assess self-hostable models and deterministic itinerary constraints after routes and places are verified.

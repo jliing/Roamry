@@ -420,6 +420,7 @@ input[type="checkbox"] {
 .weather-probability {
   font-variant-numeric: tabular-nums;
 }
+#route-saved:not([hidden]),
 .route-form:not([hidden]) {
   display: grid;
   gap: 0.45rem;

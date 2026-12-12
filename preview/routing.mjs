@@ -3,6 +3,10 @@ const copy = {
   en: {
     locale: "en",
     title: "Plan a route",
+    show: "Show saved route",
+    hide: "Clear route",
+    snapshot: "Calculated on 12 Dec 2026 · Includes tolls",
+    offline: "Live routing is unavailable.",
     hint: "Find a city, then add it as a route stop.",
     origin: "Start",
     destination: "Destination",
@@ -26,6 +30,10 @@ const copy = {
   zh: {
     locale: "zh-Hans",
     title: "规划路线",
+    show: "查看已保存的路线",
+    hide: "清除路线",
+    snapshot: "计算于 2026 年 12 月 12 日 · 含收费路段",
+    offline: "实时路线计算暂不可用。",
     hint: "搜索并选择城市，再将其设为路线站点。",
     origin: "起点",
     destination: "终点",
@@ -48,6 +56,10 @@ const copy = {
   ms: {
     locale: "ms",
     title: "Rancang laluan",
+    show: "Lihat laluan tersimpan",
+    hide: "Padam laluan dari peta",
+    snapshot: "Dikira pada 12 Dis 2026 · Termasuk tol",
+    offline: "Pengiraan laluan langsung tidak tersedia.",
     hint: "Cari bandar, kemudian tambahkannya sebagai hentian.",
     origin: "Mula",
     destination: "Destinasi",
@@ -287,6 +299,9 @@ export function mountRouting({ root, endpoint, language, onRoute }) {
       node.textContent = labels[node.dataset.routeCopy];
     const duplicate = samePlace(origin, destination);
     form.hidden = !endpoint;
+    get("saved").hidden = Boolean(endpoint);
+    get("show").textContent = route ? labels.hide : labels.show;
+    get("show").disabled = Boolean(request);
     get("candidate").textContent = selected?.label ?? labels.hint;
     get("origin").textContent = origin?.label ?? "—";
     get("destination").textContent = destination?.label ?? "—";
@@ -294,8 +309,7 @@ export function mountRouting({ root, endpoint, language, onRoute }) {
     get("set-destination").disabled = !selected;
     submit.disabled = !origin || !destination || duplicate || Boolean(request);
     let message = "";
-    if (!endpoint) message = labels.unavailable;
-    else if (request) message = labels.loading;
+    if (request) message = labels.loading;
     else if (duplicate) message = labels.sameStops;
     else if (failure) message = labels[failure];
     else if (route) {
@@ -305,7 +319,9 @@ export function mountRouting({ root, endpoint, language, onRoute }) {
         formatDuration(route.duration, labels.locale),
       );
     }
-    get("status").textContent = message;
+    get("status").textContent = endpoint
+      ? message
+      : [message, labels.offline].filter(Boolean).join(" ");
   }
 
   function resetRoute() {
@@ -317,6 +333,43 @@ export function mountRouting({ root, endpoint, language, onRoute }) {
     render();
   }
 
+  get("show").addEventListener("click", async () => {
+    if (endpoint || request) return;
+    if (route) return resetRoute();
+    request = new AbortController();
+    failure = undefined;
+    render();
+    try {
+      const response = await fetch(
+        new URL("./kuala-lumpur-route.json", import.meta.url),
+        {
+          credentials: "omit",
+          signal: AbortSignal.timeout(8000),
+        },
+      );
+      if (!response.ok) throw new Error("Saved route unavailable");
+      const saved = await readRouteJson(response);
+      route = parseRoute(
+        saved.trip,
+        [
+          { latitude: 3.1412, longitude: 101.68653 },
+          { latitude: 3.10726, longitude: 101.60671 },
+        ],
+        "auto",
+      );
+      onRoute(route.line);
+      document
+        .getElementById("map-heading")
+        .scrollIntoView({ block: "nearest" });
+    } catch {
+      failure = "unavailable";
+      route = undefined;
+      onRoute(null);
+    } finally {
+      request = undefined;
+      render();
+    }
+  });
   get("set-origin").addEventListener("click", () => {
     origin = selected;
     resetRoute();

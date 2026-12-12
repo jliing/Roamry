@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { normalizeRouteEndpoint, parseRoute } from "./routing.mjs";
 import {
@@ -11,6 +12,25 @@ const stops = locations.map(({ lat, lon }) => ({
   latitude: lat,
   longitude: lon,
 }));
+
+test("the dated Kuala Lumpur route retains the Valhalla geometry and estimates", () => {
+  const saved = JSON.parse(
+    readFileSync(new URL("./kuala-lumpur-route.json", import.meta.url)),
+  );
+  const result = parseRoute(
+    saved.trip,
+    [
+      { latitude: 3.1412, longitude: 101.68653 },
+      { latitude: 3.10726, longitude: 101.60671 },
+    ],
+    "auto",
+  );
+  assert.equal(saved.date, "2026-12-12");
+  assert.equal(saved.trip.summary.has_toll, true);
+  assert.equal(result.line.coordinates.length, 426);
+  assert.equal(result.distance, 14.695);
+  assert.equal(result.duration, 1446.731);
+});
 
 test("routing endpoints are explicit and credential-free", () => {
   assert.equal(normalizeRouteEndpoint(undefined), null);
