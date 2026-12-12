@@ -56,6 +56,8 @@ let mapStatus = "";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const weatherPanel = get("weather-panel");
 const mapWeather = get("map-weather");
+const weatherEffects = get("motion");
+weatherEffects.checked = preference.read("weather-effects") !== "off";
 const attach = get("attach-place");
 
 const showWeather = mountWeather({
@@ -69,7 +71,10 @@ const showWeather = mountWeather({
 function updateMapEffect() {
   const condition = weatherPanel.dataset.condition;
   const effects =
-    Boolean(condition) && get("motion").checked && !reducedMotion.matches;
+    mapLoaded &&
+    Boolean(condition) &&
+    weatherEffects.checked &&
+    !reducedMotion.matches;
   mapWeather.dataset.on = String(effects);
   mapWeather.dataset.condition = condition ?? "";
   mapWeather.dataset.night = weatherPanel.dataset.night ?? "false";
@@ -84,7 +89,10 @@ weatherObserver.observe(weatherPanel, {
   attributes: true,
   attributeFilter: ["data-condition", "data-night", "data-windy", "style"],
 });
-get("motion").addEventListener("change", updateMapEffect);
+weatherEffects.addEventListener("change", () => {
+  preference.save("weather-effects", weatherEffects.checked ? "on" : "off");
+  updateMapEffect();
+});
 reducedMotion.addEventListener("change", updateMapEffect);
 
 function coordinates(place) {
@@ -132,6 +140,7 @@ async function startMap() {
     map.addControl(new NavigationControl({ showCompass: true }), "top-right");
     map.on("load", () => {
       mapLoaded = true;
+      updateMapEffect();
       if (mapStatus === "noMap") {
         mapStatus = "";
         renderMapStatus();
