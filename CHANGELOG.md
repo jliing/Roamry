@@ -9,4 +9,6 @@
 - Established the `develop` workflow and documented the upstream baseline, data providers, and public-release gates.
 - Added a standalone public preview with OpenFreeMap, worldwide GeoNames city search, Open-Meteo weather and browser-local travel notes.
 - Added an attributed OpenStreetMap raster fallback for browsers without WebGL2, and documented static hosting and rollback.
+- Added opt-in Valhalla routes for two verified cities, plus a dated Kuala Lumpur to Petaling Jaya route with distance, estimated duration, travel mode, toll notice and real geometry on both map engines.
+- Added map-wide sunshine, rain, snow and cloud effects for real current conditions, with a persistent switch and reduced-motion support.
 - Upstream baseline is TREK 5.2.2 at [`a4446f1`](https://github.com/liketrek/TREK/commit/a4446f16bed419279182f02a2684d737cdb01b2e). See [upstream release history](https://github.com/liketrek/TREK/releases) for earlier changes.

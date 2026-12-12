@@ -63,9 +63,11 @@
               Use my location
             </button>
           </div>
-          <div id="map" aria-label="Interactive world map"></div>
-          <div id="map-weather" class="map-weather" aria-hidden="true"></div>
-          <p id="map-status" class="map-status" role="status" hidden></p>
+          <div class="map-viewport">
+            <div id="map" aria-label="Interactive world map"></div>
+            <div id="map-weather" class="map-weather" aria-hidden="true"></div>
+            <p id="map-status" class="map-status" role="status" hidden></p>
+          </div>
         </section>
         <aside class="side">
           <section class="card search-card" aria-labelledby="search-heading">
@@ -162,6 +164,87 @@
             <p class="status-chip" data-copy="transitUnavailable">
               Live data unavailable
             </p>
+          </section>
+          <section id="routing" class="card" aria-labelledby="route-heading">
+            <h2 id="route-heading" data-route-copy="title">Plan a route</h2>
+            <form id="route-form" class="route-form" hidden>
+              <p id="route-candidate" class="status">
+                Find a city, then add it as a route stop.
+              </p>
+              <dl class="route-stops">
+                <div>
+                  <dt data-route-copy="origin">Start</dt>
+                  <dd id="route-origin">—</dd>
+                </div>
+                <div>
+                  <dt data-route-copy="destination">Destination</dt>
+                  <dd id="route-destination">—</dd>
+                </div>
+              </dl>
+              <div class="route-buttons">
+                <button
+                  type="button"
+                  id="route-set-origin"
+                  class="quiet-button"
+                  data-route-copy="setOrigin"
+                >
+                  Set as start
+                </button>
+                <button
+                  type="button"
+                  id="route-set-destination"
+                  class="quiet-button"
+                  data-route-copy="setDestination"
+                >
+                  Set as destination
+                </button>
+              </div>
+              <label for="route-mode" data-route-copy="mode">Travel mode</label>
+              <div class="route-buttons">
+                <select id="route-mode" class="quiet-button">
+                  <option value="auto" data-route-copy="auto">Driving</option>
+                  <option value="pedestrian" data-route-copy="pedestrian">
+                    Walking
+                  </option>
+                  <option value="bicycle" data-route-copy="bicycle">
+                    Cycling
+                  </option>
+                </select>
+                <button class="action" type="submit" data-route-copy="submit">
+                  Calculate route
+                </button>
+              </div>
+              <p class="fine-print" data-route-copy="privacy">
+                Calculating sends only the two city coordinates and selected
+                travel mode to the route service.
+              </p>
+            </form>
+            <div id="route-saved" hidden>
+              <p class="status">Kuala Lumpur → Petaling Jaya</p>
+              <button
+                class="action"
+                type="button"
+                id="route-show"
+                data-route-copy="show"
+              >
+                Show saved route
+              </button>
+              <p class="fine-print" data-route-copy="snapshot">
+                Calculated on 12 Dec 2026 · Includes tolls
+              </p>
+            </div>
+            <p id="route-status" class="status" role="status"></p>
+            <div class="route-buttons">
+              <a class="credit" href="https://www.openstreetmap.org/copyright"
+                >© OpenStreetMap contributors, ODbL</a
+              >
+              <a
+                class="credit"
+                href="https://www.openstreetmap.org/fixthemap"
+                data-route-copy="fixMap"
+                >Fix the map</a
+              >
+            </div>
           </section>
         </aside>
       </div>

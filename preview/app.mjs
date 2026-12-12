@@ -9,6 +9,8 @@ import { copy } from "./copy.mjs";
 import { discoveryUrl } from "./discovery-config.mjs";
 import { mountDiscovery } from "./discovery.mjs";
 import { mountJournal } from "./journal.mjs";
+import { mountRouting } from "./routing.mjs";
+import { routeEndpoint } from "./routing-config.mjs";
 import { mountWeather } from "./weather.mjs";
 
 const get = (id) => document.getElementById(id);
@@ -58,6 +60,8 @@ let mapStatus = "";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const weatherPanel = get("weather-panel");
 const mapWeather = get("map-weather");
+const weatherEffects = get("motion");
+weatherEffects.checked = preference.read("weather-effects") !== "off";
 const attach = get("attach-place");
 
 const showWeather = mountWeather({
@@ -71,7 +75,10 @@ const showWeather = mountWeather({
 function updateMapEffect() {
   const condition = weatherPanel.dataset.condition;
   const effects =
-    Boolean(condition) && get("motion").checked && !reducedMotion.matches;
+    mapLoaded &&
+    Boolean(condition) &&
+    weatherEffects.checked &&
+    !reducedMotion.matches;
   mapWeather.dataset.on = String(effects);
   mapWeather.dataset.condition = condition ?? "";
   mapWeather.dataset.night = weatherPanel.dataset.night ?? "false";
@@ -86,7 +93,10 @@ weatherObserver.observe(weatherPanel, {
   attributes: true,
   attributeFilter: ["data-condition", "data-night", "data-windy", "style"],
 });
-get("motion").addEventListener("change", updateMapEffect);
+weatherEffects.addEventListener("change", () => {
+  preference.save("weather-effects", weatherEffects.checked ? "on" : "off");
+  updateMapEffect();
+});
 reducedMotion.addEventListener("change", updateMapEffect);
 
 function coordinates(place) {
@@ -96,6 +106,7 @@ function coordinates(place) {
 function selectPlace(place, recenter = false) {
   selected = place;
   discovery.setCenter(place);
+  routing.chooseCity(null);
   const label = place.label || coordinates(place);
   get("place-name").textContent = label;
   attach.disabled = false;
@@ -133,8 +144,13 @@ async function startMap() {
       maxPitch: 55,
     });
     map.addControl(new NavigationControl({ showCompass: true }), "top-right");
+    map.on("style.load", () => {
+      routeStyleReady = true;
+      renderRouteLine();
+    });
     map.on("load", () => {
       mapLoaded = true;
+      updateMapEffect();
       if (mapStatus === "noMap") {
         mapStatus = "";
         renderMapStatus();
@@ -167,6 +183,7 @@ async function startMap() {
           },
         });
         if (selected) rasterMap.select(selected, true);
+        if (routeLine) rasterMap.drawRoute(routeLine);
         return;
       } catch {
         // A failed fallback is shown using the same map status.
@@ -211,8 +228,64 @@ mountCitySearch({
   results: get("city-results"),
   status: get("city-status"),
   messages: () => ({ ...copy[language].city, locale: copy[language].locale }),
-  onSelect: (city) =>
-    selectPlace({ ...city, label: `${city.name}, ${city.country}` }, true),
+  onSelect: (city) => {
+    const place = { ...city, label: `${city.name}, ${city.country}` };
+    selectPlace(place, true);
+    routing.chooseCity(place);
+  },
+});
+
+let routeLine;
+let routeStyleReady = false;
+const routeLayer = "roamry-route";
+
+function renderRouteLine() {
+  if (!map || !routeStyleReady) return;
+  const data = {
+    type: "FeatureCollection",
+    features: routeLine
+      ? [{ type: "Feature", properties: {}, geometry: routeLine }]
+      : [],
+  };
+  const source = map.getSource(routeLayer);
+  if (source) {
+    source.setData(data);
+  } else if (routeLine) {
+    map.addSource(routeLayer, { type: "geojson", data });
+    map.addLayer({
+      id: routeLayer,
+      type: "line",
+      source: routeLayer,
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#7c399d", "line-width": 4.5 },
+    });
+  }
+}
+
+const routing = mountRouting({
+  root: get("routing"),
+  endpoint: routeEndpoint,
+  language: () => language,
+  onRoute(line) {
+    routeLine = line;
+    renderRouteLine();
+    rasterMap?.drawRoute(line);
+    if (!line || !map) return;
+    const first = line.coordinates[0];
+    const bounds = [[...first], [...first]];
+    for (const [longitude, latitude] of line.coordinates) {
+      const wrapped = first[0] + (((longitude - first[0] + 540) % 360) - 180);
+      bounds[0][0] = Math.min(bounds[0][0], wrapped);
+      bounds[0][1] = Math.min(bounds[0][1], latitude);
+      bounds[1][0] = Math.max(bounds[1][0], wrapped);
+      bounds[1][1] = Math.max(bounds[1][1], latitude);
+    }
+    map.fitBounds(bounds, {
+      padding: 42,
+      maxZoom: 15,
+      duration: reducedMotion.matches ? 0 : 650,
+    });
+  },
 });
 
 const discovery = mountDiscovery({
@@ -273,6 +346,7 @@ function renderLanguage() {
   renderMapStatus();
   journal.render();
   discovery.render();
+  routing.render();
   void showWeather(
     selected
       ? { ...selected, label: selected.label || coordinates(selected) }
@@ -284,7 +358,8 @@ get("theme").addEventListener("click", () => {
   theme = theme === "dark" ? "light" : "dark";
   preference.save("theme", theme);
   renderTheme();
-  map?.setStyle(styles[theme]);
+  routeStyleReady = false;
+  map?.setStyle(styles[theme], { diff: false });
 });
 
 get("language").addEventListener("change", (event) => {

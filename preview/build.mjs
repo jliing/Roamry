@@ -10,6 +10,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { overpassEndpoint } from "./discovery.mjs";
+import { normalizeRouteEndpoint } from "./routing.mjs";
 
 const preview = dirname(fileURLToPath(import.meta.url));
 const root = dirname(preview);
@@ -55,6 +56,9 @@ if (
 }
 const source = `https://github.com/jliing/Roamry/tree/${revision}`;
 const discoveryUrl = overpassEndpoint(process.env.ROAMRY_OVERPASS_URL);
+const routeEndpoint = normalizeRouteEndpoint(
+  process.env.ROAMRY_VALHALLA_ROUTE_URL,
+);
 
 const vendor = join(destination, "vendor");
 const explore = join(destination, "public", "explore");
@@ -68,6 +72,8 @@ const siteFiles = [
   "discovery.mjs",
   "nearby-tiles.mjs",
   "journal.mjs",
+  "kuala-lumpur-route.json",
+  "routing.mjs",
   "raster-map.mjs",
   "weather.mjs",
   "roamry.css",
@@ -121,6 +127,10 @@ for (const [name, file, licenseFile, expectedLicense] of [
   cpSync(join(dir, licenseFile), join(vendor, `${file}-LICENSE.txt`));
 }
 cpSync(join(root, "LICENSE"), join(destination, "LICENSE.txt"));
+writeFileSync(
+  join(destination, "routing-config.mjs"),
+  `export const routeEndpoint = ${JSON.stringify(routeEndpoint)};\n`,
+);
 
 const html = readFileSync(join(preview, "index.html"), "utf8").replace(
   "__ROAMRY_SOURCE_URL__",
@@ -148,6 +158,8 @@ writeFileSync(
     "Map attribution is also visible inside the map.",
     "Nearby places from OpenFreeMap's OpenMapTiles POI layer (OpenStreetMap contributors, ODbL) or a configured Overpass interpreter. Distances are calculated from rounded search coordinates.",
     "Tile decoding uses @mapbox/vector-tile (BSD-3-Clause), @mapbox/point-geometry (ISC) and pbf (BSD-3-Clause). See vendor/vector-tile-LICENSE.txt, vendor/point-geometry-LICENSE.txt and vendor/pbf-LICENSE.txt. The vector-tile module uses a local import path.",
+    "Optional routes are computed by operator-configured Valhalla (https://valhalla.github.io/valhalla/) with OpenStreetMap data, ODbL.",
+    "Saved route from Kuala Lumpur to Petaling Jaya calculated on 2026-12-12 by FOSSGIS Valhalla (https://valhalla1.openstreetmap.de/route) with OpenStreetMap contributors' data (ODbL). GeoNames city centers 1735161 and 1735158, CC BY 4.0. The stored response retains geometry, route metrics, travel mode and endpoints.",
     `The WebGL fallback uses Leaflet ${leafletVersion} (BSD-2-Clause, vendor/LEAFLET-LICENSE.txt) and standard OpenStreetMap tiles under the OSM Foundation tile usage policy (https://operations.osmfoundation.org/policies/tiles/).`,
     "",
     "The city search is a transformed subset of the GeoNames cities15000 archive (https://www.geonames.org/export/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The dataset metadata in cities.json records the source and input checksum.",

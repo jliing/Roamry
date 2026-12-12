@@ -163,8 +163,10 @@ h2 {
   background: var(--card);
   box-shadow: 0 9px 24px -17px var(--shadow);
 }
-.map-frame {
+.map-viewport {
   position: relative;
+}
+.map-frame {
   overflow: hidden;
 }
 @media (min-width: 60rem) and (min-height: 42rem) {
@@ -203,7 +205,7 @@ h2 {
 }
 .map-status {
   position: absolute;
-  top: 5rem;
+  top: 0.75rem;
   left: 0.75rem;
   right: 3.5rem;
   z-index: 2;
@@ -213,67 +215,127 @@ h2 {
   border-radius: 0.55rem;
 }
 .map-weather {
+  display: none;
   position: absolute;
-  inset: 5rem 0 auto;
-  height: 0.4rem;
+  inset: 0;
+  z-index: 1;
+  contain: paint;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s;
 }
 .map-weather[data-on="true"] {
-  opacity: 0.64;
+  display: block;
 }
-.map-weather[data-condition="sun"] {
-  background: linear-gradient(90deg, transparent, #f5c66f, transparent);
-  animation: weather-pulse 6s ease-in-out infinite;
+.map-weather::before,
+.map-weather::after {
+  position: absolute;
 }
-.map-weather[data-condition="rain"],
-.map-weather[data-condition="snow"] {
-  background: repeating-linear-gradient(
-    117deg,
-    #6c9ea9 0 2px,
-    transparent 2px 14px
-  );
-  animation: weather-drift 3s linear infinite;
+.map-weather[data-condition="sun"][data-night="false"]::before {
+  content: "";
+  inset: 0 0 35% 40%;
+  background: radial-gradient(ellipse at top right, #ffca6c5c, transparent 72%);
+  animation: weather-glow 8s ease-in-out infinite alternate;
 }
-.map-weather[data-condition="snow"] {
-  background: radial-gradient(circle, white 0 2px, transparent 2px) 0 0 / 15px
-    8px;
+.map-weather[data-condition="rain"]::before {
+  content: "";
+  inset: -88px 0 0;
+  background-image:
+    radial-gradient(ellipse 1px 7px at 16px 22px, #63859ad1, transparent),
+    radial-gradient(ellipse 1px 6px at 51px 69px, #97afc4ec, transparent);
+  background-size: 72px 88px;
+  animation: weather-rain 1s linear infinite;
 }
-.map-weather[data-condition="fog"],
-.map-weather[data-condition="clouds"] {
-  background: linear-gradient(90deg, transparent, #a5adb0, transparent);
-  animation: weather-pulse 8s ease-in-out infinite;
+.map-weather[data-condition="snow"]::before {
+  content: "";
+  inset: -96px -74px 0 0;
+  background-image:
+    radial-gradient(circle 3px at 17px 31px, white 45%, #6b7d8e42, transparent),
+    radial-gradient(circle 2px at 53px 71px, white 45%, #6b7d8e42, transparent);
+  background-size: 74px 96px;
+  animation: weather-snow 7s linear infinite;
+}
+.map-weather[data-condition="clouds"]::before,
+.map-weather[data-condition="fog"]::before {
+  content: "";
+  inset: 0 -25% 55%;
+  background:
+    radial-gradient(ellipse 22% 78% at 35% 0, #bac6cbd9, transparent),
+    radial-gradient(ellipse 26% 63% at 64% 0, #b8c5cadd, transparent);
+  animation: weather-cloud 20s ease-in-out infinite alternate;
+}
+.map-weather[data-condition="fog"]::before {
+  inset-block: 28% 5%;
+  opacity: 0.36;
 }
 .map-weather[data-condition="storm"] {
-  background: #b48242;
+  box-shadow: inset 0 0.25rem #b48242;
 }
 .map-weather[data-night="true"]:not([data-condition="storm"]) {
-  box-shadow: 0 0 18px 8px #26365988;
+  background: #202d5018;
 }
 .map-weather[data-windy="true"]::after {
   content: "";
-  display: block;
-  height: 100%;
-  pointer-events: none;
+  inset: 0 -1.5rem auto;
+  height: 0.25rem;
   background: repeating-linear-gradient(
     var(--wind-direction, 70deg),
     transparent 0 12px,
-    #c2dbcd 12px 15px
+    #c2dbcd99 12px 15px
   );
-  animation: weather-drift 2s linear infinite;
+  animation: weather-wind 2s ease-in-out infinite alternate;
 }
-@keyframes weather-pulse {
-  50% {
-    opacity: 0.32;
+@keyframes weather-glow {
+  to {
+    opacity: 0.45;
   }
 }
-@keyframes weather-drift {
+@keyframes weather-rain {
   to {
-    background-position: 30px 0;
+    transform: translateY(88px);
+  }
+}
+@keyframes weather-snow {
+  to {
+    transform: translate(-74px, 96px);
+  }
+}
+@keyframes weather-cloud {
+  from {
+    transform: translateX(-15%);
+  }
+  to {
+    transform: translateX(15%);
+  }
+}
+@keyframes weather-wind {
+  to {
+    transform: translateX(1.5rem);
+    opacity: 0.45;
+  }
+}
+@media (pointer: coarse) {
+  .map-weather[data-condition="rain"]::before {
+    background-image: radial-gradient(
+      ellipse 1px 6px at 17px 31px,
+      #63859ad1,
+      transparent
+    );
+  }
+  .map-weather[data-condition="snow"]::before {
+    background-image: radial-gradient(
+      circle 3px at 17px 31px,
+      white 45%,
+      #6b7d8e42,
+      transparent
+    );
+  }
+  .map-weather[data-windy="true"]::after {
+    animation: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .map-weather[data-on="true"] {
+    display: none;
+  }
   *,
   *::before,
   *::after {
@@ -426,6 +488,33 @@ input[type="checkbox"] {
 }
 .weather-probability {
   font-variant-numeric: tabular-nums;
+}
+#route-saved:not([hidden]),
+.route-form:not([hidden]) {
+  display: grid;
+  gap: 0.45rem;
+}
+.route-form > label,
+.route-stops dt {
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+.route-stops {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+.route-stops dd {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.route-buttons {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  align-items: stretch;
 }
 .journal {
   margin-block: 1.3rem 1.6rem;
