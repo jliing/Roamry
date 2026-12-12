@@ -169,6 +169,12 @@ h2 {
 .map-frame {
   overflow: hidden;
 }
+@media (min-width: 60rem) and (min-height: 42rem) {
+  .map-frame {
+    position: sticky;
+    top: 1rem;
+  }
+}
 .map-header {
   min-height: 4.1rem;
   display: flex;
@@ -186,6 +192,14 @@ h2 {
 }
 .map-header button {
   flex: none;
+}
+.route-summary {
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 .quiet-button:hover,
 .preferences button:hover,
@@ -357,6 +371,7 @@ h2 {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.45rem;
 }
+.search-form select,
 input:not([type="checkbox"]),
 textarea {
   width: 100%;

@@ -68,6 +68,7 @@
             <div id="map-weather" class="map-weather" aria-hidden="true"></div>
             <p id="map-status" class="map-status" role="status" hidden></p>
           </div>
+          <p id="map-route-summary" class="route-summary" hidden></p>
         </section>
         <aside class="side">
           <section class="card search-card" aria-labelledby="search-heading">
@@ -94,6 +95,55 @@
               data-copy="cityCredit"
               >City data © GeoNames, CC BY 4.0</a
             >
+          </section>
+          <section class="card" aria-labelledby="discovery-heading">
+            <h2 id="discovery-heading" data-copy="discoveryTitle">
+              Nearby places
+            </h2>
+            <form id="discovery-form" hidden>
+              <div class="search-form">
+                <select
+                  id="discovery-category"
+                  aria-labelledby="discovery-heading"
+                >
+                  <option value="attractions" data-copy="discoveryAttractions">
+                    Attractions
+                  </option>
+                  <option value="restaurants" data-copy="discoveryRestaurants">
+                    Restaurants
+                  </option>
+                  <option value="cafes" data-copy="discoveryCafes">
+                    Cafés
+                  </option>
+                  <option value="shopping" data-copy="discoveryShopping">
+                    Shopping
+                  </option>
+                  <option value="outdoors" data-copy="discoveryOutdoors">
+                    Outdoors
+                  </option>
+                </select>
+                <button
+                  class="action"
+                  type="submit"
+                  data-copy="discoverySearch"
+                >
+                  Find nearby
+                </button>
+              </div>
+              <p class="fine-print" data-copy="discoveryPrivacy">
+                Your selected point is sent to the map data service when you
+                search.
+              </p>
+              <a
+                class="credit"
+                href="https://www.openstreetmap.org/copyright"
+                data-copy="discoveryCredit"
+              >
+                Place data © OpenStreetMap contributors, ODbL
+              </a>
+            </form>
+            <p id="discovery-status" class="status" role="status"></p>
+            <ul id="discovery-results" class="results"></ul>
           </section>
           <section class="card" aria-labelledby="weather-heading">
             <div class="card-heading">

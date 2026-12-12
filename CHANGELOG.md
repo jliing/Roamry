@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added nearby attractions, dining, cafés, shopping and outdoor discovery from OpenFreeMap's real POI layer, with optional operator-provided Overpass, source links and bounded queries.
 - Added opt-in guest place search through a configured Nominatim instance. It runs on submit, credits OpenStreetMap, and distinguishes no results from provider unavailability.
 - Moved the S3 contract check to a license-free test fixture and updated three runtime dependency floors.
 - Added the Roamry guest map with opt-in geolocation and English, simplified Chinese, and Bahasa Melayu copy.

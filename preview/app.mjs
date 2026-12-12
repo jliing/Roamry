@@ -6,6 +6,8 @@ import {
 } from "./vendor/maplibre-gl.mjs";
 import { mountCitySearch } from "./city-search.mjs";
 import { copy } from "./copy.mjs";
+import { discoveryUrl } from "./discovery-config.mjs";
+import { mountDiscovery } from "./discovery.mjs";
 import { mountJournal } from "./journal.mjs";
 import { mountRouting } from "./routing.mjs";
 import { routeEndpoint } from "./routing-config.mjs";
@@ -74,6 +76,8 @@ function updateMapEffect() {
   const condition = weatherPanel.dataset.condition;
   const effects =
     mapLoaded &&
+    !document.hidden &&
+    !routeLine &&
     Boolean(condition) &&
     weatherEffects.checked &&
     !reducedMotion.matches;
@@ -96,6 +100,7 @@ weatherEffects.addEventListener("change", () => {
   updateMapEffect();
 });
 reducedMotion.addEventListener("change", updateMapEffect);
+document.addEventListener("visibilitychange", updateMapEffect);
 
 function coordinates(place) {
   return `${place.latitude.toFixed(3)}°, ${place.longitude.toFixed(3)}°`;
@@ -103,6 +108,7 @@ function coordinates(place) {
 
 function selectPlace(place, recenter = false) {
   selected = place;
+  discovery.setCenter(place);
   routing.chooseCity(null);
   const label = place.label || coordinates(place);
   get("place-name").textContent = label;
@@ -173,6 +179,10 @@ async function startMap() {
           container: get("map"),
           onPick: selectPlace,
           onStatus: (status) => {
+            if (!mapLoaded && !status) {
+              mapLoaded = true;
+              updateMapEffect();
+            }
             if (["loadingMap", "noMap", ""].includes(mapStatus)) {
               mapStatus = status;
               renderMapStatus();
@@ -261,10 +271,12 @@ function renderRouteLine() {
 
 const routing = mountRouting({
   root: get("routing"),
+  summary: get("map-route-summary"),
   endpoint: routeEndpoint,
   language: () => language,
   onRoute(line) {
     routeLine = line;
+    updateMapEffect();
     renderRouteLine();
     rasterMap?.drawRoute(line);
     if (!line || !map) return;
@@ -282,6 +294,19 @@ const routing = mountRouting({
       maxZoom: 15,
       duration: reducedMotion.matches ? 0 : 650,
     });
+  },
+});
+
+const discovery = mountDiscovery({
+  endpoint: discoveryUrl,
+  form: get("discovery-form"),
+  category: get("discovery-category"),
+  results: get("discovery-results"),
+  status: get("discovery-status"),
+  messages: () => copy[language].discovery,
+  onSelect: (place) => {
+    selectPlace(place, true);
+    get("map-heading").scrollIntoView({ block: "nearest" });
   },
 });
 
@@ -332,6 +357,7 @@ function renderLanguage() {
   renderTheme();
   renderMapStatus();
   journal.render();
+  discovery.render();
   routing.render();
   void showWeather(
     selected

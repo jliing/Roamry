@@ -34,4 +34,6 @@ For the existing ChatGPT Sites project, publish the `dist/` directory with the p
 
 Open the base URL and the canonical `public/explore/` directory URL beneath it in a signed-out browser. Check that both return HTTP 200, the application's CSS and modules load, and map tiles render. Search for Kuala Lumpur, select it, and check the current and hourly weather readouts. Save a temporary journal entry, reload to verify it persists, then delete the test entry. Repeat at phone width and keep the screenshots with the deployment record. Verify the footer source link and provider credits against the artifact.
 
+Select a city and submit a nearby category search. Verify the location and its OpenStreetMap source link. Toggle effects, check reduced motion, and display the dated Kuala Lumpur to Petaling Jaya driving route. Verify the toll notice, distance, time estimate and route line on the map, then clear it. When using a configured route service, select two cities, set their roles, choose a mode and request a fresh route. [Provider and browser test configuration](../preview/README.md)
+
 Review the data limits before public use. The Open-Meteo free endpoint is for non-commercial use. The map and data remain subject to their provider and attribution terms. [Roamry provider notes](roamry/providers.md)

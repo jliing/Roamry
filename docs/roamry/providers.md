@@ -51,7 +51,7 @@ Search returns up to six OpenStreetMap results and deduplicates by object ID. It
 3. Derive any optional map effects from the reported condition, time of day, wind speed, and wind direction. Pause effects when the page is hidden, respect reduced motion and the user's toggle, and keep a textual condition and accessible storm indication. Label official alerts only when provided by an authorized alert feed.
 4. Benchmark source coverage across Chinese, English, and Malay place names, across urban and rural locations, and at antimeridian bounding boxes before selecting defaults. Record license versions, quota configuration, cache hit rates, fallback behavior, and recurring infrastructure costs before onboarding additional hosted or paid services.
 
-### 路线、AI 与交通状态
+### 路线与 AI
 
 TREK 已集成 OSRM、Valhalla 和 Transitous。第一阶段沿用现有道路与公交接口，以地点和路线来源为准。上线前按城市和交通方式检查覆盖、响应时间和失败率，记录所用地图快照与班次数据来源。区域自托管需要 OSM 提取文件、路网构建和更新任务，以及磁盘、内存和服务监控。成本取决于地区范围和负载，全球覆盖的构建与持续更新成本需单独测量。 [TREK 路线配置](https://github.com/liketrek/TREK/blob/main/wiki/Road-Trip.md) · [TREK 环境变量](https://github.com/liketrek/TREK/blob/main/wiki/Environment-Variables.md)
 
@@ -67,4 +67,4 @@ TREK 已集成 OSRM、Valhalla 和 Transitous。第一阶段沿用现有道路�
 
 每段保留引擎名、交通方式、计算时间、路网版本（由服务提供时）、距离、时长与几何线。距离与时长来自同一条路线响应，标为引擎估算。无路网覆盖或请求失败时显示路线不可用，并允许重试。按供应商、配置、坐标、时段和版本缓存，外部公交请求限频。服务端按同一地点 ID 校验模型建议，营业时段和预算缺失标记未知。建议停留时间作为用户可编辑的规划建议。天气变化从带时间与地理范围的预报触发候选重算，保留用户锁定的景点、已选住宿与手动修改。
 
-交通状态读取可映射到对应行程、路线或路段的实时证据，并展示供应商与更新时间。有效关闭公告对应 **Closed**，其余明确服务中断对应 **Disrupted**。将有效的延误秒数映射到 **Moderate Delay** 或 **Heavy Delay**，阈值按地区和交通方式定义并说明。确有新鲜的对应实时记录且正常时显示 **Normal**。无数据、过期、匹配失败或只有时刻表时显示 **Live Data Unavailable**。 [GTFS Realtime 参考](https://gtfs.org/documentation/realtime/reference/) · [GTFS Realtime 最佳实践](https://gtfs.org/documentation/realtime/realtime-best-practices/)
+Phase 8 已取消。公开 MVP 保留 **Live Data Unavailable** 提示。
