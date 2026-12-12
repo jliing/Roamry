@@ -34,5 +34,5 @@ The public, non-commercial static MVP packages the OpenFreeMap world map, a GeoN
 
 - **Phase 4** Add a route planner with two verified stops, Valhalla geometry and estimated distance and time per travel mode. Verify successful routing and provider failure in a browser. Keep public upstream routing opt-in until a permitted operator endpoint is configured.
 - **Phase 6** Extend real conditions to map-wide, optional effects that honor reduced motion and conserve resources on mobile.
-- **Phase 5** Add nearby attractions, restaurants, cafés, shopping and outdoor places from open data with per-source attribution.
+- **Phase 5** The nearby search reads OpenFreeMap POIs or an optional Overpass interpreter and links back to OpenStreetMap. Coverage depends on mapped features. Verify results in each new deployment and keep popularity claims gated on dated evidence.
 - **Optional AI planning** Assess self-hostable models and deterministic itinerary constraints after routes and places are verified.

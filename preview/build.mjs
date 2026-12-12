@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { overpassEndpoint } from "./discovery.mjs";
 
 const preview = dirname(fileURLToPath(import.meta.url));
 const root = dirname(preview);
@@ -53,6 +54,7 @@ if (
   throw new Error("Install the locked BSD-2-Clause Leaflet package.");
 }
 const source = `https://github.com/jliing/Roamry/tree/${revision}`;
+const discoveryUrl = overpassEndpoint(process.env.ROAMRY_OVERPASS_URL);
 
 const vendor = join(destination, "vendor");
 const explore = join(destination, "public", "explore");
@@ -63,6 +65,8 @@ const siteFiles = [
   "app.mjs",
   "city-search.mjs",
   "copy.mjs",
+  "discovery.mjs",
+  "nearby-tiles.mjs",
   "journal.mjs",
   "raster-map.mjs",
   "weather.mjs",
@@ -71,6 +75,10 @@ const siteFiles = [
 ];
 for (const name of siteFiles)
   cpSync(join(preview, name), join(destination, name));
+writeFileSync(
+  join(destination, "discovery-config.mjs"),
+  `export const discoveryUrl = ${JSON.stringify(discoveryUrl)};\n`,
+);
 for (const name of [
   "maplibre-gl.mjs",
   "maplibre-gl-worker.mjs",
@@ -89,6 +97,29 @@ cpSync(join(leaflet, "dist", "images"), join(vendor, "images"), {
   recursive: true,
 });
 cpSync(join(leaflet, "LICENSE"), join(vendor, "LEAFLET-LICENSE.txt"));
+// These are the workspace's locked open-source vector decoders.
+for (const [name, file, licenseFile, expectedLicense] of [
+  ["@mapbox/point-geometry", "point-geometry", "LICENSE", "ISC"],
+  ["@mapbox/vector-tile", "vector-tile", "LICENSE.txt", "BSD-3-Clause"],
+  ["pbf", "pbf", "LICENSE", "BSD-3-Clause"],
+]) {
+  const dir = join(dirname(maplibre), name);
+  const info = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  if (
+    info.version !== lock.packages[`node_modules/${name}`]?.version ||
+    info.license !== expectedLicense
+  )
+    throw new Error(`Check the locked version and license of ${name}.`);
+  const code = readFileSync(join(dir, "index.js"), "utf8");
+  writeFileSync(
+    join(vendor, `${file}.mjs`),
+    code.replace(
+      "from '@mapbox/point-geometry'",
+      "from './point-geometry.mjs'",
+    ),
+  );
+  cpSync(join(dir, licenseFile), join(vendor, `${file}-LICENSE.txt`));
+}
 cpSync(join(root, "LICENSE"), join(destination, "LICENSE.txt"));
 
 const html = readFileSync(join(preview, "index.html"), "utf8").replace(
@@ -115,6 +146,8 @@ writeFileSync(
     "Basemap from OpenFreeMap (https://openfreemap.org/).",
     "Map data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).",
     "Map attribution is also visible inside the map.",
+    "Nearby places from OpenFreeMap's OpenMapTiles POI layer (OpenStreetMap contributors, ODbL) or a configured Overpass interpreter. Distances are calculated from rounded search coordinates.",
+    "Tile decoding uses @mapbox/vector-tile (BSD-3-Clause), @mapbox/point-geometry (ISC) and pbf (BSD-3-Clause). See vendor/vector-tile-LICENSE.txt, vendor/point-geometry-LICENSE.txt and vendor/pbf-LICENSE.txt. The vector-tile module uses a local import path.",
     `The WebGL fallback uses Leaflet ${leafletVersion} (BSD-2-Clause, vendor/LEAFLET-LICENSE.txt) and standard OpenStreetMap tiles under the OSM Foundation tile usage policy (https://operations.osmfoundation.org/policies/tiles/).`,
     "",
     "The city search is a transformed subset of the GeoNames cities15000 archive (https://www.geonames.org/export/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The dataset metadata in cities.json records the source and input checksum.",

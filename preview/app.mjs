@@ -6,6 +6,8 @@ import {
 } from "./vendor/maplibre-gl.mjs";
 import { mountCitySearch } from "./city-search.mjs";
 import { copy } from "./copy.mjs";
+import { discoveryUrl } from "./discovery-config.mjs";
+import { mountDiscovery } from "./discovery.mjs";
 import { mountJournal } from "./journal.mjs";
 import { mountWeather } from "./weather.mjs";
 
@@ -93,6 +95,7 @@ function coordinates(place) {
 
 function selectPlace(place, recenter = false) {
   selected = place;
+  discovery.setCenter(place);
   const label = place.label || coordinates(place);
   get("place-name").textContent = label;
   attach.disabled = false;
@@ -212,6 +215,16 @@ mountCitySearch({
     selectPlace({ ...city, label: `${city.name}, ${city.country}` }, true),
 });
 
+const discovery = mountDiscovery({
+  endpoint: discoveryUrl,
+  form: get("discovery-form"),
+  category: get("discovery-category"),
+  results: get("discovery-results"),
+  status: get("discovery-status"),
+  messages: () => copy[language].discovery,
+  onSelect: selectPlace,
+});
+
 const journal = mountJournal({
   form: get("journal-form"),
   titleInput: get("note-title"),
@@ -259,6 +272,7 @@ function renderLanguage() {
   renderTheme();
   renderMapStatus();
   journal.render();
+  discovery.render();
   void showWeather(
     selected
       ? { ...selected, label: selected.label || coordinates(selected) }

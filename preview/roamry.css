@@ -167,6 +167,12 @@ h2 {
   position: relative;
   overflow: hidden;
 }
+@media (min-width: 60rem) and (min-height: 42rem) {
+  .map-frame {
+    position: sticky;
+    top: 1rem;
+  }
+}
 .map-header {
   min-height: 4.1rem;
   display: flex;
@@ -295,6 +301,7 @@ h2 {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.45rem;
 }
+.search-form select,
 input:not([type="checkbox"]),
 textarea {
   width: 100%;
