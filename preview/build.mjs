@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { normalizeRouteEndpoint } from "./routing.mjs";
 
 const preview = dirname(fileURLToPath(import.meta.url));
 const root = dirname(preview);
@@ -53,6 +54,9 @@ if (
   throw new Error("Install the locked BSD-2-Clause Leaflet package.");
 }
 const source = `https://github.com/jliing/Roamry/tree/${revision}`;
+const routeEndpoint = normalizeRouteEndpoint(
+  process.env.ROAMRY_VALHALLA_ROUTE_URL,
+);
 
 const vendor = join(destination, "vendor");
 const explore = join(destination, "public", "explore");
@@ -64,6 +68,8 @@ const siteFiles = [
   "city-search.mjs",
   "copy.mjs",
   "journal.mjs",
+  "kuala-lumpur-route.json",
+  "routing.mjs",
   "raster-map.mjs",
   "weather.mjs",
   "roamry.css",
@@ -90,6 +96,10 @@ cpSync(join(leaflet, "dist", "images"), join(vendor, "images"), {
 });
 cpSync(join(leaflet, "LICENSE"), join(vendor, "LEAFLET-LICENSE.txt"));
 cpSync(join(root, "LICENSE"), join(destination, "LICENSE.txt"));
+writeFileSync(
+  join(destination, "routing-config.mjs"),
+  `export const routeEndpoint = ${JSON.stringify(routeEndpoint)};\n`,
+);
 
 const html = readFileSync(join(preview, "index.html"), "utf8").replace(
   "__ROAMRY_SOURCE_URL__",
@@ -115,6 +125,8 @@ writeFileSync(
     "Basemap from OpenFreeMap (https://openfreemap.org/).",
     "Map data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).",
     "Map attribution is also visible inside the map.",
+    "Optional routes are computed by operator-configured Valhalla (https://valhalla.github.io/valhalla/) with OpenStreetMap data, ODbL.",
+    "Saved route from Kuala Lumpur to Petaling Jaya calculated on 2026-12-12 by FOSSGIS Valhalla (https://valhalla1.openstreetmap.de/route) with OpenStreetMap contributors' data (ODbL). GeoNames city centers 1735161 and 1735158, CC BY 4.0. The stored response retains geometry, route metrics, travel mode and endpoints.",
     `The WebGL fallback uses Leaflet ${leafletVersion} (BSD-2-Clause, vendor/LEAFLET-LICENSE.txt) and standard OpenStreetMap tiles under the OSM Foundation tile usage policy (https://operations.osmfoundation.org/policies/tiles/).`,
     "",
     "The city search is a transformed subset of the GeoNames cities15000 archive (https://www.geonames.org/export/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The dataset metadata in cities.json records the source and input checksum.",

@@ -1,4 +1,4 @@
-import { circleMarker, map, tileLayer } from "./vendor/leaflet.mjs";
+import { circleMarker, map, polyline, tileLayer } from "./vendor/leaflet.mjs";
 
 const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
@@ -42,7 +42,18 @@ export function mountRasterMap({ container, onPick, onStatus }) {
   observer.observe(container);
 
   let marker;
+  let route;
   return {
+    drawRoute(line) {
+      route?.remove();
+      route = undefined;
+      if (!line) return;
+      route = polyline(
+        line.coordinates.map(([longitude, latitude]) => [latitude, longitude]),
+        { color: "#a65340", weight: 5, interactive: false },
+      ).addTo(view);
+      view.fitBounds(route.getBounds(), { padding: [34, 34], maxZoom: 15 });
+    },
     select({ latitude, longitude }, recenter) {
       const center = [latitude, longitude];
       if (marker) marker.setLatLng(center);
