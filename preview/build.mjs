@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { normalizeRouteEndpoint } from "./routing.mjs";
 
 const preview = dirname(fileURLToPath(import.meta.url));
 const root = dirname(preview);
@@ -43,6 +44,9 @@ if (license !== "BSD-3-Clause")
     "The staged MapLibre assets must use the BSD-3-Clause license.",
   );
 const source = `https://github.com/jliing/Roamry/tree/${revision}`;
+const routeEndpoint = normalizeRouteEndpoint(
+  process.env.ROAMRY_VALHALLA_ROUTE_URL,
+);
 
 const vendor = join(destination, "vendor");
 const explore = join(destination, "public", "explore");
@@ -54,6 +58,7 @@ const siteFiles = [
   "city-search.mjs",
   "copy.mjs",
   "journal.mjs",
+  "routing.mjs",
   "weather.mjs",
   "roamry.css",
   "roamry-icon.svg",
@@ -70,6 +75,10 @@ for (const name of [
 }
 cpSync(join(maplibre, "LICENSE.txt"), join(vendor, "LICENSE.txt"));
 cpSync(join(root, "LICENSE"), join(destination, "LICENSE.txt"));
+writeFileSync(
+  join(destination, "routing-config.mjs"),
+  `export const routeEndpoint = ${JSON.stringify(routeEndpoint)};\n`,
+);
 
 const html = readFileSync(join(preview, "index.html"), "utf8").replace(
   "__ROAMRY_SOURCE_URL__",
@@ -88,6 +97,7 @@ writeFileSync(
     "Basemap from OpenFreeMap (https://openfreemap.org/).",
     "Map data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).",
     "Map attribution is also visible inside the map.",
+    "Optional routes are computed by operator-configured Valhalla (https://valhalla.github.io/valhalla/) with OpenStreetMap data, ODbL.",
     "",
     "The city search is a transformed subset of the GeoNames cities15000 archive (https://www.geonames.org/export/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The dataset metadata in /cities.json records the source and input checksum.",
     "",
