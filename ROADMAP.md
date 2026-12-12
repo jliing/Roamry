@@ -32,7 +32,7 @@ Every stage requires CI for its changed surfaces and observable provider-failure
 
 The public, non-commercial static MVP packages the OpenFreeMap world map, a GeoNames city index, Open-Meteo current and hourly weather, and a local travel journal. It runs independently of the development machine. [Public MVP](https://roamry-travel.surekite130.chatgpt.site/) · [Deploy and roll back](docs/DEPLOY.md)
 
-- **Phase 4** The route planner accepts two verified city stops and plots Valhalla geometry with distance and estimated travel time by mode. Public activation requires an operator-controlled route endpoint and a real browser smoke test. [Route configuration](preview/README.md#route-service)
-- **Phase 6** Extend real conditions to map-wide, optional effects that honor reduced motion and conserve resources on mobile.
+- **Phase 4** The public build plots a dated Valhalla driving route with real geometry between Kuala Lumpur and Petaling Jaya. Live routing for arbitrary pairs of verified cities requires a configured endpoint. [Route configuration](preview/README.md#route-service)
+- **Phase 6** Map-wide effects use real current conditions. The preference persists in the browser, honors reduced motion and uses lighter effects on touch devices.
 - **Phase 5** Add nearby attractions, restaurants, cafés, shopping and outdoor places from open data with per-source attribution.
-- **Optional AI planning** Assess self-hostable models and deterministic itinerary constraints after routes and places are verified.
+- **Optional AI planning** First assemble feasible days from confirmed place IDs, opening hours, budgets, route matrices and valid-time forecasts. An existing host can run Ollama with Apache-2.0 Qwen3 4B to interpret preferences and summarize a verified plan. Benchmark memory and latency before enabling it. Keep validation and a deterministic fallback on the server. [Structured outputs](https://docs.ollama.com/capabilities/structured-outputs) · [Model](https://ollama.com/library/qwen3:4b) · [Time-window routing](https://developers.google.com/optimization/routing/vrptw)
