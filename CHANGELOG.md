@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Published the [public MVP](https://jliing.github.io/Roamry/) and [direct explore link](https://jliing.github.io/Roamry/public/explore/) from the root of `gh-pages`, resolving the GitHub Pages 404. Recorded the [verified release and screenshots](docs/HANDOFF.md) and [rollback steps](docs/DEPLOY.md).
 - Added nearby attractions, dining, cafés, shopping and outdoor discovery from OpenFreeMap's real POI layer, with optional operator-provided Overpass, source links and bounded queries.
 - Added opt-in guest place search through a configured Nominatim instance. It runs on submit, credits OpenStreetMap, and distinguishes no results from provider unavailability.
 - Moved the S3 contract check to a license-free test fixture and updated three runtime dependency floors.
