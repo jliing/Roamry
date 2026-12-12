@@ -110,7 +110,9 @@ export function mountCitySearch({
   const controller = new AbortController();
 
   async function loadCities() {
-    catalog ??= fetch("/cities.json", { signal: controller.signal })
+    catalog ??= fetch(new URL("./cities.json", import.meta.url), {
+      signal: controller.signal,
+    })
       .then(async (response) => {
         if (!response.ok)
           throw new Error("Could not load the GeoNames city directory.");

@@ -195,6 +195,7 @@ h2 {
 #map {
   height: clamp(27rem, 62vh, 42rem);
   background: var(--water);
+  isolation: isolate;
 }
 .map-status {
   position: absolute;
