@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### V0.2 · Smart navigation and global discovery
+
+- Calculate driving, walking and cycling legs with Transitous or an operator's Valhalla. Search for public transport where schedules exist. Reorder up to seven stops and check segment estimates.
+- Filter nearby or visible-map places by name and category. Inspect sourced opening hours, descriptions and eligible Wikimedia photos where available.
+- Draft and edit up to seven days of nearby visits. Review optimized stop order, weather advice and optional on-device interest suggestions before calculating a day route.
+- Publish versioned static assets and preserve old paths for cached pages. See the [development log](DEVELOPMENT_LOG.md).
+
 - Published the [public MVP](https://jliing.github.io/Roamry/) and [direct explore link](https://jliing.github.io/Roamry/public/explore/) from the root of `gh-pages`, resolving the GitHub Pages 404. Recorded the [verified release and screenshots](docs/HANDOFF.md) and [rollback steps](docs/DEPLOY.md).
 - Added nearby attractions, dining, cafés, shopping and outdoor discovery from OpenFreeMap's real POI layer, with optional operator-provided Overpass, source links and bounded queries.
 - Added opt-in guest place search through a configured Nominatim instance. It runs on submit, credits OpenStreetMap, and distinguishes no results from provider unavailability.

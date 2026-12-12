@@ -2,6 +2,13 @@
 
 Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/TREK). Prioritize a public web MVP and carry forward the signed-in planner, journal, and offline workflows.
 
+## V0.2 · Smart navigation and global discovery
+
+- Real street routing uses one Transitous lookup per deliberate calculation. Edit and reorder the route before requesting each leg. Public transport is a separate point-to-point schedule query. Multi-stop Valhalla remains available on operator infrastructure. [Provider comparison and restrictions](docs/roamry/navigation-v02.md)
+- Discover places in the map area or near a selected point and cross-check optional Wikipedia and Commons sources. Future work includes wider verified opening-hours coverage and search beyond the current area.
+- Draft days from mapped places and preferences. Rank visits by geographic proximity and hand them off for real route checks. Optional local AI classifies interests. Next, evaluate an operator-hosted travel-time matrix and date-specific forecast constraints before automating route optimization. Keep actual prices unknown without evidence.
+- Use [versioned releases](docs/DEPLOY.md) and [record browser evidence](DEVELOPMENT_LOG.md). The visual redesign stays deferred.
+
 ## 1. Foundation and anonymous map
 
 - Audit the upstream baseline, preserve AGPL-3.0 and third-party notices, and establish `develop` with pull-request checks.
@@ -32,7 +39,7 @@ Every stage requires CI for its changed surfaces and observable provider-failure
 
 The [public MVP](https://jliing.github.io/Roamry/) and [explore page](https://jliing.github.io/Roamry/public/explore/) run on GitHub Pages. The non-commercial build packages an OpenFreeMap world map, a GeoNames city index, Open-Meteo current and hourly weather, and a browser-local journal. The 2026-12-12 release passed desktop and mobile browser checks on both public hosts. [Evidence](docs/HANDOFF.md) · [Deploy and roll back](docs/DEPLOY.md)
 
-- **Phase 4** The public build plots a dated Valhalla driving route with real geometry between Kuala Lumpur and Petaling Jaya. The next release task is to configure a permitted HTTPS endpoint and verify new city pairs through the [route form](preview/README.md#route-service).
+- **Phase 4** The public build plots a dated Valhalla driving route with real geometry between Kuala Lumpur and Petaling Jaya. V0.2 adds a [live route form](preview/README.md#route-service) and keeps the dated route in a separate disclosure.
 - **Phase 5** The nearby search reads OpenFreeMap POIs or an optional Overpass interpreter and links back to OpenStreetMap. Coverage depends on mapped features. Verify results in each new deployment and keep popularity claims gated on dated evidence.
 - **Phase 6** Map-wide effects use real current conditions. The preference persists in the browser, honors reduced motion and uses lighter effects on touch devices.
 - **Optional AI planning** First assemble feasible days from confirmed place IDs, opening hours, budgets, route matrices and valid-time forecasts. An existing host can run Ollama with Apache-2.0 Qwen3 4B to interpret preferences and summarize a verified plan. Benchmark memory and latency before enabling it. Keep validation and a deterministic fallback on the server. [Structured outputs](https://docs.ollama.com/capabilities/structured-outputs) · [Model](https://ollama.com/library/qwen3:4b) · [Time-window routing](https://developers.google.com/optimization/routing/vrptw)

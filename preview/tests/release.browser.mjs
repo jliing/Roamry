@@ -1,0 +1,164 @@
+// Manual release check. Never run as scheduled CI or create automatic routing traffic.
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+const [base, revision, directory, live] = process.argv.slice(2);
+if (!base || !revision || !directory)
+  throw new Error("Specify base URL, revision and screenshot directory.");
+await mkdir(directory, { recursive: true });
+const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
+for (const mobile of [false, true]) {
+  const label = mobile ? "mobile" : "desktop";
+  const browser = await chromium.launch({
+    executablePath: process.env.ROAMRY_CHROMIUM || undefined,
+    args: mobile
+      ? ["--disable-webgl"]
+      : [
+          "--enable-webgl",
+          "--use-angle=swiftshader",
+          "--enable-unsafe-swiftshader",
+        ],
+    ...(proxy
+      ? { proxy: { server: proxy, bypass: "localhost,127.0.0.1" } }
+      : {}),
+  });
+  const page = await browser.newPage({
+    locale: "en",
+    isMobile: mobile,
+    hasTouch: mobile,
+    viewport: mobile
+      ? { width: 390, height: 844 }
+      : { width: 1365, height: 850 },
+  });
+  page.setDefaultTimeout(16000);
+  const errors = [];
+  const plans = [];
+  const tiles = [];
+  page.on("pageerror", (e) => {
+    errors.push(String(e));
+    console.log(e.message);
+  });
+  page.on("response", (r) => {
+    const url = new URL(r.url());
+    if (
+      r.ok() &&
+      ["tile.openstreetmap.org", "tiles.openfreemap.org"].includes(
+        url.hostname,
+      ) &&
+      /\.(pbf|mvt|png)$/.test(url.pathname)
+    )
+      tiles.push(url.pathname);
+    if (url.hostname === "api.transitous.org") {
+      plans.push(r.status());
+      console.log("MOTIS", r.status());
+    }
+  });
+  const get = (s) => page.locator("#" + s);
+  const checkWidth = async () =>
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  const shot = async (name, fullPage = false) =>
+    page.screenshot({
+      path: directory + "/" + label + "-" + name + ".png",
+      fullPage,
+    });
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  try {
+    for (const path of ["/", "/public/explore/"]) {
+      const r = await page.goto(base + path, { waitUntil: "domcontentloaded" });
+      assert.equal(r.status(), 200);
+      assert(
+        (await page.locator('a[href*="/tree/"]').getAttribute("href")).endsWith(
+          revision,
+        ),
+      );
+      await get("route-form").waitFor();
+      console.log(label, path, r.status());
+    }
+    await get("city-query").fill("Kuala Lumpur");
+    await button("Search").click();
+    await button("Kuala Lumpur, Malaysia").click();
+    await get("route-set-origin").click();
+    await get("weather-panel").locator(".weather-temp").waitFor();
+    await button("Zoom in").click();
+    assert(tiles.length > 0);
+    await get("discovery-category").selectOption("cafes");
+    await button("Find nearby").click();
+    const first = get("discovery-results").locator("button").first();
+    await first.waitFor();
+    console.log("real place", await first.innerText());
+    await first.click();
+    await get("discovery-details")
+      .getByText("Check Wikipedia & Commons")
+      .waitFor();
+    await get("route-set-destination").click();
+    await get("route-mode").selectOption("pedestrian");
+    await checkWidth();
+    assert.equal(plans.length, 0);
+    if (live === "--request-one-route" && !mobile) {
+      await get("route-form").locator("button[type=submit]").click();
+      await page.waitForFunction(
+        () =>
+          document.querySelector("#route-status").innerText &&
+          !document
+            .querySelector("#route-status")
+            .innerText.includes("Calculating"),
+      );
+      const text = await get("route-status").innerText();
+      console.log(label, text);
+      assert.match(text, /Walking.*Transitous estimate/);
+      assert.deepEqual(plans, [200]);
+      await page.waitForTimeout(900);
+      await shot("live-route");
+      await get("route-reverse").click();
+      assert(await get("map-route-summary").isHidden());
+    }
+    await get("planner").locator("summary").click();
+    await get("planner").locator("select").first().selectOption("2");
+    await button("Build itinerary").click();
+    await get("planner").locator("h3").first().waitFor();
+    assert.equal(await get("planner").locator("h3").count(), 2);
+    await button("Review stops in route planner").first().click();
+    assert((await get("route-waypoints").locator("li").count()) >= 3);
+    await get("route-waypoints")
+      .locator("li")
+      .first()
+      .getByText("Later")
+      .click();
+    await get("route-reverse").click();
+    await get("route-clear").click();
+    assert(await button("Calculate route").isDisabled());
+    await checkWidth();
+    await get("note-title").fill("Roamry 0.2 QA");
+    await get("note-text").fill("Exploring Kuala Lumpur.");
+    await button("Save entry").click();
+    await shot("plan", true);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.getByRole("heading", { name: "Roamry 0.2 QA" }).waitFor();
+    page.once("dialog", (dialog) => dialog.accept());
+    await button("Delete · Roamry 0.2 QA").click();
+    await page
+      .getByRole("heading", { name: "Roamry 0.2 QA" })
+      .waitFor({ state: "hidden" });
+    await get("language").selectOption("zh");
+    await get("planner").locator("summary").click();
+    await checkWidth();
+    await get("language").selectOption("ms");
+    await get("theme").click();
+    await checkWidth();
+    assert.deepEqual(errors, []);
+    console.log(
+      label,
+      "tiles, weather, POI, route editing, planner, journal, languages passed",
+    );
+  } catch (error) {
+    console.log((await page.locator("body").innerText()).slice(-1400));
+    await shot("failure", true);
+    throw error;
+  } finally {
+    await browser.close();
+  }
+}

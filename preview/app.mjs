@@ -7,7 +7,8 @@ import {
 import { mountCitySearch } from "./city-search.mjs";
 import { copy } from "./copy.mjs";
 import { discoveryUrl } from "./discovery-config.mjs";
-import { mountDiscovery } from "./discovery.mjs";
+import { createPlanner } from "./planner.mjs";
+import { discoverPlaces, mountDiscovery } from "./discovery.mjs";
 import { mountJournal } from "./journal.mjs";
 import { mountRouting } from "./routing.mjs";
 import { routeEndpoint } from "./routing-config.mjs";
@@ -90,7 +91,10 @@ function updateMapEffect() {
     weatherPanel.style.getPropertyValue("--wind-direction"),
   );
 }
-const weatherObserver = new MutationObserver(updateMapEffect);
+const weatherObserver = new MutationObserver(() => {
+  updateMapEffect();
+  planner.refreshWeather();
+});
 weatherObserver.observe(weatherPanel, {
   attributes: true,
   attributeFilter: ["data-condition", "data-night", "data-windy", "style"],
@@ -109,8 +113,10 @@ function coordinates(place) {
 function selectPlace(place, recenter = false) {
   selected = place;
   discovery.setCenter(place);
-  routing.chooseCity(null);
   const label = place.label || coordinates(place);
+  const candidate = { ...place, label };
+  routing.choosePlace(candidate);
+  planner.select(candidate);
   get("place-name").textContent = label;
   attach.disabled = false;
   if (map) {
@@ -238,7 +244,6 @@ mountCitySearch({
   onSelect: (city) => {
     const place = { ...city, label: `${city.name}, ${city.country}` };
     selectPlace(place, true);
-    routing.chooseCity(place);
   },
 });
 
@@ -280,9 +285,13 @@ const routing = mountRouting({
     renderRouteLine();
     rasterMap?.drawRoute(line);
     if (!line || !map) return;
-    const first = line.coordinates[0];
+    const path =
+      line.type === "MultiLineString"
+        ? line.coordinates.flat()
+        : line.coordinates;
+    const first = path[0];
     const bounds = [[...first], [...first]];
-    for (const [longitude, latitude] of line.coordinates) {
+    for (const [longitude, latitude] of path) {
       const wrapped = first[0] + (((longitude - first[0] + 540) % 360) - 180);
       bounds[0][0] = Math.min(bounds[0][0], wrapped);
       bounds[0][1] = Math.min(bounds[0][1], latitude);
@@ -298,6 +307,17 @@ const routing = mountRouting({
 });
 
 const discovery = mountDiscovery({
+  getBounds() {
+    const b = map?.getBounds() ?? rasterMap?.getBounds();
+    return (
+      b && {
+        west: b.getWest(),
+        east: b.getEast(),
+        north: b.getNorth(),
+        south: b.getSouth(),
+      }
+    );
+  },
   endpoint: discoveryUrl,
   form: get("discovery-form"),
   category: get("discovery-category"),
@@ -310,6 +330,22 @@ const discovery = mountDiscovery({
   },
 });
 
+const planner = createPlanner({
+  getLanguage: () => language,
+  getWeather: () => weatherPanel.dataset.condition,
+  loadStops: routing.loadStops,
+  showRoute: routing.clearPlanner,
+  findPlaces: (point, category, signal) =>
+    discoverPlaces(
+      discoveryUrl,
+      category,
+      {
+        latitude: Number(point.latitude.toFixed(3)),
+        longitude: Number(point.longitude.toFixed(3)),
+      },
+      AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+    ),
+});
 const journal = mountJournal({
   form: get("journal-form"),
   titleInput: get("note-title"),
@@ -359,6 +395,7 @@ function renderLanguage() {
   journal.render();
   discovery.render();
   routing.render();
+  planner.render();
   void showWeather(
     selected
       ? { ...selected, label: selected.label || coordinates(selected) }

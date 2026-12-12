@@ -1,13 +1,27 @@
+import { TRANSIT_ENDPOINT, requestTransit } from "./transit.mjs";
+import { validPoint, decodeShape, readRouteJson } from "./route-geometry.mjs";
 const modes = { auto: "drive", pedestrian: "pedestrian", bicycle: "bicycle" };
 const copy = {
   en: {
     locale: "en",
+    via: "Add waypoint",
+    reverse: "Reverse",
+    remove: "Remove",
+    earlier: "Earlier",
+    later: "Later",
+    transit: "Public transport",
+    pair: "For public transport, choose two stops. Check each journey separately.",
+    next: (i, count) => `Calculate leg ${i} of ${count}`,
+    contact: "Contact Roamry",
+    sampled: "Saved example · Kuala Lumpur → Petaling Jaya",
+    shape: "≈ Distance measured along the returned path.",
+    clear: "Clear stops",
     title: "Plan a route",
     show: "Show saved route",
     hide: "Clear route",
     snapshot: "Calculated on 12 Dec 2026 · Includes tolls",
     offline: "Live routing is unavailable.",
-    hint: "Find a city, then add it as a route stop.",
+    hint: "Select a map point, search result, or your location.",
     origin: "Start",
     destination: "Destination",
     setOrigin: "Set as start",
@@ -18,23 +32,35 @@ const copy = {
     bicycle: "Cycling",
     submit: "Calculate route",
     privacy:
-      "Calculating sends only the two city coordinates and selected travel mode to the route service.",
+      "Each calculation sends stop coordinates and mode to the indicated service. Estimates exclude time at stops.",
     fixMap: "Fix the map",
     unavailable: "Route service is unavailable.",
     noPath: "No route found. Try different stops or a different mode.",
-    sameStops: "Choose two different cities.",
+    sameStops: "Consecutive stops must differ.",
     loading: "Calculating route…",
-    estimate: (mode, distance, duration) =>
-      `${mode} · ${distance} · ${duration} · Valhalla estimate`,
+    estimate: (mode, distance, duration, provider) =>
+      `${mode} · ${distance} · ${duration} · ${provider} estimate`,
   },
   zh: {
     locale: "zh-Hans",
+    via: "添加途经点",
+    reverse: "反向",
+    remove: "移除",
+    earlier: "上移",
+    later: "下移",
+    transit: "公共交通",
+    pair: "公共交通请只选择起终点，分次查询每段班次。",
+    next: (i, count) => `计算第 ${i} 段（共 ${count} 段）`,
+    contact: "联系 Roamry",
+    sampled: "已保存示例 · 吉隆坡 → 八打灵再也",
+    shape: "≈ 根据返回轨迹测算的距离。",
+    clear: "清空站点",
     title: "规划路线",
     show: "查看已保存的路线",
     hide: "清除路线",
     snapshot: "计算于 2026 年 12 月 12 日 · 含收费路段",
     offline: "实时路线计算暂不可用。",
-    hint: "搜索并选择城市，再将其设为路线站点。",
+    hint: "点选地图、搜索结果或当前位置作为站点。",
     origin: "起点",
     destination: "终点",
     setOrigin: "设为起点",
@@ -44,23 +70,35 @@ const copy = {
     pedestrian: "步行",
     bicycle: "骑行",
     submit: "计算路线",
-    privacy: "计算路线时，只将两座城市的坐标和交通方式发送给路线服务。",
+    privacy: "计算时会将站点坐标和出行方式发送到所示服务。预计时间不含停留。",
     fixMap: "修正地图",
     unavailable: "路线服务不可用。",
     noPath: "找不到路线。请更换站点或交通方式。",
-    sameStops: "请选择两座不同的城市。",
+    sameStops: "相邻站点不能相同。",
     loading: "正在计算路线…",
-    estimate: (mode, distance, duration) =>
-      `${mode} · ${distance} · ${duration} · Valhalla 预估`,
+    estimate: (mode, distance, duration, provider) =>
+      `${mode} · ${distance} · ${duration} · ${provider} 预估`,
   },
   ms: {
     locale: "ms",
+    via: "Tambah hentian",
+    reverse: "Balik arah",
+    remove: "Alih keluar",
+    earlier: "Naik",
+    later: "Turun",
+    transit: "Pengangkutan awam",
+    pair: "Pilih dua hentian bagi pengangkutan awam. Semak setiap perjalanan secara berasingan.",
+    next: (i, count) => `Kira bahagian ${i} daripada ${count}`,
+    contact: "Hubungi Roamry",
+    sampled: "Contoh tersimpan · Kuala Lumpur → Petaling Jaya",
+    shape: "≈ Jarak diukur sepanjang laluan.",
+    clear: "Kosongkan hentian",
     title: "Rancang laluan",
     show: "Lihat laluan tersimpan",
     hide: "Padam laluan dari peta",
     snapshot: "Dikira pada 12 Dis 2026 · Termasuk tol",
     offline: "Pengiraan laluan langsung tidak tersedia.",
-    hint: "Cari bandar, kemudian tambahkannya sebagai hentian.",
+    hint: "Pilih titik peta, hasil carian atau lokasi anda.",
     origin: "Mula",
     destination: "Destinasi",
     setOrigin: "Tetapkan sebagai mula",
@@ -71,14 +109,14 @@ const copy = {
     bicycle: "Berbasikal",
     submit: "Kira laluan",
     privacy:
-      "Pengiraan hanya menghantar koordinat dua bandar dan cara perjalanan kepada perkhidmatan laluan.",
+      "Koordinat dan mod dihantar ke perkhidmatan yang ditunjukkan. Anggaran tidak termasuk masa di hentian.",
     fixMap: "Betulkan peta",
     unavailable: "Perkhidmatan laluan tidak tersedia.",
     noPath: "Tiada laluan ditemui. Cuba hentian atau cara perjalanan lain.",
-    sameStops: "Pilih dua bandar yang berbeza.",
+    sameStops: "Hentian berturut-turut mesti berbeza.",
     loading: "Mengira laluan…",
-    estimate: (mode, distance, duration) =>
-      `${mode} · ${distance} · ${duration} · Anggaran Valhalla`,
+    estimate: (mode, distance, duration, provider) =>
+      `${mode} · ${distance} · ${duration} · Anggaran ${provider}`,
   },
 };
 
@@ -104,45 +142,6 @@ export function normalizeRouteEndpoint(raw) {
   return parsed.href;
 }
 
-function validPoint(lat, lon) {
-  return (
-    Number.isFinite(lat) &&
-    Math.abs(lat) <= 90 &&
-    Number.isFinite(lon) &&
-    Math.abs(lon) <= 180
-  );
-}
-
-function decodeShape(encoded) {
-  if (typeof encoded !== "string" || encoded.length > 180_000)
-    throw new Error("Invalid route shape");
-  let index = 0;
-  let lat = 0;
-  let lon = 0;
-  const coordinates = [];
-
-  function delta() {
-    let value = 0;
-    for (let shift = 0; shift < 30 && index < encoded.length; shift += 5) {
-      const byte = encoded.charCodeAt(index++) - 63;
-      if (byte < 0 || byte > 63) break;
-      value += (byte & 31) * 2 ** shift;
-      if (byte < 32) return value % 2 ? -(value + 1) / 2 : value / 2;
-    }
-    throw new Error("Invalid route shape");
-  }
-
-  while (index < encoded.length) {
-    lat += delta();
-    lon += delta();
-    if (!validPoint(lat / 1e6, lon / 1e6) || coordinates.length >= 24_000)
-      throw new Error("Invalid route shape");
-    coordinates.push([lon / 1e6, lat / 1e6]);
-  }
-  if (coordinates.length < 2) throw new Error("Invalid route shape");
-  return coordinates;
-}
-
 function endpointClose([lon, lat], stop) {
   const radians = Math.PI / 180;
   const halfLat = ((lat - stop.latitude) * radians) / 2;
@@ -152,27 +151,42 @@ function endpointClose([lon, lat], stop) {
     Math.cos(lat * radians) *
       Math.cos(stop.latitude * radians) *
       Math.sin(halfLon) ** 2;
-  return haversine <= Math.sin(10 / (2 * 6371)) ** 2;
+  return haversine <= Math.sin(0.5 / (2 * 6371)) ** 2;
+}
+
+export const MAX_STOPS = 7;
+function validStops(stops) {
+  return (
+    Array.isArray(stops) &&
+    stops.length >= 2 &&
+    stops.length <= MAX_STOPS &&
+    stops.every(
+      (point, i) =>
+        validPoint(point?.latitude, point?.longitude) &&
+        !samePlace(point, stops[i - 1]),
+    )
+  );
+}
+
+function positive(value) {
+  return Number.isFinite(value) && value > 0;
 }
 
 export function parseRoute(trip, stops, mode) {
   const { length, time } = trip?.summary ?? {};
-  const leg = trip?.legs?.[0];
   if (
+    !validStops(stops) ||
     trip?.status !== 0 ||
     trip.units !== "kilometers" ||
     !Object.hasOwn(modes, mode) ||
+    !positive(length) ||
+    !positive(time) ||
     !Array.isArray(trip.legs) ||
-    trip.legs.length !== 1 ||
-    leg?.maneuvers?.[0]?.travel_mode !== modes[mode] ||
-    !Number.isFinite(length) ||
-    length <= 0 ||
-    !Number.isFinite(time) ||
-    time <= 0 ||
+    trip.legs.length !== stops.length - 1 ||
     !Array.isArray(trip.locations) ||
-    trip.locations.length !== 2 ||
-    !stops.every(({ latitude, longitude }, index) => {
-      const { lat, lon } = trip.locations[index] ?? {};
+    trip.locations.length !== stops.length ||
+    !stops.every(({ latitude, longitude }, i) => {
+      const { lat, lon } = trip.locations[i] ?? {};
       return (
         validPoint(lat, lon) &&
         Math.abs(latitude - lat) < 1e-5 &&
@@ -181,48 +195,68 @@ export function parseRoute(trip, stops, mode) {
     })
   )
     throw new Error("Invalid Valhalla route");
-
-  const coordinates = decodeShape(leg.shape);
+  const segments = trip.legs.map((leg, i) => {
+    const { length: distance, time: duration } =
+      leg?.summary ?? (trip.legs.length === 1 ? trip.summary : {});
+    if (
+      !positive(distance) ||
+      !positive(duration) ||
+      leg?.maneuvers?.[0]?.travel_mode !== modes[mode]
+    )
+      throw new Error("Invalid route leg");
+    const coordinates = decodeShape(leg.shape);
+    if (
+      !endpointClose(coordinates[0], stops[i]) ||
+      !endpointClose(coordinates.at(-1), stops[i + 1])
+    )
+      throw new Error("Route geometry does not match its stops");
+    return {
+      distance,
+      duration,
+      mode,
+      line: { type: "LineString", coordinates },
+      provider: "Valhalla",
+    };
+  });
+  const result = combineSegments(segments);
   if (
-    !endpointClose(coordinates[0], stops[0]) ||
-    !endpointClose(coordinates.at(-1), stops[1])
-  ) {
-    throw new Error("Route geometry does not match its stops");
-  }
+    Math.abs(length - result.distance) > 0.01 ||
+    Math.abs(time - result.duration) > 2
+  )
+    throw new Error("Inconsistent route totals");
+  return { ...result, distance: length, duration: time };
+}
+
+// Separate geometries avoid inventing a road between different snapped endpoints.
+export function combineSegments(segments) {
+  const { provider, mode } = segments[0];
+  const legs = segments.map(
+    ({ distance, duration, details, estimatedDistance }) => ({
+      distance,
+      duration,
+      ...(details ? { details } : {}),
+      ...(estimatedDistance ? { estimatedDistance: true } : {}),
+    }),
+  );
   return {
-    distance: length,
-    duration: time,
+    provider,
     mode,
-    line: { type: "LineString", coordinates },
+    legs,
+    distance: legs.reduce((n, leg) => n + leg.distance, 0),
+    duration: legs.reduce((n, leg) => n + leg.duration, 0),
+    estimatedDistance: legs.some((leg) => leg.estimatedDistance),
+    line:
+      segments.length === 1
+        ? segments[0].line
+        : {
+            type: "MultiLineString",
+            coordinates: segments.map((s) => s.line.coordinates),
+          },
   };
 }
 
-async function readRouteJson(response) {
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let size = 0;
-  let text = "";
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) return JSON.parse(text + decoder.decode());
-    size += value.byteLength;
-    if (size > 2 * 1024 * 1024) {
-      void reader.cancel().catch(() => {});
-      throw new Error("Route response is too large");
-    }
-    text += decoder.decode(value, { stream: true });
-  }
-}
-
 export async function requestRoute(endpoint, stops, mode, signal) {
-  if (
-    stops.length !== 2 ||
-    !stops.every(({ latitude, longitude }) =>
-      validPoint(latitude, longitude),
-    ) ||
-    !Object.hasOwn(modes, mode) ||
-    samePlace(...stops)
-  )
+  if (!validStops(stops) || !Object.hasOwn(modes, mode))
     throw new Error("Invalid route stops or mode");
   const response = await fetch(new URL(endpoint, import.meta.url), {
     method: "POST",
@@ -282,151 +316,265 @@ function formatDuration(duration, locale) {
 }
 
 export function mountRouting({ root, summary, endpoint, language, onRoute }) {
-  const get = (id) => root.querySelector(`#route-${id}`);
-  const form = get("form");
-  const mode = get("mode");
-  const submit = form.querySelector('button[type="submit"]');
-  let selected;
-  let origin;
-  let destination;
-  let request;
-  let route;
-  let failure;
-
+  const get = (id) => root.querySelector("#route-" + id);
+  const form = get("form"),
+    mode = get("mode"),
+    submit = form.querySelector('button[type="submit"]');
+  let selected,
+    pending,
+    result,
+    failure,
+    saved = false,
+    planner = false;
+  let stops = [null, null],
+    segments = [];
+  let cooldown = 0;
+  function reset() {
+    pending?.abort();
+    pending = result = failure = undefined;
+    saved = false;
+    segments = [];
+    onRoute(null);
+  }
+  function replace(points, fromPlanner = false) {
+    reset();
+    stops = points;
+    planner = fromPlanner;
+    render();
+  }
+  function reorder(index, delta) {
+    const points = stops.slice();
+    points.splice(index + delta, 0, ...points.splice(index, 1));
+    replace(points);
+  }
   function render() {
     const labels = copy[language()];
     for (const node of root.querySelectorAll("[data-route-copy]"))
       node.textContent = labels[node.dataset.routeCopy];
-    const duplicate = samePlace(origin, destination);
-    form.hidden = !endpoint;
-    get("saved").hidden = Boolean(endpoint);
-    get("show").textContent = route ? labels.hide : labels.show;
-    get("show").disabled = Boolean(request);
+    const useValhalla = endpoint && mode.value !== "transit";
+    const count = stops.length - 1;
+    const duplicate = stops.some((p, i) => samePlace(p, stops[i - 1]));
+    const invalidTransit = mode.value === "transit" && count > 1;
+    form.hidden = false;
     get("candidate").textContent = selected?.label ?? labels.hint;
-    get("origin").textContent = origin?.label ?? "—";
-    get("destination").textContent = destination?.label ?? "—";
-    get("set-origin").disabled = !selected;
-    get("set-destination").disabled = !selected;
-    submit.disabled = !origin || !destination || duplicate || Boolean(request);
-    let message = "";
-    if (request) message = labels.loading;
-    else if (duplicate) message = labels.sameStops;
-    else if (failure) message = labels[failure];
-    else if (route) {
-      message = labels.estimate(
-        labels[route.mode],
-        formatUnit(route.distance, "kilometer", labels.locale, 3),
-        formatDuration(route.duration, labels.locale),
+    get("origin").textContent = stops[0]?.label ?? "—";
+    get("destination").textContent = stops.at(-1)?.label ?? "—";
+    get("set-origin").disabled = get("set-destination").disabled = !selected;
+    get("add").disabled =
+      !selected ||
+      stops.length >= MAX_STOPS ||
+      mode.value === "transit" ||
+      !stops[0];
+    get("reverse").disabled = !stops.every(Boolean);
+    const list = get("waypoints");
+    list.replaceChildren();
+    if (count > 1)
+      stops.forEach((point, index) => {
+        const row = document.createElement("li");
+        row.className = "status";
+        row.textContent = point?.label ?? "—";
+        const buttons = document.createElement("div");
+        buttons.className = "route-buttons";
+        for (const [action, delta] of [
+          ["earlier", -1],
+          ["later", 1],
+          ["remove", 0],
+        ]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "quiet-button";
+          button.textContent = labels[action];
+          button.disabled =
+            delta !== 0 &&
+            (!stops.every(Boolean) ||
+              index + delta < 0 ||
+              index + delta >= stops.length);
+          button.onclick = () =>
+            delta
+              ? reorder(index, delta)
+              : replace(stops.filter((_, i) => i !== index));
+          buttons.append(button);
+        }
+        row.append(buttons);
+        list.append(row);
+      });
+    const multi = !useValhalla && count > 1;
+    submit.disabled =
+      !validStops(stops) ||
+      invalidTransit ||
+      !!pending ||
+      (!useValhalla && Date.now() < cooldown);
+    submit.textContent = multi
+      ? labels.next(segments.length + 1, count)
+      : labels.submit;
+    get("service").textContent = useValhalla ? "Valhalla" : "Transitous";
+    get("show").disabled = !!pending;
+    get("show").textContent = saved ? labels.hide : labels.show;
+    const describe = (
+      { estimatedDistance, distance, duration },
+      provider,
+      travel,
+    ) =>
+      labels.estimate(
+        labels[travel],
+        (estimatedDistance ? "≈ " : "") +
+          formatUnit(distance, "kilometer", labels.locale, 3),
+        formatDuration(duration, labels.locale),
+        provider,
       );
-    }
-    summary.hidden = !route;
-    if (route) {
-      const trip = endpoint
-        ? `${origin.label} → ${destination.label}`
-        : `Kuala Lumpur → Petaling Jaya · ${labels.snapshot}`;
-      summary.textContent = `${trip}\n${message}`;
-    } else summary.textContent = "";
-    get("status").textContent =
-      endpoint || failure || request ? message : labels.offline;
+    const parts = result?.legs ?? segments;
+    const rows = get("legs");
+    rows.replaceChildren();
+    if (!saved && count > 1)
+      parts.forEach((leg, index) => {
+        const row = document.createElement("li");
+        row.textContent =
+          stops[index].label +
+          " → " +
+          stops[index + 1].label +
+          " · " +
+          describe(leg, result?.provider ?? leg.provider, mode.value);
+        rows.append(row);
+      });
+    const trip = saved
+      ? "Kuala Lumpur → Petaling Jaya · " + labels.snapshot
+      : stops.map((p) => p?.label).join(" → ");
+    const message = result
+      ? [
+          describe(result, result.provider, result.mode),
+          result.estimatedDistance && labels.shape,
+          result.legs[0].details,
+        ]
+          .filter(Boolean)
+          .join("\n")
+      : "";
+    summary.hidden = !result;
+    summary.textContent = result ? trip + "\n" + message : "";
+    get("status").textContent = pending
+      ? labels.loading
+      : failure
+        ? labels[failure]
+        : result
+          ? message
+          : duplicate
+            ? labels.sameStops
+            : invalidTransit
+              ? labels.pair
+              : "";
   }
-
-  function resetRoute() {
-    request?.abort();
-    request = undefined;
-    route = undefined;
-    failure = undefined;
-    onRoute(null);
+  function display(route, points) {
+    result = route;
+    onRoute(route.line, points);
     render();
+    summary.closest("section").scrollIntoView({ block: "nearest" });
   }
-
-  get("show").addEventListener("click", async () => {
-    if (endpoint || request) return;
-    if (route) return resetRoute();
-    const pending = new AbortController();
-    request = pending;
-    failure = undefined;
+  get("show").onclick = async () => {
+    if (pending) return;
+    if (saved) {
+      reset();
+      render();
+      return;
+    }
+    reset();
+    const job = (pending = new AbortController());
     render();
     try {
       const response = await fetch(
         new URL("./kuala-lumpur-route.json", import.meta.url),
         {
           credentials: "omit",
-          signal: AbortSignal.any([pending.signal, AbortSignal.timeout(8000)]),
+          signal: AbortSignal.any([job.signal, AbortSignal.timeout(8000)]),
         },
       );
       if (!response.ok) throw new Error("Saved route unavailable");
-      const saved = await readRouteJson(response);
-      if (request !== pending) return;
-      route = parseRoute(
-        saved.trip,
-        [
-          { latitude: 3.1412, longitude: 101.68653 },
-          { latitude: 3.10726, longitude: 101.60671 },
-        ],
-        "auto",
-      );
-      onRoute(route.line);
+      const data = await readRouteJson(response);
+      if (job !== pending) return;
+      const points = [
+        { latitude: 3.1412, longitude: 101.68653 },
+        { latitude: 3.10726, longitude: 101.60671 },
+      ];
+      const route = parseRoute(data.trip, points, "auto");
+      saved = true;
+      display(route, points);
     } catch {
-      if (request !== pending) return;
-      failure = "unavailable";
-      route = undefined;
-      onRoute(null);
+      if (job === pending) failure = "unavailable";
     } finally {
-      if (request === pending) {
-        request = undefined;
+      if (job === pending) {
+        pending = undefined;
         render();
-        if (route)
-          summary.closest("section").scrollIntoView({ block: "nearest" });
       }
     }
-  });
-  get("set-origin").addEventListener("click", () => {
-    origin = selected;
-    resetRoute();
-  });
-  get("set-destination").addEventListener("click", () => {
-    destination = selected;
-    resetRoute();
-  });
-  mode.addEventListener("change", resetRoute);
-  form.addEventListener("submit", async (event) => {
+  };
+  get("set-origin").onclick = () => replace([selected, ...stops.slice(1)]);
+  get("set-destination").onclick = () =>
+    replace([...stops.slice(0, -1), selected]);
+  get("reverse").onclick = () => replace(stops.slice().reverse());
+  get("add").onclick = () =>
+    replace([...stops.slice(0, -1), selected, stops.at(-1)]);
+  get("clear").onclick = () => replace([null, null]);
+  mode.onchange = () => replace(stops);
+  form.onsubmit = async (event) => {
     event.preventDefault();
-    if (!endpoint || submit.disabled) return;
-    const pending = new AbortController();
-    resetRoute();
-    request = pending;
+    if (submit.disabled || pending) return;
+    if (result) reset();
+    failure = undefined;
+    const job = (pending = new AbortController());
     render();
     try {
-      const result = await requestRoute(
-        endpoint,
-        [origin, destination],
-        mode.value,
-        pending.signal,
-      );
-      if (request === pending) {
-        route = result;
-        if (result) onRoute(result.line);
+      if (endpoint && mode.value !== "transit") {
+        const route = await requestRoute(
+          endpoint,
+          stops,
+          mode.value,
+          job.signal,
+        );
+        if (job !== pending) return;
+        if (route) display(route, stops);
         else failure = "noPath";
+      } else {
+        const i = segments.length;
+        cooldown = Date.now() + 1550;
+        setTimeout(render, 1600);
+        const leg = await requestTransit(
+          TRANSIT_ENDPOINT,
+          stops.slice(i, i + 2),
+          job.signal,
+          mode.value,
+        );
+        if (job !== pending) return;
+        if (!leg) {
+          failure = "noPath";
+          return;
+        }
+        segments.push(leg);
+        const route = combineSegments(segments);
+        if (segments.length === stops.length - 1) {
+          segments = [];
+          display(route, stops);
+        } else onRoute(route.line, stops.slice(0, segments.length + 1));
       }
     } catch {
-      if (request === pending) {
-        route = undefined;
-        onRoute(null);
-        failure = "unavailable";
-      }
+      if (job === pending) failure = "unavailable";
     } finally {
-      if (request === pending) {
-        request = undefined;
+      if (job === pending) {
+        pending = undefined;
         render();
       }
     }
-  });
-
+  };
   return {
-    chooseCity(city) {
-      selected = city;
-      if (!endpoint && (request || route || failure)) return resetRoute();
+    choosePlace(place) {
+      selected = place;
       render();
+    },
+    loadStops(points, travel) {
+      if (!validStops(points) || !Object.hasOwn(modes, travel)) return;
+      mode.value = travel;
+      replace(points, true);
+      root.scrollIntoView({ block: "start" });
+    },
+    clearPlanner() {
+      if (planner) replace([null, null]);
     },
     render,
   };

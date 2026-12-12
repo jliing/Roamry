@@ -44,12 +44,18 @@ export function mountRasterMap({ container, onPick, onStatus }) {
   let marker;
   let route;
   return {
+    getBounds: () => view.getBounds(),
     drawRoute(line) {
       route?.remove();
       route = undefined;
       if (!line) return;
       route = polyline(
-        line.coordinates.map(([longitude, latitude]) => [latitude, longitude]),
+        (line.type === "MultiLineString"
+          ? line.coordinates
+          : [line.coordinates]
+        ).map((path) =>
+          path.map(([longitude, latitude]) => [latitude, longitude]),
+        ),
         { color: "#a65340", weight: 5, interactive: false },
       ).addTo(view);
       view.fitBounds(route.getBounds(), { padding: [34, 34], maxZoom: 15 });
