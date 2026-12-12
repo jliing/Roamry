@@ -17,13 +17,22 @@ Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/
 - Add current conditions, hourly precipitation probability and forecast for a selected location. Label observation or model validity time and forecast time separately. Start with a static presentation and explicit unavailable states. Add motion that can be switched off and respects reduced-motion preferences.
 - Establish production deployment with a real-data smoke test, rollback procedure, health checks, rate limits, attribution and a link to the exact deployed corresponding source. Verify desktop and phone layouts, keyboard controls, and PWA install.
 
-## 3. Planning, disruption and journal
+## 3. Planning and journal
 
 - Introduce a constraint-based day planner with time windows, budget, interests, lodging anchors and transport preferences. Use provider distances and durations. Label dwell times as suggestions and unknown opening hours as unknown. AI suggestions must reference validated place IDs and recalculated journey legs.
-- Replan with user confirmation when forecast or transport data changes. Map fresh, applicable feeds independently to Normal, Moderate Delay, Heavy Delay, Disrupted or Closed. A missing, stale or unrelated feed yields Live Data Unavailable.
+- Replan with user confirmation when an applicable forecast changes. The static preview retains the Live Data Unavailable transport placeholder. Phase 8 is cancelled.
 - Extend the inherited journal and photo book with Roamry styling, daily maps, notes, stamp designs and private-by-default media. Verify export, deletion and locale coverage.
 - Extend the travel-journal design and Malay translations throughout the signed-in app, then verify installable iOS/Android builds and PWA offline behavior.
 
 ## Release gates
 
 Every stage requires CI for its changed surfaces and observable provider-failure behavior. Before public deployment, verify authorization and rate limits, ownership checks, data retention and provider terms. Review public endpoints, paid providers, license conflicts, major architecture changes and irreversible changes with the maintainer before proceeding. Track [GitHub pull requests](https://github.com/jliing/Roamry/pulls), [issues](https://github.com/jliing/Roamry/issues), and [change history](CHANGELOG.md).
+
+## Durable guest preview
+
+The public, non-commercial static MVP packages the OpenFreeMap world map, a GeoNames city index, Open-Meteo current and hourly weather, and a local travel journal. It runs independently of the development machine. [Public MVP](https://roamry-travel.surekite130.chatgpt.site/) · [Deploy and roll back](docs/DEPLOY.md)
+
+- **Phase 4** Add a route planner with two verified stops, Valhalla geometry and estimated distance and time per travel mode. Verify successful routing and provider failure in a browser. Keep public upstream routing opt-in until a permitted operator endpoint is configured.
+- **Phase 6** Extend real conditions to map-wide, optional effects that honor reduced motion and conserve resources on mobile.
+- **Phase 5** Add nearby attractions, restaurants, cafés, shopping and outdoor places from open data with per-source attribution.
+- **Optional AI planning** Assess self-hostable models and deterministic itinerary constraints after routes and places are verified.

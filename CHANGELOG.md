@@ -6,4 +6,6 @@
 - Moved the S3 contract check to a license-free test fixture and updated three runtime dependency floors.
 - Added the Roamry guest map with opt-in geolocation and English, simplified Chinese, and Bahasa Melayu copy.
 - Established the `develop` workflow and documented the upstream baseline, data providers, and public-release gates.
+- Added a standalone public preview with OpenFreeMap, worldwide GeoNames city search, Open-Meteo weather and browser-local travel notes.
+- Added an attributed OpenStreetMap raster fallback for browsers without WebGL2, and documented static hosting and rollback.
 - Upstream baseline is TREK 5.2.2 at [`a4446f1`](https://github.com/liketrek/TREK/commit/a4446f16bed419279182f02a2684d737cdb01b2e). See [upstream release history](https://github.com/liketrek/TREK/releases) for earlier changes.

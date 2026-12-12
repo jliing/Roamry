@@ -1,0 +1,132 @@
+import { execFileSync } from "node:child_process";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const preview = dirname(fileURLToPath(import.meta.url));
+const root = dirname(preview);
+const destination = resolve(process.argv[2] ?? join(preview, "dist"));
+const maplibre = resolve(
+  process.argv[3] ?? join(root, "node_modules", "maplibre-gl"),
+);
+const leaflet = join(dirname(maplibre), "leaflet");
+const revision =
+  process.argv[4] ??
+  execFileSync("git", ["rev-parse", "HEAD"], {
+    cwd: root,
+    encoding: "utf8",
+  }).trim();
+if (!/^[0-9a-f]{40}$/.test(revision))
+  throw new Error("Expected a full Git commit SHA.");
+if (existsSync(destination) && readdirSync(destination).length) {
+  throw new Error(
+    "Build into an empty directory so older assets cannot enter the release.",
+  );
+}
+const { version, license } = JSON.parse(
+  readFileSync(join(maplibre, "package.json"), "utf8"),
+);
+const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8"));
+if (version !== lock.packages["node_modules/maplibre-gl"]?.version) {
+  throw new Error(
+    "Install the locked MapLibre version before building the preview.",
+  );
+}
+if (license !== "BSD-3-Clause")
+  throw new Error(
+    "The staged MapLibre assets must use the BSD-3-Clause license.",
+  );
+const { version: leafletVersion, license: leafletLicense } = JSON.parse(
+  readFileSync(join(leaflet, "package.json"), "utf8"),
+);
+if (
+  leafletVersion !== lock.packages["node_modules/leaflet"]?.version ||
+  leafletLicense !== "BSD-2-Clause"
+) {
+  throw new Error("Install the locked BSD-2-Clause Leaflet package.");
+}
+const source = `https://github.com/jliing/Roamry/tree/${revision}`;
+
+const vendor = join(destination, "vendor");
+const explore = join(destination, "public", "explore");
+mkdirSync(vendor, { recursive: true });
+mkdirSync(explore, { recursive: true });
+
+const siteFiles = [
+  "app.mjs",
+  "city-search.mjs",
+  "copy.mjs",
+  "journal.mjs",
+  "raster-map.mjs",
+  "weather.mjs",
+  "roamry.css",
+  "roamry-icon.svg",
+];
+for (const name of siteFiles)
+  cpSync(join(preview, name), join(destination, name));
+for (const name of [
+  "maplibre-gl.mjs",
+  "maplibre-gl-worker.mjs",
+  "maplibre-gl-shared.mjs",
+  "maplibre-gl.css",
+]) {
+  cpSync(join(maplibre, "dist", name), join(vendor, name));
+}
+cpSync(join(maplibre, "LICENSE.txt"), join(vendor, "LICENSE.txt"));
+cpSync(
+  join(leaflet, "dist", "leaflet-src.esm.js"),
+  join(vendor, "leaflet.mjs"),
+);
+cpSync(join(leaflet, "dist", "leaflet.css"), join(vendor, "leaflet.css"));
+cpSync(join(leaflet, "dist", "images"), join(vendor, "images"), {
+  recursive: true,
+});
+cpSync(join(leaflet, "LICENSE"), join(vendor, "LEAFLET-LICENSE.txt"));
+cpSync(join(root, "LICENSE"), join(destination, "LICENSE.txt"));
+
+const html = readFileSync(join(preview, "index.html"), "utf8").replace(
+  "__ROAMRY_SOURCE_URL__",
+  source,
+);
+writeFileSync(
+  join(destination, "index.html"),
+  html.replaceAll("__ROAMRY_ROOT__", "./"),
+);
+writeFileSync(
+  join(explore, "index.html"),
+  html.replaceAll("__ROAMRY_ROOT__", "../../"),
+);
+writeFileSync(join(destination, ".nojekyll"), "");
+writeFileSync(
+  join(destination, "NOTICES.txt"),
+  [
+    "Roamry durable preview",
+    `Corresponding source: ${source}`,
+    "Roamry is based on TREK (https://github.com/liketrek/TREK), distributed under AGPL-3.0.",
+    "",
+    `MapLibre GL JS ${version} is licensed under BSD-3-Clause. See vendor/LICENSE.txt for its notices.`,
+    "Basemap from OpenFreeMap (https://openfreemap.org/).",
+    "Map data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).",
+    "Map attribution is also visible inside the map.",
+    `The WebGL fallback uses Leaflet ${leafletVersion} (BSD-2-Clause, vendor/LEAFLET-LICENSE.txt) and standard OpenStreetMap tiles under the OSM Foundation tile usage policy (https://operations.osmfoundation.org/policies/tiles/).`,
+    "",
+    "The city search is a transformed subset of the GeoNames cities15000 archive (https://www.geonames.org/export/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The dataset metadata in cities.json records the source and input checksum.",
+    "",
+    "Weather data by Open-Meteo (https://open-meteo.com/), CC BY 4.0.",
+    "This non-commercial preview uses Open-Meteo’s free endpoint. Its hosted service terms apply separately.",
+    "",
+  ].join("\n"),
+);
+execFileSync(
+  process.execPath,
+  [join(preview, "build-cities.mjs"), destination],
+  { stdio: "inherit" },
+);
+console.log(`Built Roamry from ${revision} in ${destination}`);

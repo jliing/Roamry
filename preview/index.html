@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore the world, check the weather and keep a private travel journal with Roamry."
+    />
+    <title>Roamry · Trip journal</title>
+    <link
+      rel="icon"
+      href="__ROAMRY_ROOT__roamry-icon.svg"
+      type="image/svg+xml"
+    />
+    <link rel="stylesheet" href="__ROAMRY_ROOT__vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="__ROAMRY_ROOT__roamry.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="brand" href="__ROAMRY_ROOT__" aria-label="Roamry"
+        ><span class="brand-mark" aria-hidden="true">✦</span>Roamry</a
+      >
+      <span class="tagline">Collect moments, not miles.</span>
+      <div class="preferences">
+        <select id="language" aria-label="Language">
+          <option value="en">English</option>
+          <option value="zh">简体中文</option>
+          <option value="ms">Bahasa Melayu</option>
+        </select>
+        <button
+          id="theme"
+          type="button"
+          aria-pressed="false"
+          data-copy="darkMode"
+        >
+          Dark mode
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <h1 data-copy="title">Explore the world</h1>
+        <p data-copy="subtitle">
+          Find a city, mark a place, and save a moment from your trip.
+        </p>
+      </div>
+      <div class="workspace">
+        <section class="map-frame" aria-labelledby="map-heading">
+          <div class="map-header">
+            <div>
+              <h2 id="map-heading" data-copy="map">World map</h2>
+              <p id="place-name" aria-live="polite" data-copy="pick">
+                Select a place on the map.
+              </p>
+            </div>
+            <button
+              id="locate"
+              class="quiet-button"
+              type="button"
+              data-copy="locate"
+            >
+              Use my location
+            </button>
+          </div>
+          <div id="map" aria-label="Interactive world map"></div>
+          <div id="map-weather" class="map-weather" aria-hidden="true"></div>
+          <p id="map-status" class="map-status" role="status" hidden></p>
+        </section>
+        <aside class="side">
+          <section class="card search-card" aria-labelledby="search-heading">
+            <h2 id="search-heading" data-copy="cities">Find a city</h2>
+            <form id="city-form" class="search-form" role="search">
+              <input
+                id="city-query"
+                type="search"
+                maxlength="100"
+                autocomplete="off"
+                enterkeyhint="search"
+                aria-label="City name"
+                placeholder="e.g. Kuala Lumpur"
+              />
+              <button class="action" type="submit" data-copy="search">
+                Search
+              </button>
+            </form>
+            <p id="city-status" class="status" role="status"></p>
+            <ul id="city-results" class="results"></ul>
+            <a
+              class="credit"
+              href="https://www.geonames.org/export/"
+              data-copy="cityCredit"
+              >City data © GeoNames, CC BY 4.0</a
+            >
+          </section>
+          <section class="card" aria-labelledby="weather-heading">
+            <div class="card-heading">
+              <h2 id="weather-heading" data-copy="weather">Weather</h2>
+              <label class="mini-switch"
+                ><input id="motion" type="checkbox" checked /><span
+                  data-copy="motion"
+                  >Effects</span
+                ></label
+              >
+            </div>
+            <div id="weather-panel" aria-live="polite"></div>
+            <p class="fine-print" data-copy="weatherPrivacy">
+              Coordinates of places you select are sent to Open-Meteo.
+            </p>
+          </section>
+          <section class="card transit-card" aria-labelledby="transit-heading">
+            <h2 id="transit-heading" data-copy="transit">Transport status</h2>
+            <p class="status-chip" data-copy="transitUnavailable">
+              Live data unavailable
+            </p>
+          </section>
+        </aside>
+      </div>
+      <section class="journal" aria-labelledby="journal-heading">
+        <div class="journal-intro">
+          <h2 id="journal-heading" data-copy="journal">Travel journal</h2>
+          <p data-copy="journalPrivacy">
+            Entries are stored in this browser on this device.
+          </p>
+        </div>
+        <div class="journal-grid">
+          <form id="journal-form" class="journal-form">
+            <label for="note-title" data-copy="noteTitle">Title</label>
+            <input id="note-title" maxlength="100" required />
+            <label for="note-text" data-copy="noteText">Note</label>
+            <textarea
+              id="note-text"
+              maxlength="1200"
+              rows="3"
+              required
+            ></textarea>
+            <div class="journal-submit">
+              <label class="mini-switch"
+                ><input id="attach-place" type="checkbox" disabled /><span
+                  data-copy="attach"
+                  >Attach selected place</span
+                ></label
+              >
+              <button class="action" type="submit" data-copy="save">
+                Save entry
+              </button>
+            </div>
+            <p id="journal-status" class="status" role="status"></p>
+          </form>
+          <ul id="journal-list" class="journal-list"></ul>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Roamry · <a href="__ROAMRY_ROOT__LICENSE.txt">AGPL-3.0</a></span>
+      <div>
+        <a href="__ROAMRY_SOURCE_URL__" data-copy="source"
+          >Corresponding source</a
+        ><a href="__ROAMRY_ROOT__NOTICES.txt" data-copy="notices"
+          >Data and credits</a
+        >
+      </div>
+    </footer>
+    <script type="module" src="__ROAMRY_ROOT__app.mjs"></script>
+  </body>
+</html>
