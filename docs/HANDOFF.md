@@ -2,9 +2,15 @@
 
 [Public home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [Backup](https://roamry-travel.surekite130.chatgpt.site/) · [Deploy and roll back](DEPLOY.md)
 
-## Release record
+## V0.2
 
-GitHub Pages serves [artifact 51ba58d](https://github.com/jliing/Roamry/commit/51ba58d203529af77cd98c207159b2c8deadc04e) from the root of `gh-pages`. Both hosts link to [source e3de4ae](https://github.com/jliing/Roamry/tree/e3de4aef547317878c16df30051b9d3b1d4afa09). The backup has its own browser storage. Use the same host and browser to revisit your journal.
+[PR #8](https://github.com/jliing/Roamry/pull/8) merged as `7ebcd4f` with five successful checks. [Pages release ba708a1](https://github.com/jliing/Roamry/commit/ba708a1ffafb7db4cf84a92739c055b7f83b2ebb) uses [source 42318a6](https://github.com/jliing/Roamry/tree/42318a61fbe74e8d643b89b0fa1cbed102d34c1f). Keep the [previous release](https://github.com/jliing/Roamry/commit/51ba58d203529af77cd98c207159b2c8deadc04e) available for rollback. The backup on a separate host still serves V0.1. Journal data stays on its original host.
+
+The old FOSSGIS contact requirement no longer blocks user-initiated routing. The public preview uses [Transitous](https://transitous.org/api/) under its light-use, non-commercial conditions. An operator's Valhalla URL can be configured for road legs. See [service comparison](roamry/navigation-v02.md), [current test record](../DEVELOPMENT_LOG.md) and [release instructions](DEPLOY.md).
+
+## Previous release · V0.1
+
+GitHub Pages previously served [artifact 51ba58d](https://github.com/jliing/Roamry/commit/51ba58d203529af77cd98c207159b2c8deadc04e) from the root of `gh-pages`. Both hosts originally linked to [source e3de4ae](https://github.com/jliing/Roamry/tree/e3de4aef547317878c16df30051b9d3b1d4afa09). The backup has its own browser storage. Use the same host and browser to revisit your journal.
 
 [PR #1](https://github.com/jliing/Roamry/pull/1) and [PR #2](https://github.com/jliing/Roamry/pull/2) established the anonymous map and opt-in geocoder. [PR #3](https://github.com/jliing/Roamry/pull/3) merged at `225a620` after browser checks on the public backup. Weather [#4](https://github.com/jliing/Roamry/pull/4), routing [#5](https://github.com/jliing/Roamry/pull/5) and nearby places [#6](https://github.com/jliing/Roamry/pull/6) merged into `develop` at `204723c`, `449aa9b` and `b7853fb` respectively. The release branch `main` remains unchanged.
 
@@ -14,7 +20,7 @@ The GitHub Pages project URL returned GitHub's “Site not found” response and
 
 The old forwarded port 3000 and owner-only backup returned 401 to anonymous requests. The backup now has public access. No trace identifies the URL of the original user-reported 404. Owner access blocked the previous public browser check and a separate HEAD investigation reached its usage limit. The available records do not establish the cause of the entire earlier idle period.
 
-## Browser evidence
+## V0.1 browser evidence
 
 Fresh Chromium contexts at 1365 × 850 and 390 × 844 opened both hosts without signing in. Home and explore returned HTTP 200, including navigation from the path without a trailing slash. Checks covered live OpenFreeMap tiles, zoom, GeoNames search, real Open-Meteo conditions and six hourly forecasts, reduced motion, the effects switch, language and dark mode, and a test journal entry after reload. The mobile check used a touch viewport. GitHub Pages also returned all five nearby categories around Kuala Lumpur. Results are bounded by distance and count. Coverage varies with OpenStreetMap data.
 
@@ -26,8 +32,8 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 ## Stopping point and next action
 
-The public MVP is running. Public on-demand routing is paused because no approved operator endpoint or public operator email for a rate-limited FOSSGIS relay has been supplied. The public build clearly labels its stored result and unavailable live service. No paid service was provisioned.
+V0.2 can route stops on demand and create editable drafts. Further automation of road-time ordering is constrained by public service capacity and the Transitous usage policy. Proximity ordering works locally. Do not use the public endpoint for unattended matrices or bulk planning. A compatible browser may classify interests with an already available local model. The day builder works without it.
 
-1. Obtain an operator-controlled HTTPS Valhalla endpoint, for example a regional self-hosted deployment on existing hardware. Alternatively arrange a non-commercial relay with a reachable public operator email and a single global budget of at most one request per second, subject to the FOSSGIS terms. Keep secrets on the relay.
-2. Run the [routing browser test](../preview/README.md#route-service) in its own build directory. Build a separate clean release with `ROAMRY_VALHALLA_ROUTE_URL` pointing at the permitted service. Allow the preview origins in the service's CORS policy. Verify a fresh city pair, geometry and estimates, then an unavailable route.
-3. Follow [DEPLOY.md](DEPLOY.md) and confirm the public footer revision and screenshots before updating this record. Keep transport Phase 8 cancelled. The [optional AI assessment](../ROADMAP.md#durable-guest-preview) is for a later stage with validated route inputs.
+1. Benchmark a regional self-hosted Valhalla graph or MOTIS instance on existing infrastructure. Check routable pairs, memory, travel times and limits before enabling travel-time matrices. Coordinate higher usage with Transitous first if its public service will remain involved.
+2. Check verified opening hours, actual cost sources and trip-date forecasts before applying time or money constraints. The current budget setting affects the number and diversity of stops. Current conditions only inform advice.
+3. Follow [DEPLOY.md](DEPLOY.md) to create a new versioned build, check desktop and mobile before and after publication, and update the [release log](../DEVELOPMENT_LOG.md). Keep the map style and existing journal intact.
