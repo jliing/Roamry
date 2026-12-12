@@ -17,6 +17,7 @@ const destination = resolve(process.argv[2] ?? join(preview, "dist"));
 const maplibre = resolve(
   process.argv[3] ?? join(root, "node_modules", "maplibre-gl"),
 );
+const leaflet = join(dirname(maplibre), "leaflet");
 const revision =
   process.argv[4] ??
   execFileSync("git", ["rev-parse", "HEAD"], {
@@ -43,6 +44,15 @@ if (license !== "BSD-3-Clause")
   throw new Error(
     "The staged MapLibre assets must use the BSD-3-Clause license.",
   );
+const { version: leafletVersion, license: leafletLicense } = JSON.parse(
+  readFileSync(join(leaflet, "package.json"), "utf8"),
+);
+if (
+  leafletVersion !== lock.packages["node_modules/leaflet"]?.version ||
+  leafletLicense !== "BSD-2-Clause"
+) {
+  throw new Error("Install the locked BSD-2-Clause Leaflet package.");
+}
 const source = `https://github.com/jliing/Roamry/tree/${revision}`;
 const routeEndpoint = normalizeRouteEndpoint(
   process.env.ROAMRY_VALHALLA_ROUTE_URL,
@@ -59,6 +69,7 @@ const siteFiles = [
   "copy.mjs",
   "journal.mjs",
   "routing.mjs",
+  "raster-map.mjs",
   "weather.mjs",
   "roamry.css",
   "roamry-icon.svg",
@@ -74,6 +85,15 @@ for (const name of [
   cpSync(join(maplibre, "dist", name), join(vendor, name));
 }
 cpSync(join(maplibre, "LICENSE.txt"), join(vendor, "LICENSE.txt"));
+cpSync(
+  join(leaflet, "dist", "leaflet-src.esm.js"),
+  join(vendor, "leaflet.mjs"),
+);
+cpSync(join(leaflet, "dist", "leaflet.css"), join(vendor, "leaflet.css"));
+cpSync(join(leaflet, "dist", "images"), join(vendor, "images"), {
+  recursive: true,
+});
+cpSync(join(leaflet, "LICENSE"), join(vendor, "LEAFLET-LICENSE.txt"));
 cpSync(join(root, "LICENSE"), join(destination, "LICENSE.txt"));
 writeFileSync(
   join(destination, "routing-config.mjs"),
@@ -84,8 +104,15 @@ const html = readFileSync(join(preview, "index.html"), "utf8").replace(
   "__ROAMRY_SOURCE_URL__",
   source,
 );
-writeFileSync(join(destination, "index.html"), html);
-writeFileSync(join(explore, "index.html"), html);
+writeFileSync(
+  join(destination, "index.html"),
+  html.replaceAll("__ROAMRY_ROOT__", "./"),
+);
+writeFileSync(
+  join(explore, "index.html"),
+  html.replaceAll("__ROAMRY_ROOT__", "../../"),
+);
+writeFileSync(join(destination, ".nojekyll"), "");
 writeFileSync(
   join(destination, "NOTICES.txt"),
   [
@@ -93,16 +120,17 @@ writeFileSync(
     `Corresponding source: ${source}`,
     "Roamry is based on TREK (https://github.com/liketrek/TREK), distributed under AGPL-3.0.",
     "",
-    `MapLibre GL JS ${version} is licensed under BSD-3-Clause. See /vendor/LICENSE.txt for its notices.`,
+    `MapLibre GL JS ${version} is licensed under BSD-3-Clause. See vendor/LICENSE.txt for its notices.`,
     "Basemap from OpenFreeMap (https://openfreemap.org/).",
     "Map data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).",
     "Map attribution is also visible inside the map.",
     "Optional routes are computed by operator-configured Valhalla (https://valhalla.github.io/valhalla/) with OpenStreetMap data, ODbL.",
+    `The WebGL fallback uses Leaflet ${leafletVersion} (BSD-2-Clause, vendor/LEAFLET-LICENSE.txt) and standard OpenStreetMap tiles under the OSM Foundation tile usage policy (https://operations.osmfoundation.org/policies/tiles/).`,
     "",
-    "The city search is a transformed subset of the GeoNames cities15000 archive (https://www.geonames.org/export/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The dataset metadata in /cities.json records the source and input checksum.",
+    "The city search is a transformed subset of the GeoNames cities15000 archive (https://www.geonames.org/export/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The dataset metadata in cities.json records the source and input checksum.",
     "",
     "Weather data by Open-Meteo (https://open-meteo.com/), CC BY 4.0.",
-    "This owner-only, non-commercial preview uses Open-Meteo’s free endpoint. Its hosted service terms apply separately.",
+    "This non-commercial preview uses Open-Meteo’s free endpoint. Its hosted service terms apply separately.",
     "",
   ].join("\n"),
 );

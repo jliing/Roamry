@@ -1,4 +1,5 @@
 import {
+  GPUInitializationError,
   Map as LibreMap,
   Marker,
   NavigationControl,
@@ -50,6 +51,7 @@ let language = ["en", "zh", "ms"].includes(savedLanguage)
     : "en";
 let map;
 let marker;
+let rasterMap;
 let selected;
 let mapLoaded = false;
 let mapStatus = "";
@@ -111,7 +113,7 @@ function selectPlace(place, recenter = false) {
         zoom: Math.max(11, map.getZoom()),
         duration: reducedMotion.matches ? 0 : 650,
       });
-  }
+  } else rasterMap?.select(place, recenter);
   void showWeather({ ...place, label });
 }
 
@@ -121,7 +123,7 @@ function renderMapStatus() {
   node.textContent = mapStatus ? copy[language][mapStatus] : "";
 }
 
-function startMap() {
+async function startMap() {
   try {
     map = new LibreMap({
       container: "map",
@@ -152,7 +154,29 @@ function startMap() {
       const { lat, lng } = event.lngLat.wrap();
       selectPlace({ latitude: lat, longitude: lng });
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof GPUInitializationError) {
+      mapStatus = "loadingMap";
+      renderMapStatus();
+      try {
+        const { mountRasterMap } = await import("./raster-map.mjs");
+        rasterMap = mountRasterMap({
+          container: get("map"),
+          onPick: selectPlace,
+          onStatus: (status) => {
+            if (["loadingMap", "noMap", ""].includes(mapStatus)) {
+              mapStatus = status;
+              renderMapStatus();
+            }
+          },
+        });
+        if (selected) rasterMap.select(selected, true);
+        if (routeLine) rasterMap.drawRoute(routeLine);
+        return;
+      } catch {
+        // A failed fallback is shown using the same map status.
+      }
+    }
     mapStatus = "noMap";
     renderMapStatus();
   }
@@ -233,6 +257,7 @@ const routing = mountRouting({
   onRoute(line) {
     routeLine = line;
     renderRouteLine();
+    rasterMap?.drawRoute(line);
     if (!line || !map) return;
     const first = line.coordinates[0];
     const bounds = [[...first], [...first]];
@@ -321,4 +346,4 @@ get("language").addEventListener("change", (event) => {
 });
 
 renderLanguage();
-startMap();
+void startMap();
