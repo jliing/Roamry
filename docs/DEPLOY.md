@@ -1,6 +1,8 @@
 # Deploy the Roamry preview
 
-The standalone preview runs on static hosting. The app serves the world map, GeoNames city search, Open-Meteo weather, and a travel journal stored in the visitor's browser. The full TREK-derived application requires a separate persistent server. [Hosted preview](https://roamry-travel.surekite130.chatgpt.site/) · [Explore](https://roamry-travel.surekite130.chatgpt.site/public/explore/)
+[Roamry](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [Independent backup](https://roamry-travel.surekite130.chatgpt.site/)
+
+The standalone preview runs on static hosting. Each host stores journal entries in the visitor's browser under its own origin. Switching hosts does not transfer entries. The full TREK-derived application requires a separate persistent server.
 
 ## Build an artifact
 
@@ -16,11 +18,44 @@ The output is `preview/dist/`. Keep the full directory, including `.nojekyll`, `
 
 ## GitHub Pages
 
-GitHub Pages can host this public repository on GitHub Free. On first setup, push the contents of `preview/dist/` to the root of a dedicated `gh-pages` branch. Use a separate artifact checkout so the application branches keep their source and history. Keep `.nojekyll` at the branch root and review the artifact commit before pushing.
+GitHub Pages serves this public repository from `gh-pages` at `/(root)`. GitHub detected the branch when the first artifact was pushed. Keep `.nojekyll`, the physical explore directory and project-relative asset paths. A push to `develop` alone leaves the published version unchanged. If the publishing source changes, check [Settings → Pages](https://github.com/jliing/Roamry/settings/pages) for **Deploy from a branch**, **gh-pages**, **/(root)**. [Publishing source reference](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-A repository admin then opens [Settings → Pages](https://github.com/jliing/Roamry/settings/pages), selects **Deploy from a branch**, and chooses **`gh-pages` / `(root)`**. Wait for GitHub's Pages deployment to complete and use the URL displayed in Settings. The project URLs are `/Roamry/` and `/Roamry/public/explore/` on `jliing.github.io`. The integration used for development lacks the admin permission to enable Pages. [GitHub Pages publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+For updates, use a dedicated checkout containing only the published files. Run these commands at the source root after building. Use a new destination directory for each checkout. Review the staged changes for stale files, missing credits and private configuration before committing.
 
-Update the artifact branch with an ordinary commit for each release. To roll back, revert its latest release commit, push, and verify the replacement deployment after GitHub reports success.
+```sh
+git clone --single-branch --branch gh-pages --no-checkout https://github.com/jliing/Roamry.git ../roamry-pages &&
+  cp -R preview/dist/. ../roamry-pages/ &&
+  git -C ../roamry-pages add -A &&
+  git -C ../roamry-pages diff --cached --stat
+```
+
+After reviewing the artifact, publish it from the same source root.
+
+```sh
+git -C ../roamry-pages commit -m "Publish Roamry from $(git rev-parse HEAD)"
+git -C ../roamry-pages push origin gh-pages
+```
+
+### Roll back GitHub Pages
+
+Use a clean, up-to-date checkout of `gh-pages`. Choose a previously verified **artifact commit**. The first verified version is [51ba58d](https://github.com/jliing/Roamry/commit/51ba58d203529af77cd98c207159b2c8deadc04e). The commands below restore that version after a later release, keeping deployment history intact. Run them from the artifact checkout root, and stop if the branch or clean status check fails.
+
+```sh
+test "$(git branch --show-current)" = gh-pages &&
+  test -z "$(git status --porcelain)" &&
+  git pull --ff-only origin gh-pages &&
+  git restore --source=51ba58d203529af77cd98c207159b2c8deadc04e --staged --worktree -- . &&
+  git diff --cached --stat
+```
+
+Once the staged changes match the intended rollback, publish the restore commit.
+
+```sh
+git commit -m "Restore verified Roamry Pages artifact 51ba58d" &&
+git push origin gh-pages
+```
+
+After either operation, wait for [Pages deployment](https://github.com/jliing/Roamry/actions) to finish. Check both public paths and match the footer to the intended **source commit** using the steps below.
 
 ## Cloudflare Pages
 
