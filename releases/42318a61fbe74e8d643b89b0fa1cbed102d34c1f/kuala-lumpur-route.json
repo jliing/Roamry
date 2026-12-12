@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-12",
+  "provider": "https://valhalla1.openstreetmap.de/route",
+  "places": [1735161, 1735158],
+  "trip": {
+    "units": "kilometers",
+    "status": 0,
+    "locations": [
+      {
+        "type": "break",
+        "lat": 3.1412,
+        "lon": 101.68653,
+        "original_index": 0
+      },
+      {
+        "type": "break",
+        "lat": 3.10726,
+        "lon": 101.60671,
+        "original_index": 1
+      }
+    ],
+    "summary": {
+      "length": 14.695,
+      "time": 1446.731,
+      "has_toll": true
+    },
+    "legs": [
+      {
+        "shape": "}~v~Dcbo}`EiHtBwG|CkAwB_AeBwKnFkGjB{AXmI~AiPvB}Rkb@gFsKuBqEeAyBeFgL}C}CwD{BsC_AiC}@w@MoAUaECqAFuGfAqDhAgIjEyBzAs`@zb@cArAu@xAe@nBQrBb@`NDnEU~B[|A_AnAcAv@qAXiCG_w@sIcAk@i@_AcA_EWeCa@iDmCuHkEqIgD_Fs@mFMaDgQuJoEmBoC{@kBCqDDaCPgCf@}CdAw@|Cm@rCc@fF|@nEQlGaAbPIxHLbGz@tF\\zBXrAJlC]`CiA|BoJ`EmCdBmD|DaGrMcI`KwBrAuBh@eDp@{Cf@eCRuCdAaGz@qHzAwAb@oA|@_@dAb@dBbArD`DtCtL|LjGlI|PzXjFhSpDpSvC`^bCh^Bl@Sn_@P|TjBfTzAbHnA|FlCzE|HtIpc@z^lLzKjCzCrArEbBlG~@`K^rl@Gjq@c@`G_BdO_EjJsEvHcCjDgB`CeErE}^`SwInEiJpFyFhEmIxGiDdDOP{b@xf@}d@`h@{H`IqInHg]lSuDdC_IzEaCxA{HfDsJfE{EtBiLjGgJ~EqBfAqXjOuH~DeLdLgEjD_B|BgAfC_@rDBtDb@|Dr@jCtExMzIxThDdJjCrIzKd_@xKr\\jc@niAdJpUr@hCxAbE`B|HfBxLZ|Ha@fNcCpP{E~NmMxV_O|V}G`Sy@dHWdFHtI`AvJ|BbJvClJnFvP|CrJdF`PhApDxNd\\jHlKpDjDjEzCbHtEvIxDjJlB`Cl@xCd@jFf@pKPj`@Rri@Av`@FxN]xNg@vCQjFa@vE]xSiBrD]bIm@`GOzG?~Xj@lI\\pQtBdJ`BvGzBbGpCjG|DdM~IdFzDzGrGxE~GnDjIlLtb@vC|N~D|O`G~Q`FhK`FxHnCdDdDjDfLlIlwB|}AdNbJfIhDfYpN`[hLfLjCrRlEbg@dMxCx@zEnA|Ct@bTbH`UxL`R~ObPxPpKrNrB~DlEpIdBhD~AlClIlXb_@d~@pLpYpDjKpEtQdGvXvIzZfFtLbGnKnGdJxLbNxe@v`@t^z]vHhKhw@xmAvFtJnNfTzM`QbFzFpH~HpWbUpLtJhPhK`m@l[vWhMpT|NlObMzIjLpHnKpAjBbFfK~EbOhDxPn@`D`AxJb@dLApJYhIo@dHmAxFaElOaDjHoFfL{EtJmFnJkLpOoJlOoB~C}@~A{BtDaGlJcDrFsDjHYr@y@tBcHzRuGlVuGj]uBrKsBtIaZh|@}J~WqMl]kBbFkTxd@sKfUiZpc@{HxNsGzNoNd_@gGxTwBtNcAlQFrTrAxU`DtVxR~kAdVltAtDxKzG`NpUn_@zKnSlBpIrCdM`B~XM`LkBvLwDvSh@vC{@rMkCfUQnCSxEWhEgAlKqSdsAJxBoDd_@_A~HCnAJ|@X|@h@r@fDtCzPhF~F|BbJzDvC`BnOhIhRbIpk@|PbThGbVvJjcAv\\|l@rT`~@h[zY|OxJzE|ZpQluAfbArp@vh@nNxLvXdWplCbeC~iAvz@~b@r\\dQ`NbZjRdp@xi@|g@x]xn@r\\xMzC`p@p[tKrHxIrJbM~OnKrQfGbMfPhf@`BxApAhDtBdClBz@jCJzy@yWtHuBbBMvDKhNlBjJlAvAPxPpB||@lMljAxOpj@rHzBl@~h@zW|B`ApCd@pJw@vE]hF?nCn@`CtA~BrAkJjQyH|NwHtNgc@jw@cJlW{ClQcArS\\vjAbA`g@pEddC\\rNtGQiI{zDKeE",
+        "maneuvers": [
+          {
+            "travel_mode": "drive"
+          }
+        ]
+      }
+    ]
+  }
+}

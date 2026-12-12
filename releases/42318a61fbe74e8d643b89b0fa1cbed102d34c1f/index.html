@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore the world, check the weather and keep a private travel journal with Roamry."
+    />
+    <title>Roamry · Trip journal</title>
+    <link
+      rel="icon"
+      href="./roamry-icon.svg"
+      type="image/svg+xml"
+    />
+    <link rel="stylesheet" href="./vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="./roamry.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="Roamry"
+        ><span class="brand-mark" aria-hidden="true">✦</span>Roamry</a
+      >
+      <span class="tagline">Collect moments, not miles.</span>
+      <div class="preferences">
+        <select id="language" aria-label="Language">
+          <option value="en">English</option>
+          <option value="zh">简体中文</option>
+          <option value="ms">Bahasa Melayu</option>
+        </select>
+        <button
+          id="theme"
+          type="button"
+          aria-pressed="false"
+          data-copy="darkMode"
+        >
+          Dark mode
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <h1 data-copy="title">Explore the world</h1>
+        <p data-copy="subtitle">
+          Find a city, mark a place, and save a moment from your trip.
+        </p>
+      </div>
+      <div class="workspace">
+        <section class="map-frame" aria-labelledby="map-heading">
+          <div class="map-header">
+            <div>
+              <h2 id="map-heading" data-copy="map">World map</h2>
+              <p id="place-name" aria-live="polite" data-copy="pick">
+                Select a place on the map.
+              </p>
+            </div>
+            <button
+              id="locate"
+              class="quiet-button"
+              type="button"
+              data-copy="locate"
+            >
+              Use my location
+            </button>
+          </div>
+          <div class="map-viewport">
+            <div id="map" aria-label="Interactive world map"></div>
+            <div id="map-weather" class="map-weather" aria-hidden="true"></div>
+            <p id="map-status" class="map-status" role="status" hidden></p>
+          </div>
+          <p id="map-route-summary" class="route-summary" hidden></p>
+        </section>
+        <aside class="side">
+          <section class="card search-card" aria-labelledby="search-heading">
+            <h2 id="search-heading" data-copy="cities">Find a city</h2>
+            <form id="city-form" class="search-form" role="search">
+              <input
+                id="city-query"
+                type="search"
+                maxlength="100"
+                autocomplete="off"
+                enterkeyhint="search"
+                aria-label="City name"
+                placeholder="e.g. Kuala Lumpur"
+              />
+              <button class="action" type="submit" data-copy="search">
+                Search
+              </button>
+            </form>
+            <p id="city-status" class="status" role="status"></p>
+            <ul id="city-results" class="results"></ul>
+            <a
+              class="credit"
+              href="https://www.geonames.org/export/"
+              data-copy="cityCredit"
+              >City data © GeoNames, CC BY 4.0</a
+            >
+          </section>
+          <section class="card" aria-labelledby="discovery-heading">
+            <h2 id="discovery-heading" data-copy="discoveryTitle">
+              Nearby places
+            </h2>
+            <form id="discovery-form" hidden>
+              <input
+                type="text"
+                id="discovery-keyword"
+                maxlength="80"
+                autocomplete="off"
+              />
+              <label class="mini-switch">
+                <input type="checkbox" id="discovery-viewport" />
+                <span data-copy="discoveryViewport">Search visible map</span>
+              </label>
+              <div class="search-form">
+                <select
+                  id="discovery-category"
+                  aria-labelledby="discovery-heading"
+                >
+                  <option value="attractions" data-copy="discoveryAttractions">
+                    Attractions
+                  </option>
+                  <option value="restaurants" data-copy="discoveryRestaurants">
+                    Restaurants
+                  </option>
+                  <option value="cafes" data-copy="discoveryCafes">
+                    Cafés
+                  </option>
+                  <option value="bars" data-copy="discoveryBars">Bars</option>
+                  <option value="hotels" data-copy="discoveryHotels">
+                    Hotels
+                  </option>
+                  <option
+                    value="nightMarkets"
+                    data-copy="discoveryNightMarkets"
+                  >
+                    Night markets
+                  </option>
+                  <option value="shopping" data-copy="discoveryShopping">
+                    Shopping
+                  </option>
+                  <option value="outdoors" data-copy="discoveryOutdoors">
+                    Outdoors
+                  </option>
+                  <option value="all" data-copy="discoveryAll">
+                    All categories
+                  </option>
+                </select>
+                <button
+                  class="action"
+                  type="submit"
+                  data-copy="discoverySearch"
+                >
+                  Find nearby
+                </button>
+              </div>
+              <p class="fine-print" data-copy="discoveryPrivacy">
+                Your selected point is sent to the map data service when you
+                search.
+              </p>
+              <a
+                class="credit"
+                href="https://www.openstreetmap.org/copyright"
+                data-copy="discoveryCredit"
+              >
+                Place data © OpenStreetMap contributors, ODbL
+              </a>
+            </form>
+            <p id="discovery-status" class="status" role="status"></p>
+            <ul id="discovery-results" class="results"></ul>
+            <div id="discovery-details"></div>
+          </section>
+          <section class="card" aria-labelledby="weather-heading">
+            <div class="card-heading">
+              <h2 id="weather-heading" data-copy="weather">Weather</h2>
+              <label class="mini-switch"
+                ><input id="motion" type="checkbox" checked /><span
+                  data-copy="motion"
+                  >Effects</span
+                ></label
+              >
+            </div>
+            <div id="weather-panel" aria-live="polite"></div>
+            <p class="fine-print" data-copy="weatherPrivacy">
+              Coordinates of places you select are sent to Open-Meteo.
+            </p>
+          </section>
+          <section class="card transit-card" aria-labelledby="transit-heading">
+            <h2 id="transit-heading" data-copy="transit">Transport status</h2>
+            <p class="status-chip" data-copy="transitUnavailable">
+              Live data unavailable
+            </p>
+          </section>
+          <section id="routing" class="card" aria-labelledby="route-heading">
+            <h2 id="route-heading" data-route-copy="title">Plan a route</h2>
+            <form id="route-form" class="route-form" hidden>
+              <p id="route-candidate" class="status">
+                Find a city, then add it as a route stop.
+              </p>
+              <dl class="route-stops">
+                <div>
+                  <dt data-route-copy="origin">Start</dt>
+                  <dd id="route-origin">—</dd>
+                </div>
+                <div>
+                  <dt data-route-copy="destination">Destination</dt>
+                  <dd id="route-destination">—</dd>
+                </div>
+              </dl>
+              <div class="route-buttons">
+                <button
+                  type="button"
+                  id="route-set-origin"
+                  class="quiet-button"
+                  data-route-copy="setOrigin"
+                >
+                  Set as start
+                </button>
+                <button
+                  type="button"
+                  id="route-set-destination"
+                  class="quiet-button"
+                  data-route-copy="setDestination"
+                >
+                  Set as destination
+                </button>
+              </div>
+              <div class="route-buttons">
+                <button
+                  type="button"
+                  id="route-add"
+                  class="quiet-button"
+                  data-route-copy="via"
+                ></button>
+                <button
+                  type="button"
+                  id="route-reverse"
+                  class="quiet-button"
+                  data-route-copy="reverse"
+                ></button>
+                <button
+                  type="button"
+                  id="route-clear"
+                  class="quiet-button"
+                  data-route-copy="clear"
+                ></button>
+              </div>
+              <ol id="route-waypoints"></ol>
+              <label for="route-mode" data-route-copy="mode">Travel mode</label>
+              <div class="route-buttons">
+                <select id="route-mode" class="quiet-button">
+                  <option value="auto" data-route-copy="auto">Driving</option>
+                  <option value="pedestrian" data-route-copy="pedestrian">
+                    Walking
+                  </option>
+                  <option value="bicycle" data-route-copy="bicycle">
+                    Cycling
+                  </option>
+                  <option value="transit" data-route-copy="transit"></option>
+                </select>
+                <button class="action" type="submit" data-route-copy="submit">
+                  Calculate route
+                </button>
+              </div>
+              <p class="fine-print">
+                <b id="route-service"></b> ·
+                <span data-route-copy="privacy"></span>
+              </p>
+            </form>
+            <ol id="route-legs" class="status"></ol>
+            <p id="route-status" class="status" role="status"></p>
+            <div class="route-buttons">
+              <a class="credit" href="https://transitous.org/sources/"
+                >Transitous</a
+              >
+              <a
+                class="credit"
+                href="https://github.com/jliing/Roamry/pull/7"
+                data-route-copy="contact"
+                >Contact Roamry</a
+              >
+            </div>
+            <details id="route-saved">
+              <summary class="fine-print" data-route-copy="sampled"></summary>
+              <button
+                class="action"
+                type="button"
+                id="route-show"
+                data-route-copy="show"
+              >
+                Show saved route
+              </button>
+              <p class="fine-print" data-route-copy="snapshot">
+                Calculated on 12 Dec 2026 · Includes tolls
+              </p>
+            </details>
+            <div class="route-buttons">
+              <a class="credit" href="https://www.openstreetmap.org/copyright"
+                >© OpenStreetMap contributors, ODbL</a
+              >
+              <a
+                class="credit"
+                href="https://www.openstreetmap.org/fixthemap"
+                data-route-copy="fixMap"
+                >Fix the map</a
+              >
+            </div>
+          </section>
+          <div id="planner" class="card"></div>
+        </aside>
+      </div>
+      <section class="journal" aria-labelledby="journal-heading">
+        <div class="journal-intro">
+          <h2 id="journal-heading" data-copy="journal">Travel journal</h2>
+          <p data-copy="journalPrivacy">
+            Entries are stored in this browser on this device.
+          </p>
+        </div>
+        <div class="journal-grid">
+          <form id="journal-form" class="journal-form">
+            <label for="note-title" data-copy="noteTitle">Title</label>
+            <input id="note-title" maxlength="100" required />
+            <label for="note-text" data-copy="noteText">Note</label>
+            <textarea
+              id="note-text"
+              maxlength="1200"
+              rows="3"
+              required
+            ></textarea>
+            <div class="journal-submit">
+              <label class="mini-switch"
+                ><input id="attach-place" type="checkbox" disabled /><span
+                  data-copy="attach"
+                  >Attach selected place</span
+                ></label
+              >
+              <button class="action" type="submit" data-copy="save">
+                Save entry
+              </button>
+            </div>
+            <p id="journal-status" class="status" role="status"></p>
+          </form>
+          <ul id="journal-list" class="journal-list"></ul>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Roamry · <a href="./LICENSE.txt">AGPL-3.0</a></span>
+      <div>
+        <a href="https://github.com/jliing/Roamry/tree/42318a61fbe74e8d643b89b0fa1cbed102d34c1f" data-copy="source"
+          >Corresponding source</a
+        ><a href="./NOTICES.txt" data-copy="notices"
+          >Data and credits</a
+        >
+      </div>
+    </footer>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
