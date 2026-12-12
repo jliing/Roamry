@@ -10,7 +10,7 @@ export const coordinates = [
   [locations[1].lon, locations[1].lat],
 ];
 
-function encodeShape(points) {
+export function encodeShape(points) {
   let previous = [0, 0];
   let shape = "";
   for (const [lon, lat] of points) {

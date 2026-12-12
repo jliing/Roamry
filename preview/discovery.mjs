@@ -1,4 +1,11 @@
-import { tilePlaces } from "./nearby-tiles.mjs";
+import { extractDetails, mountDetails } from "./poi-details.mjs";
+import {
+  tilePlaces,
+  inArea,
+  areaForBounds,
+  nightMarket,
+  matchesKeyword,
+} from "./nearby-tiles.mjs";
 
 const RADIUS_METRES = 1_000;
 const LIMIT = 20;
@@ -15,7 +22,10 @@ const categories = {
       /^(attraction|museum|gallery|artwork|viewpoint|zoo|theme_park)$/,
     ],
   ],
-  restaurants: [["amenity", /^restaurant$/]],
+  restaurants: [["amenity", /^(restaurant|fast_food|food_court)$/]],
+  bars: [["amenity", /^(bar|pub|biergarten)$/]],
+  hotels: [["tourism", /^hotel$/]],
+  nightMarkets: [["amenity", /^marketplace$/]],
   cafes: [["amenity", /^cafe$/]],
   shopping: [
     ["shop", /^(no|vacant|yes|ticket)$/, true],
@@ -26,6 +36,10 @@ const categories = {
     ["natural", /^(peak|beach)$/],
   ],
 };
+
+categories.all = Object.entries(categories)
+  .filter(([key]) => key !== "nightMarkets")
+  .flatMap(([, values]) => values);
 
 export function overpassEndpoint(value) {
   if (!value) return null;
@@ -48,14 +62,18 @@ function validLocation(latitude, longitude) {
   );
 }
 
-export function makeOverpassQuery(category, { latitude, longitude }) {
+export function makeOverpassQuery(category, { latitude, longitude }, area) {
   if (
     !Object.hasOwn(categories, category) ||
     !validLocation(latitude, longitude)
   ) {
     throw new Error("Invalid nearby search.");
   }
-  const bounds = `around:${RADIUS_METRES},${latitude.toFixed(3)},${longitude.toFixed(3)}`;
+  const bounds = area
+    ? [area.south, area.west, area.north, area.east]
+        .map((value) => value.toFixed(5))
+        .join(",")
+    : `around:${RADIUS_METRES},${latitude.toFixed(3)},${longitude.toFixed(3)}`;
   const statements = categories[category].map(
     ([key, value, exclude]) =>
       `nwr(${bounds})["name"]["${key}"]` +
@@ -74,7 +92,12 @@ function distanceTo(center, latitude, longitude) {
   return 12_742_000 * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-export function parseOverpassPlaces(payload, category, center) {
+export function parseOverpassPlaces(
+  payload,
+  category,
+  center,
+  { area, keyword } = {},
+) {
   if (
     !Array.isArray(payload?.elements) ||
     payload.elements.length > LIMIT ||
@@ -99,11 +122,17 @@ export function parseOverpassPlaces(payload, category, center) {
     if (!label || label.length > 200 || !matches || !validLocation(lat, lon))
       continue;
     const distance = distanceTo(center, lat, lon);
-    if (distance > RADIUS_METRES) continue;
+    if (
+      !matchesKeyword(row.tags, keyword) ||
+      (category === "nightMarkets" && !nightMarket(row.tags))
+    )
+      continue;
+    if (area ? !inArea(area, lat, lon) : distance > RADIUS_METRES) continue;
     const id = `osm:${row.type}:${row.id}`;
     places.set(id, {
       id,
       label,
+      details: extractDetails(row.tags),
       latitude: lat,
       longitude: lon,
       distance,
@@ -131,28 +160,63 @@ async function boundedJson(response) {
   }
 }
 
-export async function discoverPlaces(endpoint, category, center, signal) {
+export async function discoverPlaces(
+  endpoint,
+  category,
+  center,
+  signal,
+  { bounds, keyword = "" } = {},
+) {
+  const area = bounds ? areaForBounds(bounds) : undefined;
+  if ((bounds && !area) || (endpoint && area && area.zoom !== 14))
+    throw new RangeError("Zoom in to search a smaller area");
+  if (area) center = area.center;
+  if (
+    !Object.hasOwn(categories, category) ||
+    !validLocation(center.latitude, center.longitude) ||
+    typeof keyword !== "string" ||
+    keyword.length > 80
+  )
+    throw new Error("Invalid search");
+  const options = { area, keyword };
   if (!endpoint) {
-    const mapped = await tilePlaces(category, center, RADIUS_METRES, signal);
+    const mapped = await tilePlaces(
+      category,
+      center,
+      RADIUS_METRES,
+      signal,
+      options,
+    );
     return mapped
       .map((place) => ({
         ...place,
         distance: distanceTo(center, place.latitude, place.longitude),
       }))
-      .filter((place) => place.distance <= RADIUS_METRES)
+      .filter((place) =>
+        area
+          ? inArea(area, place.latitude, place.longitude)
+          : place.distance <= RADIUS_METRES,
+      )
       .sort((a, b) => a.distance - b.distance)
       .slice(0, LIMIT);
   }
   const response = await fetch(endpoint, {
     method: "POST",
-    body: new URLSearchParams({ data: makeOverpassQuery(category, center) }),
+    body: new URLSearchParams({
+      data: makeOverpassQuery(category, center, area),
+    }),
     credentials: "omit",
     redirect: "error",
     referrerPolicy: "strict-origin-when-cross-origin",
     signal,
   });
   if (!response.ok) throw new Error("Overpass request failed.");
-  return parseOverpassPlaces(await boundedJson(response), category, center);
+  return parseOverpassPlaces(
+    await boundedJson(response),
+    category,
+    center,
+    options,
+  );
 }
 
 export function mountDiscovery({
@@ -163,9 +227,16 @@ export function mountDiscovery({
   status,
   messages,
   onSelect,
+  getBounds,
 }) {
   form.hidden = false;
   const button = form.querySelector("button");
+  const keyword = form.querySelector("#discovery-keyword");
+  const viewport = form.querySelector("#discovery-viewport");
+  const details = results.ownerDocument.getElementById("discovery-details");
+  let selected;
+  let clearDetails;
+  let renderedLanguage;
   let center;
   let active;
   let nextRequest = 0;
@@ -174,11 +245,22 @@ export function mountDiscovery({
   let places = [];
 
   function render() {
-    button.disabled = !center || state === "loading";
+    button.disabled = (!center && !viewport.checked) || state === "loading";
+    viewport.disabled = keyword.disabled = state === "loading";
     category.disabled = state === "loading";
     const text = messages();
+    button.textContent = viewport.checked ? text.findInMap : text.findNearby;
+    keyword.placeholder = text.keyword;
+    keyword.setAttribute("aria-label", text.keyword);
+    if (selected && renderedLanguage !== text.language) {
+      clearDetails?.();
+      details.replaceChildren();
+      clearDetails = mountDetails(details, selected, text.language);
+      renderedLanguage = text.language;
+    }
+    const labels = viewport.checked ? { ...text, ...text.area } : text;
     status.textContent =
-      state === "ready" ? text.results(places.length) : text[state];
+      state === "ready" ? labels.results(places.length) : labels[state];
     results.replaceChildren(
       ...places.map((place) => {
         const doc = results.ownerDocument;
@@ -200,17 +282,28 @@ export function mountDiscovery({
     );
   }
 
-  category.addEventListener("change", () => {
+  function reset() {
     places = [];
-    state = center ? "idle" : "choose";
+    state = center || viewport.checked ? "idle" : "choose";
     render();
-  });
+  }
+  category.addEventListener("change", reset);
+  viewport.addEventListener("change", reset);
+  keyword.addEventListener("input", reset);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!center || active) return;
+    if ((!center && !viewport.checked) || active) return;
     const choice = category.value;
-    const key = `${choice}:${center.latitude}:${center.longitude}`;
+    const bounds = viewport.checked ? getBounds?.() : undefined;
+    if (viewport.checked && !bounds) {
+      places = [];
+      state = "unavailable";
+      render();
+      return;
+    }
+    const options = { bounds, keyword: keyword.value.trim() };
+    const key = JSON.stringify([choice, options, center]);
     const now = Date.now();
     places = [];
     if (cached?.key === key && cached.expiry > now) {
@@ -236,14 +329,15 @@ export function mountDiscovery({
         choice,
         center,
         request.signal,
+        options,
       );
       if (active !== request) return;
       places = hits;
       state = hits.length ? "ready" : "empty";
       cached = { key, places, expiry: Date.now() + CACHE_MS };
-    } catch {
+    } catch (error) {
       if (active !== request) return;
-      state = "unavailable";
+      state = error instanceof RangeError && bounds ? "zoom" : "unavailable";
     } finally {
       clearTimeout(timer);
       if (active === request) {
@@ -264,9 +358,12 @@ export function mountDiscovery({
         latitude: Number(place.latitude.toFixed(3)),
         longitude: Number(place.longitude.toFixed(3)),
       };
-      places = [];
-      state = "idle";
-      render();
+      clearDetails?.();
+      clearDetails = undefined;
+      renderedLanguage = undefined;
+      details.replaceChildren();
+      selected = place.details ? place : null;
+      reset();
     },
   };
 }

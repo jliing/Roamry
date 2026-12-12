@@ -1,0 +1,379 @@
+// Only contact Wikimedia on demand, using a mapped POI rather than device location.
+const text = {
+  en: {
+    hours: "Opening hours",
+    intro: "About",
+    photo: "Photo",
+    unavailable: "Unavailable",
+    load: "Check Wikipedia & Commons",
+    notice: "Checking sends the place coordinates to Wikipedia.",
+    busy: "Checking sources…",
+    wait: "Please wait a few seconds before retrying.",
+    article: "Wikipedia contributors",
+    source: "Map source",
+  },
+  zh: {
+    hours: "营业时间",
+    intro: "简介",
+    photo: "照片",
+    unavailable: "暂无资料",
+    load: "查询维基百科和维基共享资源",
+    notice: "查询时会将该地点的坐标发送给维基百科。",
+    busy: "正在核对来源…",
+    wait: "请稍后重试。",
+    article: "维基百科贡献者",
+    source: "地图来源",
+  },
+  ms: {
+    hours: "Waktu operasi",
+    intro: "Pengenalan",
+    photo: "Foto",
+    unavailable: "Tidak tersedia",
+    load: "Semak Wikipedia dan Commons",
+    notice: "Semakan menghantar koordinat tempat ini kepada Wikipedia.",
+    busy: "Menyemak sumber…",
+    wait: "Tunggu beberapa saat sebelum mencuba semula.",
+    article: "Penyumbang Wikipedia",
+    source: "Sumber peta",
+  },
+};
+
+function plain(value, limit) {
+  if (typeof value !== "string" || value.length > limit) return "";
+  return value.replace(/\s+/gu, " ").trim();
+}
+
+export function extractDetails(tags = {}) {
+  return {
+    hours: plain(tags.opening_hours, 500),
+    intro: plain(tags.description, 800),
+    qid: /^Q[1-9]\d{0,12}$/.test(plain(tags.wikidata, 14))
+      ? tags.wikidata.trim()
+      : "",
+    names: ["name:en", "name:zh", "name:ms", "name_en", "name_zh", "name_ms"]
+      .map((key) => plain(tags[key], 200))
+      .filter(Boolean),
+  };
+}
+
+function canonical(value) {
+  return plain(value, 200).normalize("NFKC").toLowerCase();
+}
+
+export function matchArticle(data, place) {
+  const pages = data?.query?.pages;
+  if (
+    !Array.isArray(pages) ||
+    pages.length > 10 ||
+    !Number.isFinite(place.latitude) ||
+    Math.abs(place.latitude) > 90 ||
+    !Number.isFinite(place.longitude) ||
+    Math.abs(place.longitude) > 180
+  )
+    return;
+  const { qid, names = [] } = place.details || {};
+  const labels = [place.label, ...names].map(canonical).filter(Boolean);
+  const found = pages.filter((page) => {
+    const point = page?.coordinates?.[0];
+    if (
+      page?.ns !== 0 ||
+      !Number.isSafeInteger(page.pageid) ||
+      page.pageid <= 0 ||
+      point?.globe !== "earth" ||
+      !Number.isFinite(point.lat) ||
+      Math.abs(point.lat) > 90 ||
+      !Number.isFinite(point.lon) ||
+      Math.abs(point.lon) > 180
+    )
+      return false;
+    const r = Math.PI / 180;
+    const hav =
+      Math.sin(((point.lat - place.latitude) * r) / 2) ** 2 +
+      Math.cos(place.latitude * r) *
+        Math.cos(point.lat * r) *
+        Math.sin(((point.lon - place.longitude) * r) / 2) ** 2;
+    return (
+      hav <= Math.sin(120 / 12_742_000) ** 2 &&
+      (qid
+        ? qid === page.pageprops?.wikibase_item
+        : labels.includes(canonical(page.title)))
+    );
+  });
+  if (found.length !== 1) return;
+  const page = found[0];
+  return {
+    pageId: page.pageid,
+    intro: plain(page.extract, 800),
+    file: plain(page.pageimage, 240),
+  };
+}
+
+// Never insert Commons HTML. Skip unsupported or incomplete license records.
+function credit(value) {
+  const stripped = plain(value, 1500)
+    .replace(/<[^>]*>/g, "")
+    .replaceAll("&amp;", "&");
+  return plain(stripped, 240);
+}
+
+export function readPhoto(data, file) {
+  const page = data?.query?.pages?.[0];
+  if (
+    page?.ns !== 6 ||
+    page.title !== "File:" + file.replaceAll("_", " ") ||
+    page.imagerepository !== "local" ||
+    !Number.isSafeInteger(page.pageid) ||
+    page.pageid <= 0
+  )
+    return;
+  const image = page.imageinfo?.[0];
+  const meta = image?.extmetadata;
+  let url;
+  try {
+    url = new URL(image?.thumburl);
+  } catch {
+    return;
+  }
+  if (
+    !["https://upload.wikimedia.org", "https://thumb.wikimedia.org"].includes(
+      url.origin,
+    ) ||
+    url.username ||
+    url.password ||
+    !url.pathname.startsWith("/wikipedia/commons/thumb/") ||
+    !meta ||
+    meta.Restrictions?.value
+  )
+    return;
+  const artist = credit(meta.Artist?.value);
+  const attribution = credit(meta.Attribution?.value);
+  const license = plain(meta.LicenseShortName?.value, 40);
+  if (!artist || (meta.Attribution?.value && !attribution)) return;
+  const match = /^CC (BY(?:-SA)?) ([1234]\.0|2\.5)$/.exec(license);
+  let licenseUrl;
+  if (match) {
+    licenseUrl = `https://creativecommons.org/licenses/${match[1].toLowerCase()}/${match[2]}/`;
+    if (meta.LicenseUrl?.value !== licenseUrl) return;
+  } else if (license === "CC0" || license === "Public domain") {
+    licenseUrl =
+      license === "CC0"
+        ? "https://creativecommons.org/publicdomain/zero/1.0/"
+        : "https://creativecommons.org/publicdomain/mark/1.0/";
+  } else return;
+  return {
+    url: url.href,
+    artist: [...new Set([artist, attribution].filter(Boolean))].join(" · "),
+    license,
+    licenseUrl,
+    file,
+    source: "https://commons.wikimedia.org/?curid=" + page.pageid,
+  };
+}
+
+const cache = new Map();
+let nextRequest = 0;
+async function query(host, params, signal) {
+  const url = new URL("https://" + host + "/w/api.php");
+  url.search = new URLSearchParams({
+    origin: "*",
+    action: "query",
+    format: "json",
+    formatversion: 2,
+    ...params,
+  });
+  const response = await fetch(url, {
+    signal,
+    credentials: "omit",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
+    headers: {
+      "Api-User-Agent": "Roamry/0.2 (https://github.com/jliing/Roamry)",
+    },
+  });
+  if (!response.ok || !response.body) {
+    if (response.status === 429 || response.status === 503) {
+      const delay = Number(response.headers.get("Retry-After"));
+      nextRequest =
+        Date.now() + Math.max(Number.isFinite(delay) ? delay : 0, 60) * 1000;
+    }
+    await response.body?.cancel();
+    throw new Error("Wikimedia unavailable");
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let content = "",
+    size = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return JSON.parse(content + decoder.decode());
+    size += value.byteLength;
+    if (size > 128_000) {
+      await reader.cancel();
+      throw new Error("Unexpected Wikimedia response size");
+    }
+    content += decoder.decode(value, { stream: true });
+  }
+}
+
+async function checkDetails(place, lang, signal) {
+  const data = await query(
+    lang + ".wikipedia.org",
+    {
+      generator: "geosearch",
+      ggscoord: `${place.latitude.toFixed(4)}|${place.longitude.toFixed(4)}`,
+      ggsradius: 150,
+      ggslimit: 10,
+      prop: "coordinates|extracts|pageimages|pageprops",
+      exintro: 1,
+      explaintext: 1,
+      exchars: 280,
+      exlimit: 10,
+      piprop: "name",
+      pilicense: "free",
+      pilimit: 10,
+      ppprop: "wikibase_item",
+    },
+    signal,
+  );
+  if (signal.aborted) return {};
+  const article = matchArticle(data, place);
+  if (!article) return {};
+  if (/^[^|\x00-\x1f]+\.(?:jpe?g|png|webp)$/i.test(article.file)) {
+    try {
+      const result = await query(
+        "commons.wikimedia.org",
+        {
+          prop: "imageinfo",
+          titles: "File:" + article.file,
+          iiprop: "url|extmetadata",
+          iiurlwidth: 500,
+          iiextmetadatafilter:
+            "Artist|LicenseShortName|LicenseUrl|Attribution|Restrictions",
+        },
+        signal,
+      );
+      article.photo = readPhoto(result, article.file);
+    } catch {
+      // Keep a verified article if its image or attribution is unavailable.
+    }
+  }
+  return article;
+}
+
+export function mountDetails(container, place, language) {
+  const lang = Object.hasOwn(text, language) ? language : "en";
+  const copy = text[lang];
+  const key = JSON.stringify([
+    place.id,
+    place.latitude,
+    place.longitude,
+    place.label,
+    place.details?.qid,
+    lang,
+  ]);
+  const controller = new AbortController();
+  const create = (tag, content, style = "fine-print") => {
+    const item = container.ownerDocument.createElement(tag);
+    item.className = style;
+    item.textContent = content;
+    return item;
+  };
+  const link = (name, url) => {
+    const item = create("a", name, "credit");
+    item.href = url;
+    return item;
+  };
+  const status = create("p", "");
+  status.setAttribute("role", "status");
+  const load = create("button", copy.load, "quiet-button");
+  load.type = "button";
+  function render(article = {}) {
+    const title = create("strong", place.label);
+    const hours = create(
+      "p",
+      copy.hours + " · " + (place.details?.hours || copy.unavailable),
+    );
+    const intro = create(
+      "p",
+      copy.intro +
+        " · " +
+        (article.intro || place.details?.intro || copy.unavailable),
+    );
+    if (article.intro)
+      intro.append(
+        " ",
+        link(
+          copy.article,
+          `https://${lang}.wikipedia.org/?curid=${article.pageId}`,
+        ),
+        " · ",
+        link("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"),
+      );
+    const photo = create("p", copy.photo + " · " + copy.unavailable);
+    const image = article.photo;
+    if (image) {
+      const img = create("img", "");
+      img.alt = place.label;
+      img.style.maxWidth = "100%";
+      img.referrerPolicy = "no-referrer";
+      img.addEventListener(
+        "error",
+        () => (photo.textContent = copy.photo + " · " + copy.unavailable),
+        { once: true },
+      );
+      img.src = image.url;
+      photo.replaceChildren(
+        img,
+        create("br", ""),
+        link(image.file, image.source),
+        " · " + image.artist + " · Wikimedia Commons · ",
+        link(image.license, image.licenseUrl),
+      );
+    }
+    container.style.overflowWrap = "anywhere";
+    load.hidden = Boolean(article.pageId);
+    container.replaceChildren(
+      title,
+      hours,
+      intro,
+      photo,
+      link(copy.source, place.source),
+      ...(article.pageId ? [] : [create("p", copy.notice)]),
+      load,
+      status,
+    );
+  }
+  render();
+  load.addEventListener("click", async () => {
+    const entry = cache.get(key);
+    if (entry?.expiry > Date.now()) {
+      status.textContent = entry.article.pageId ? "" : copy.unavailable;
+      render(entry.article);
+      return;
+    }
+    if (nextRequest > Date.now()) {
+      status.textContent = copy.wait;
+      return;
+    }
+    nextRequest = Date.now() + 3_000;
+    load.disabled = true;
+    status.textContent = copy.busy;
+    try {
+      const signal = AbortSignal.any([
+        controller.signal,
+        AbortSignal.timeout(10_000),
+      ]);
+      const article = await checkDetails(place, lang, signal);
+      if (controller.signal.aborted) return;
+      cache.set(key, { expiry: Date.now() + 300_000, article });
+      if (cache.size > 24) cache.delete(cache.keys().next().value);
+      status.textContent = article.pageId ? "" : copy.unavailable;
+      render(article);
+    } catch {
+      status.textContent = copy.unavailable;
+    } finally {
+      load.disabled = false;
+    }
+  });
+  return () => controller.abort();
+}

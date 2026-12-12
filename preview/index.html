@@ -101,6 +101,16 @@
               Nearby places
             </h2>
             <form id="discovery-form" hidden>
+              <input
+                type="text"
+                id="discovery-keyword"
+                maxlength="80"
+                autocomplete="off"
+              />
+              <label class="mini-switch">
+                <input type="checkbox" id="discovery-viewport" />
+                <span data-copy="discoveryViewport">Search visible map</span>
+              </label>
               <div class="search-form">
                 <select
                   id="discovery-category"
@@ -115,11 +125,24 @@
                   <option value="cafes" data-copy="discoveryCafes">
                     Cafés
                   </option>
+                  <option value="bars" data-copy="discoveryBars">Bars</option>
+                  <option value="hotels" data-copy="discoveryHotels">
+                    Hotels
+                  </option>
+                  <option
+                    value="nightMarkets"
+                    data-copy="discoveryNightMarkets"
+                  >
+                    Night markets
+                  </option>
                   <option value="shopping" data-copy="discoveryShopping">
                     Shopping
                   </option>
                   <option value="outdoors" data-copy="discoveryOutdoors">
                     Outdoors
+                  </option>
+                  <option value="all" data-copy="discoveryAll">
+                    All categories
                   </option>
                 </select>
                 <button
@@ -144,6 +167,7 @@
             </form>
             <p id="discovery-status" class="status" role="status"></p>
             <ul id="discovery-results" class="results"></ul>
+            <div id="discovery-details"></div>
           </section>
           <section class="card" aria-labelledby="weather-heading">
             <div class="card-heading">
@@ -200,6 +224,27 @@
                   Set as destination
                 </button>
               </div>
+              <div class="route-buttons">
+                <button
+                  type="button"
+                  id="route-add"
+                  class="quiet-button"
+                  data-route-copy="via"
+                ></button>
+                <button
+                  type="button"
+                  id="route-reverse"
+                  class="quiet-button"
+                  data-route-copy="reverse"
+                ></button>
+                <button
+                  type="button"
+                  id="route-clear"
+                  class="quiet-button"
+                  data-route-copy="clear"
+                ></button>
+              </div>
+              <ol id="route-waypoints"></ol>
               <label for="route-mode" data-route-copy="mode">Travel mode</label>
               <div class="route-buttons">
                 <select id="route-mode" class="quiet-button">
@@ -210,18 +255,32 @@
                   <option value="bicycle" data-route-copy="bicycle">
                     Cycling
                   </option>
+                  <option value="transit" data-route-copy="transit"></option>
                 </select>
                 <button class="action" type="submit" data-route-copy="submit">
                   Calculate route
                 </button>
               </div>
-              <p class="fine-print" data-route-copy="privacy">
-                Calculating sends only the two city coordinates and selected
-                travel mode to the route service.
+              <p class="fine-print">
+                <b id="route-service"></b> ·
+                <span data-route-copy="privacy"></span>
               </p>
             </form>
-            <div id="route-saved" hidden>
-              <p class="status">Kuala Lumpur → Petaling Jaya</p>
+            <ol id="route-legs" class="status"></ol>
+            <p id="route-status" class="status" role="status"></p>
+            <div class="route-buttons">
+              <a class="credit" href="https://transitous.org/sources/"
+                >Transitous</a
+              >
+              <a
+                class="credit"
+                href="https://github.com/jliing/Roamry/pull/7"
+                data-route-copy="contact"
+                >Contact Roamry</a
+              >
+            </div>
+            <details id="route-saved">
+              <summary class="fine-print" data-route-copy="sampled"></summary>
               <button
                 class="action"
                 type="button"
@@ -233,8 +292,7 @@
               <p class="fine-print" data-route-copy="snapshot">
                 Calculated on 12 Dec 2026 · Includes tolls
               </p>
-            </div>
-            <p id="route-status" class="status" role="status"></p>
+            </details>
             <div class="route-buttons">
               <a class="credit" href="https://www.openstreetmap.org/copyright"
                 >© OpenStreetMap contributors, ODbL</a
@@ -247,6 +305,7 @@
               >
             </div>
           </section>
+          <div id="planner" class="card"></div>
         </aside>
       </div>
       <section class="journal" aria-labelledby="journal-heading">

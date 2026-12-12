@@ -497,7 +497,6 @@ input[type="checkbox"] {
 .weather-probability {
   font-variant-numeric: tabular-nums;
 }
-#route-saved:not([hidden]),
 .route-form:not([hidden]) {
   display: grid;
   gap: 0.45rem;
@@ -643,4 +642,31 @@ footer div {
   .journal-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+#routing,
+#planner,
+#discovery-results,
+#discovery-details {
+  overflow-wrap: anywhere;
+}
+#routing ol {
+  margin: 0;
+  padding-inline-start: 1.3rem;
+}
+#routing ol:empty {
+  display: none;
+}
+#route-status {
+  white-space: pre-line;
+}
+#route-saved summary,
+#planner summary {
+  cursor: pointer;
+}
+#planner form,
+#planner select,
+.route-buttons > * {
+  max-width: 100%;
+  min-width: 0;
 }

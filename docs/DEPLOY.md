@@ -20,31 +20,33 @@ The output is `preview/dist/`. Keep the full directory, including `.nojekyll`, `
 
 GitHub Pages serves this public repository from `gh-pages` at `/(root)`. GitHub detected the branch when the first artifact was pushed. Keep `.nojekyll`, the physical explore directory and project-relative asset paths. A push to `develop` alone leaves the published version unchanged. If the publishing source changes, check [Settings → Pages](https://github.com/jliing/Roamry/settings/pages) for **Deploy from a branch**, **gh-pages**, **/(root)**. [Publishing source reference](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-For updates, use a dedicated checkout containing only the published files. Run these commands at the source root after building. Use a new destination directory for each checkout. Review the staged changes for stale files, missing credits and private configuration before committing.
+Use a clean dedicated checkout of the current Pages branch. Build first, then stage the site from the source root. The staging script adds a new directory under `releases/<source commit>/`. Both entry pages load code and styles from the same revision. Keep earlier assets reachable while old HTML may still be cached.
 
 ```sh
-git clone --single-branch --branch gh-pages --no-checkout https://github.com/jliing/Roamry.git ../roamry-pages &&
-  cp -R preview/dist/. ../roamry-pages/ &&
-  git -C ../roamry-pages add -A &&
-  git -C ../roamry-pages diff --cached --stat
+git clone --single-branch --branch gh-pages https://github.com/jliing/Roamry.git ../roamry-pages
+node preview/stage-pages.mjs preview/dist ../roamry-pages
+git -C ../roamry-pages add -A
+git -C ../roamry-pages diff --cached --stat
 ```
 
-After reviewing the artifact, publish it from the same source root.
+Review the changes and test the staged site with a local static server. Install Chromium for Playwright or set `ROAMRY_CHROMIUM` to its executable. For the manual browser check run `node preview/tests/release.browser.mjs http://127.0.0.1:3076 "$(git rev-parse HEAD)" ../screenshots-before` if the staged checkout is served on port 3076. It accesses live maps, weather and nearby data. Test a new route manually. For light, supervised testing only, the optional last argument `--request-one-route` requests a single walking route. Keep these checks out of scheduled jobs.
 
 ```sh
 git -C ../roamry-pages commit -m "Publish Roamry from $(git rev-parse HEAD)"
 git -C ../roamry-pages push origin gh-pages
 ```
 
+After Pages finishes building, repeat the check with `https://jliing.github.io/Roamry`, the published source SHA and another screenshot directory. Only mark the release verified after both paths and viewport checks pass.
+
 ### Roll back GitHub Pages
 
-Use a clean, up-to-date checkout of `gh-pages`. Choose a previously verified **artifact commit**. The first verified version is [51ba58d](https://github.com/jliing/Roamry/commit/51ba58d203529af77cd98c207159b2c8deadc04e). The commands below restore that version after a later release, keeping deployment history intact. Run them from the artifact checkout root, and stop if the branch or clean status check fails.
+Use a clean, up-to-date checkout of `gh-pages`. Choose a previously verified **artifact commit**. The first verified version is [51ba58d](https://github.com/jliing/Roamry/commit/51ba58d203529af77cd98c207159b2c8deadc04e). The commands below switch the entry pages and credits back to that version. Keep the original root assets for this rollback and retain versioned resources for visitors with cached HTML. Run them from the artifact checkout root, and stop if the branch or clean status check fails.
 
 ```sh
 test "$(git branch --show-current)" = gh-pages &&
   test -z "$(git status --porcelain)" &&
   git pull --ff-only origin gh-pages &&
-  git restore --source=51ba58d203529af77cd98c207159b2c8deadc04e --staged --worktree -- . &&
+  git restore --source=51ba58d203529af77cd98c207159b2c8deadc04e --staged --worktree -- index.html public/explore/index.html LICENSE.txt NOTICES.txt &&
   git diff --cached --stat
 ```
 

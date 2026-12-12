@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { matchesCategory, nearbyTiles } from "./nearby-tiles.mjs";
+import {
+  matchesCategory,
+  nearbyTiles,
+  areaForBounds,
+  inArea,
+  matchesKeyword,
+} from "./nearby-tiles.mjs";
 import {
   discoverPlaces,
   makeOverpassQuery,
@@ -156,4 +162,121 @@ test("sends only a bounded, credential-free POST and separates HTTP and body fai
     discoverPlaces("/api/overpass", "cafes", center),
     /exceeded the limit/,
   );
+});
+
+test("POI categories require supporting tags and explicit night market names", () => {
+  assert(matchesCategory({ class: "bar" }, "bars"));
+  assert(matchesCategory({ subclass: "pub" }, "bars"));
+  assert(matchesCategory({ class: "hotel" }, "hotels"));
+  assert(matchesCategory({ subclass: "hotel" }, "all"));
+  assert(!matchesCategory({ class: "hotel" }, "bars"));
+  assert(!matchesCategory({ class: "hostel" }, "hotels"));
+  assert(
+    !matchesCategory(
+      { class: "marketplace", name: "City Market" },
+      "nightMarkets",
+    ),
+  );
+  assert(
+    !matchesCategory(
+      { class: "restaurant", name: "Night Market venue" },
+      "nightMarkets",
+    ),
+  );
+  for (const name of [
+    "Pasar Malam Taman Connaught",
+    "士林夜市",
+    "Night Market",
+  ]) {
+    assert(matchesCategory({ class: "marketplace", name }, "nightMarkets"));
+  }
+  const tags = {
+    amenity: "marketplace",
+    name: "城中市场",
+    "name:en": "Example night market",
+    opening_hours: "Mo 17:00-22:00",
+  };
+  const data = { elements: [{ ...node, tags }] };
+  const [place] = parseOverpassPlaces(data, "nightMarkets", center, {
+    keyword: "night",
+  });
+  assert.equal(place.details.hours, tags.opening_hours);
+  assert.equal(
+    parseOverpassPlaces(data, "nightMarkets", center, { keyword: "elsewhere" })
+      .length,
+    0,
+  );
+});
+
+test("name filter uses multilingual names and ignores unrelated metadata", () => {
+  const tags = { name: "中国咖啡", "name:en": "Café Day", brand: "Example" };
+  assert(matchesKeyword(tags, "咖啡"));
+  assert(matchesKeyword(tags, "cafe"));
+  assert(!matchesKeyword(tags, "Example"));
+  assert(!matchesKeyword(tags, ".*"));
+});
+
+test("viewport searches include both sides of the date line without leaking out of bounds", () => {
+  const area = areaForBounds({
+    west: 179.992,
+    east: -179.992,
+    south: 0.01,
+    north: 0.02,
+  });
+  assert.equal(area.zoom, 14);
+  assert(area.tiles.length <= 9);
+  assert(area.tiles.some(([x]) => x === 0));
+  assert(area.tiles.some(([x]) => x === 16383));
+  assert.deepEqual(
+    area,
+    areaForBounds({ west: 179.992, east: 180.008, south: 0.01, north: 0.02 }),
+  );
+  assert(inArea(area, 0.015, -179.995));
+  assert(inArea(area, 0.015, 179.995));
+  assert(!inArea(area, 0.015, -179.981));
+  assert(!inArea(area, 0.003, 179.995));
+  const wide = areaForBounds({
+    west: 101.6,
+    east: 101.82,
+    north: 3.25,
+    south: 3.04,
+  });
+  assert(wide.tiles.length <= 9);
+  assert(wide.zoom >= 11 && wide.zoom < 14);
+  assert.equal(
+    areaForBounds({ west: -180, east: 180, south: -80, north: 80 }),
+    null,
+  );
+  assert.equal(
+    areaForBounds({ west: 0, east: 0.01, south: NaN, north: 3.25 }),
+    null,
+  );
+});
+
+test("a map-area lookup requires no selected point, clips provider rows and never transmits keywords", async (t) => {
+  const bounds = { west: 101.706, east: 101.716, south: 3.158, north: 3.18 };
+  const stub = t.mock.method(globalThis, "fetch", async (_url, opts) => {
+    const query = opts.body.get("data");
+    assert.match(query, /nwr\(3\.15800,101\.70600,3\.18000,101\.71600\)/);
+    assert(!query.includes("Example"));
+    return Response.json({ elements: [node, { ...node, id: 2, lat: 3.1579 }] });
+  });
+  const result = await discoverPlaces(
+    "/api/overpass",
+    "all",
+    undefined,
+    undefined,
+    { bounds, keyword: "Example" },
+  );
+  assert.deepEqual(
+    result.map((row) => row.id),
+    ["osm:node:1"],
+  );
+  await assert.rejects(
+    discoverPlaces("/api/overpass", "all", undefined, undefined, {
+      bounds: { ...bounds, east: 155 },
+    }),
+    /Zoom in/,
+  );
+  assert.equal(stub.mock.callCount(), 1);
 });

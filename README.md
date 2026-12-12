@@ -4,7 +4,7 @@
 
 **[Open Roamry](https://jliing.github.io/Roamry/) · [Explore without an account](https://jliing.github.io/Roamry/public/explore/)**
 
-Roamry is an open-source travel app based on [TREK](https://github.com/liketrek/TREK). Find a city, explore nearby places, check current and hourly weather, or save a journal entry in this browser. The public preview includes a dated Valhalla driving route between Kuala Lumpur and Petaling Jaya. Calculating new routes requires a configured service.
+Roamry is an open-source travel app based on [TREK](https://github.com/liketrek/TREK). Find a city, explore nearby places, check current and hourly weather, or save a journal entry in this browser. V0.2 supports real route requests, map-area discovery and editable daily plans. See the [development log](DEVELOPMENT_LOG.md) and [service limits](docs/roamry/navigation-v02.md).
 
 - See the [browser checks and screenshots](docs/HANDOFF.md) and [deployment and rollback guide](docs/DEPLOY.md).
 - Open `/public/explore` on a full Roamry instance for the guest map. The signed-in app keeps TREK's trip planning, sharing and travel journal workflows.

@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { normalizeRouteEndpoint, parseRoute } from "./routing.mjs";
 import {
   coordinates,
+  encodeShape,
   fixtureTrip,
   locations,
 } from "./tests/routing-fixture.mjs";
@@ -55,6 +56,9 @@ test("routing endpoints are explicit and credential-free", () => {
 
 test("uses validated Valhalla estimates and decodes native polyline6 to GeoJSON", () => {
   assert.deepEqual(parseRoute(fixtureTrip(), stops, "auto"), {
+    provider: "Valhalla",
+    legs: [{ distance: 11.752, duration: 1686 }],
+    estimatedDistance: false,
     distance: 11.752,
     duration: 1686,
     mode: "auto",
@@ -78,4 +82,25 @@ test("rejects malformed data, a different mode, or a route inconsistent with the
     assert.throws(() => parseRoute(invalid, stops, "auto"));
   }
   assert.throws(() => parseRoute(fixtureTrip(), stops, "pedestrian"));
+});
+
+test("Valhalla multi-stop replies must respect ordered endpoints, leg metrics and totals", () => {
+  const trip = fixtureTrip();
+  const middle = { latitude: coordinates[1][1], longitude: coordinates[1][0] };
+  const order = [stops[0], middle, stops[1]];
+  trip.locations.splice(1, 0, { lat: middle.latitude, lon: middle.longitude });
+  trip.legs = [0, 1].map((i) => ({
+    shape: encodeShape(coordinates.slice(i, i + 2)),
+    summary: { length: 5.876, time: 843 },
+    maneuvers: [{ travel_mode: "drive" }],
+  }));
+  const result = parseRoute(trip, order, "auto");
+  assert.equal(result.line.type, "MultiLineString");
+  assert.equal(result.legs.length, 2);
+  assert.equal(result.duration, 1686);
+  assert.deepEqual(result.line.coordinates[1], coordinates.slice(1));
+  assert.throws(() => parseRoute(trip, order.toReversed(), "auto"));
+  assert.throws(() => parseRoute(trip, [order[0], order[0], order[2]], "auto"));
+  trip.legs[0].summary.length = 5;
+  assert.throws(() => parseRoute(trip, order, "auto"));
 });
