@@ -5,7 +5,7 @@ The preview is an independent static entry in the Roamry source tree. It serves 
 Build after installing the repository's locked npm dependencies. The data build needs `curl` and `unzip`.
 
 ```sh
-node --test preview/city-search.test.mjs preview/weather.test.mjs
+node --test preview/*.test.mjs
 node preview/build.mjs
 ```
 

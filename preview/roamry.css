@@ -193,6 +193,14 @@ h2 {
 .map-header button {
   flex: none;
 }
+.route-summary {
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 .quiet-button:hover,
 .preferences button:hover,
 .results button:hover {

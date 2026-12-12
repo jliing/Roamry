@@ -76,6 +76,8 @@ function updateMapEffect() {
   const condition = weatherPanel.dataset.condition;
   const effects =
     mapLoaded &&
+    !document.hidden &&
+    !routeLine &&
     Boolean(condition) &&
     weatherEffects.checked &&
     !reducedMotion.matches;
@@ -98,6 +100,7 @@ weatherEffects.addEventListener("change", () => {
   updateMapEffect();
 });
 reducedMotion.addEventListener("change", updateMapEffect);
+document.addEventListener("visibilitychange", updateMapEffect);
 
 function coordinates(place) {
   return `${place.latitude.toFixed(3)}°, ${place.longitude.toFixed(3)}°`;
@@ -176,6 +179,10 @@ async function startMap() {
           container: get("map"),
           onPick: selectPlace,
           onStatus: (status) => {
+            if (!mapLoaded && !status) {
+              mapLoaded = true;
+              updateMapEffect();
+            }
             if (["loadingMap", "noMap", ""].includes(mapStatus)) {
               mapStatus = status;
               renderMapStatus();
@@ -264,10 +271,12 @@ function renderRouteLine() {
 
 const routing = mountRouting({
   root: get("routing"),
+  summary: get("map-route-summary"),
   endpoint: routeEndpoint,
   language: () => language,
   onRoute(line) {
     routeLine = line;
+    updateMapEffect();
     renderRouteLine();
     rasterMap?.drawRoute(line);
     if (!line || !map) return;
@@ -295,7 +304,10 @@ const discovery = mountDiscovery({
   results: get("discovery-results"),
   status: get("discovery-status"),
   messages: () => copy[language].discovery,
-  onSelect: selectPlace,
+  onSelect: (place) => {
+    selectPlace(place, true);
+    get("map-heading").scrollIntoView({ block: "nearest" });
+  },
 });
 
 const journal = mountJournal({

@@ -281,7 +281,7 @@ function formatDuration(duration, locale) {
   return new Intl.ListFormat(locale, { type: "unit" }).format(units);
 }
 
-export function mountRouting({ root, endpoint, language, onRoute }) {
+export function mountRouting({ root, summary, endpoint, language, onRoute }) {
   const get = (id) => root.querySelector(`#route-${id}`);
   const form = get("form");
   const mode = get("mode");
@@ -319,9 +319,15 @@ export function mountRouting({ root, endpoint, language, onRoute }) {
         formatDuration(route.duration, labels.locale),
       );
     }
-    get("status").textContent = endpoint
-      ? message
-      : [message, labels.offline].filter(Boolean).join(" ");
+    summary.hidden = !route;
+    if (route) {
+      const trip = endpoint
+        ? `${origin.label} → ${destination.label}`
+        : `Kuala Lumpur → Petaling Jaya · ${labels.snapshot}`;
+      summary.textContent = `${trip}\n${message}`;
+    } else summary.textContent = "";
+    get("status").textContent =
+      endpoint || failure || request ? message : labels.offline;
   }
 
   function resetRoute() {
@@ -336,7 +342,8 @@ export function mountRouting({ root, endpoint, language, onRoute }) {
   get("show").addEventListener("click", async () => {
     if (endpoint || request) return;
     if (route) return resetRoute();
-    request = new AbortController();
+    const pending = new AbortController();
+    request = pending;
     failure = undefined;
     render();
     try {
@@ -344,11 +351,12 @@ export function mountRouting({ root, endpoint, language, onRoute }) {
         new URL("./kuala-lumpur-route.json", import.meta.url),
         {
           credentials: "omit",
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.any([pending.signal, AbortSignal.timeout(8000)]),
         },
       );
       if (!response.ok) throw new Error("Saved route unavailable");
       const saved = await readRouteJson(response);
+      if (request !== pending) return;
       route = parseRoute(
         saved.trip,
         [
@@ -358,16 +366,18 @@ export function mountRouting({ root, endpoint, language, onRoute }) {
         "auto",
       );
       onRoute(route.line);
-      document
-        .getElementById("map-heading")
-        .scrollIntoView({ block: "nearest" });
     } catch {
+      if (request !== pending) return;
       failure = "unavailable";
       route = undefined;
       onRoute(null);
     } finally {
-      request = undefined;
-      render();
+      if (request === pending) {
+        request = undefined;
+        render();
+        if (route)
+          summary.closest("section").scrollIntoView({ block: "nearest" });
+      }
     }
   });
   get("set-origin").addEventListener("click", () => {
@@ -415,6 +425,7 @@ export function mountRouting({ root, endpoint, language, onRoute }) {
   return {
     chooseCity(city) {
       selected = city;
+      if (!endpoint && (request || route || failure)) return resetRoute();
       render();
     },
     render,
