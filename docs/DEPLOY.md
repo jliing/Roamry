@@ -36,24 +36,26 @@ git -C ../roamry-pages commit -m "Publish Roamry from $(git rev-parse HEAD)"
 git -C ../roamry-pages push origin gh-pages
 ```
 
+For a theme change, also run the [three-width contrast and layout checks](design/DESIGN_SYSTEM.md#verification-before-and-after-publication) before and after publication.
+
 After Pages finishes building, repeat the check with `https://jliing.github.io/Roamry`, the published source SHA and another screenshot directory. Only mark the release verified after both paths and viewport checks pass.
 
 ### Roll back GitHub Pages
 
-Use a clean, up-to-date checkout of `gh-pages`. Choose a previously verified **artifact commit**. The first verified version is [51ba58d](https://github.com/jliing/Roamry/commit/51ba58d203529af77cd98c207159b2c8deadc04e). The commands below switch the entry pages and credits back to that version. Keep the original root assets for this rollback and retain versioned resources for visitors with cached HTML. Run them from the artifact checkout root, and stop if the branch or clean status check fails.
+Use a clean, up-to-date checkout of `gh-pages`. Choose a previously verified **artifact commit**. The last verified version before the Mist Purple theme is [ba708a1](https://github.com/jliing/Roamry/commit/ba708a1ffafb7db4cf84a92739c055b7f83b2ebb). The commands below switch the entry pages and credits back to that version. Keep the original root assets for this rollback and retain versioned resources for visitors with cached HTML. Run them from the artifact checkout root, and stop if the branch or clean status check fails.
 
 ```sh
 test "$(git branch --show-current)" = gh-pages &&
   test -z "$(git status --porcelain)" &&
   git pull --ff-only origin gh-pages &&
-  git restore --source=51ba58d203529af77cd98c207159b2c8deadc04e --staged --worktree -- index.html public/explore/index.html LICENSE.txt NOTICES.txt &&
+  git restore --source=ba708a1ffafb7db4cf84a92739c055b7f83b2ebb --staged --worktree -- index.html public/explore/index.html LICENSE.txt NOTICES.txt &&
   git diff --cached --stat
 ```
 
 Once the staged changes match the intended rollback, publish the restore commit.
 
 ```sh
-git commit -m "Restore verified Roamry Pages artifact 51ba58d" &&
+git commit -m "Restore verified Roamry Pages artifact ba708a1" &&
 git push origin gh-pages
 ```
 

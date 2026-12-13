@@ -1,8 +1,14 @@
-# Roamry handoff · 2026-12-12
+# Roamry handoff · 2026-12-13
 
 [Public home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [Backup](https://roamry-travel.surekite130.chatgpt.site/) · [Deploy and roll back](DEPLOY.md)
 
-## V0.2
+## V0.2 · Public theme
+
+[PR #10](https://github.com/jliing/Roamry/pull/10) merged as `af203b3`. GitHub Pages serves [artifact 57a4182](https://github.com/jliing/Roamry/commit/57a4182e3f63f661278a46acc5b3cd0ed3873283) from [source b0fab50](https://github.com/jliing/Roamry/tree/b0fab509922e87a2b4bbec86aac225a086ea34b5). Both entry points returned HTTP 200 with the matching source. Desktop and phone browser regressions passed. [Verification log](../DEVELOPMENT_LOG.md) · [Theme](design/THEME.md) · [Rollback to ba708a1](DEPLOY.md#roll-back-github-pages)
+
+This update covers the public Pages app. The signed-in client and separate backup were left unchanged. Keep versioned assets available for cached pages.
+
+## V0.2 · Previous Pages build
 
 [PR #8](https://github.com/jliing/Roamry/pull/8) merged as `7ebcd4f` with five successful checks. [Pages release ba708a1](https://github.com/jliing/Roamry/commit/ba708a1ffafb7db4cf84a92739c055b7f83b2ebb) uses [source 42318a6](https://github.com/jliing/Roamry/tree/42318a61fbe74e8d643b89b0fa1cbed102d34c1f). Keep the [previous release](https://github.com/jliing/Roamry/commit/51ba58d203529af77cd98c207159b2c8deadc04e) available for rollback. The backup on a separate host still serves V0.1. Journal data stays on its original host.
 
@@ -31,6 +37,8 @@ Fresh Chromium contexts at 1365 × 850 and 390 × 844 opened both hosts without 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Vector maps use [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/). City data © [GeoNames](https://www.geonames.org/), weather by [Open-Meteo](https://open-meteo.com/), both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Routing service terms](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/#english-version)
 
 ## Stopping point and next action
+
+The theme release and browser verification are complete. No deployment action is pending. Resume accessibility work by testing keyboard navigation and screen reader announcements for route feedback and journal controls in English, Chinese and Malay.
 
 V0.2 can route stops on demand and create editable drafts. Further automation of road-time ordering is constrained by public service capacity and the Transitous usage policy. Proximity ordering works locally. Do not use the public endpoint for unattended matrices or bulk planning. A compatible browser may classify interests with an already available local model. The day builder works without it.
 
