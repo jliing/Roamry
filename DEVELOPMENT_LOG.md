@@ -1,10 +1,22 @@
 # Roamry development log
 
-## 2026-12-13 · Public theme candidate
+## 2026-12-13 · Public theme published and verified
 
-Both public entry points share the [palette and contrast decisions](docs/design/THEME.md) and [component guidance](docs/design/DESIGN_SYSTEM.md). Selection, feedback, focus and loading indicators use named roles. MapLibre and Leaflet share the same overlay colors. Layout, tile styles, provider configuration, credits and journal storage remain unchanged.
+[Home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [PR #10](https://github.com/jliing/Roamry/pull/10) · [Source b0fab50](https://github.com/jliing/Roamry/tree/b0fab509922e87a2b4bbec86aac225a086ea34b5) · [Pages 57a4182](https://github.com/jliing/Roamry/commit/57a4182e3f63f661278a46acc5b3cd0ed3873283) · [Rollback to ba708a1](docs/DEPLOY.md#roll-back-github-pages)
 
-Preflight covered six Chromium combinations at desktop, tablet and phone widths. The lowest sampled text contrast was 6.62:1 and the lowest control contrast was 3.96:1. The isolated Valhalla browser check verified city selection, the route color and halo, success and error states, and removal of stale geometry. The release gate also requires a [staged and public browser check](docs/DEPLOY.md) against the exact source revision. Retain Pages commit `ba708a1` for rollback.
+The [palette](docs/design/THEME.md) and [component guidance](docs/design/DESIGN_SYSTEM.md) cover both public entry points. The layout, basemaps, attribution, journal storage and provider configuration are unchanged. All 43 Node tests, the isolated Valhalla browser regression and five applicable PR checks passed. The isolated test checked selection, route and halo colors, success and error states, and removal of stale geometry.
+
+Fresh Chromium sessions before and after publication opened both paths with HTTP 200 and the expected source link. Light and dark themes retained map dimensions, attribution and the saved theme across pages. The following [browser checks](preview/tests/theme.browser.mjs) sampled visible app text, control boundaries and keyboard focus. The lowest observed ratios meet WCAG AA contrast thresholds for the samples. The automated contrast check excludes native checkboxes, map tiles and transient interactions.
+
+| Public captures | Viewport | Minimum text / control / focus |
+| --- | --- | --- |
+| Desktop [light](docs/roamry/verification/theme/desktop-light.png) · [dark](docs/roamry/verification/theme/desktop-dark.png) | 1365 × 850 | 6.84 / 4.41 / 10.57 light, 6.62 / 3.96 / 9.81 dark |
+| Tablet [light](docs/roamry/verification/theme/tablet-light.png) · [dark](docs/roamry/verification/theme/tablet-dark.png) | 768 × 1024 | Same as desktop |
+| Phone [light](docs/roamry/verification/theme/phone-light.png) · [dark](docs/roamry/verification/theme/phone-dark.png) | 390 × 844 | Same as desktop |
+
+Desktop and mobile [release checks](preview/tests/release.browser.mjs) covered zoom, city and nearby search, Open-Meteo weather, editing a two-day plan, reordering stops, saving and removing a journal entry across a reload, and switching languages. Mobile used touch emulation with WebGL disabled to exercise Leaflet. Desktop used MapLibre. One deliberate [live walking query](docs/roamry/verification/theme/desktop-live-route.png) per environment from Kuala Lumpur to Peacock Sandwich Bar returned a Transitous estimate of 456 m in 6 min 38 sec. [Mobile plan and test journal](docs/roamry/verification/theme/mobile-plan.png).
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Vector tiles and styles by [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/). City data © [GeoNames](https://www.geonames.org/) and weather by [Open-Meteo](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The following [earlier audit](https://github.com/jliing/Roamry/commit/8e422cf) describes the site before the theme change.
 
