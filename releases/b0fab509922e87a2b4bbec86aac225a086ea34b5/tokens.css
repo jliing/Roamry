@@ -1,0 +1,68 @@
+/* Palette primitives. Map overlays use the same canonical colors in both modes. */
+:root {
+  /* prettier-ignore */
+  --mist-purple: #7E748C;
+  /* prettier-ignore */
+  --cool-silver: #C9CDD3;
+  --deep-mist-purple: #443b50;
+  --soft-lavender-grey: #a49bad;
+  --ice-silver: #e6e8ec;
+  --moonlight-white: #f7f6f8;
+  --ink-purple: #302b36;
+  --subtle-champagne: #c4b49a;
+  --white: #ffffff;
+
+  --marker: var(--mist-purple);
+  --route: var(--mist-purple);
+  --map-halo: var(--white);
+  --brand: var(--mist-purple);
+  --brand-icon: var(--white);
+  --selected: var(--mist-purple);
+  --chip: var(--cool-silver);
+  --chip-text: var(--ink-purple);
+
+  color-scheme: light;
+  --paper: var(--moonlight-white);
+  --card: var(--white);
+  --secondary: var(--ice-silver);
+  --ink: var(--ink-purple);
+  --heading: var(--deep-mist-purple);
+  --muted: #5b5268;
+  --line: var(--cool-silver);
+  --control-border: var(--mist-purple);
+  --link: var(--deep-mist-purple);
+  --action: var(--deep-mist-purple);
+  --on-action: var(--moonlight-white);
+  --action-hover: #62556f;
+  --focus: var(--deep-mist-purple);
+  --loading: var(--mist-purple);
+  --shadow: #302b361a;
+
+  /* Status colors must not inherit from brand actions. */
+  --error: #982b38;
+  --success: #216345;
+  --warning: #824609;
+  --storm-edge: #b48242;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: var(--ink-purple);
+  --card: var(--deep-mist-purple);
+  --secondary: var(--ink-purple);
+  --ink: var(--moonlight-white);
+  --heading: var(--white);
+  --muted: var(--cool-silver);
+  --line: #736a7d;
+  --control-border: var(--soft-lavender-grey);
+  --link: var(--ice-silver);
+  --action: var(--ice-silver);
+  --on-action: var(--ink-purple);
+  --action-hover: var(--cool-silver);
+  --focus: var(--moonlight-white);
+  --loading: var(--cool-silver);
+  --shadow: #130f1b36;
+  --error: #ffb8ba;
+  --success: #a2e7c2;
+  --warning: #ffd38a;
+}
