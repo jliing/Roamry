@@ -131,10 +131,16 @@ export function mountJournal({
       entries = readEntries(window.localStorage);
     } catch {
       list.replaceChildren();
+      status.dataset.state = "error";
       status.textContent = labels.storageUnavailable;
       return;
     }
 
+    status.dataset.state = !feedback
+      ? ""
+      : ["saved", "deleted"].includes(feedback)
+        ? "success"
+        : "error";
     status.textContent = feedback ? labels[feedback] : "";
     if (entries.length === 0) {
       const empty = document.createElement("li");

@@ -450,6 +450,15 @@ export function mountRouting({ root, summary, endpoint, language, onRoute }) {
       : "";
     summary.hidden = !result;
     summary.textContent = result ? trip + "\n" + message : "";
+    get("status").dataset.state = pending
+      ? "loading"
+      : failure
+        ? "error"
+        : result
+          ? "success"
+          : duplicate || invalidTransit
+            ? "warning"
+            : "";
     get("status").textContent = pending
       ? labels.loading
       : failure

@@ -2,7 +2,7 @@ import { circleMarker, map, polyline, tileLayer } from "./vendor/leaflet.mjs";
 
 const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
-export function mountRasterMap({ container, onPick, onStatus }) {
+export function mountRasterMap({ container, colors, onPick, onStatus }) {
   const css = document.createElement("link");
   css.rel = "stylesheet";
   css.href = new URL("./vendor/leaflet.css", import.meta.url).href;
@@ -43,21 +43,25 @@ export function mountRasterMap({ container, onPick, onStatus }) {
 
   let marker;
   let route;
+  let halo;
   return {
     getBounds: () => view.getBounds(),
     drawRoute(line) {
       route?.remove();
+      halo?.remove();
       route = undefined;
+      halo = undefined;
       if (!line) return;
-      route = polyline(
-        (line.type === "MultiLineString"
-          ? line.coordinates
-          : [line.coordinates]
-        ).map((path) =>
-          path.map(([longitude, latitude]) => [latitude, longitude]),
-        ),
-        { color: "#a65340", weight: 5, interactive: false },
-      ).addTo(view);
+      const paths = (
+        line.type === "MultiLineString" ? line.coordinates : [line.coordinates]
+      ).map((path) =>
+        path.map(([longitude, latitude]) => [latitude, longitude]),
+      );
+      const stroke = (color, weight) =>
+        polyline(paths, { color, weight, interactive: false }).addTo(view);
+      halo = stroke(colors.halo, 9);
+      route = stroke(colors.route, 5);
+      marker?.bringToFront();
       view.fitBounds(route.getBounds(), { padding: [34, 34], maxZoom: 15 });
     },
     select({ latitude, longitude }, recenter) {
@@ -66,9 +70,9 @@ export function mountRasterMap({ container, onPick, onStatus }) {
       else {
         marker = circleMarker(center, {
           radius: 8,
-          color: "#fff",
+          color: colors.halo,
           weight: 2,
-          fillColor: "#a65340",
+          fillColor: colors.marker,
           fillOpacity: 1,
           interactive: false,
         }).addTo(view);

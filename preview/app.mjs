@@ -21,6 +21,14 @@ const styles = {
   dark: "https://tiles.openfreemap.org/styles/dark",
 };
 
+// The renderer APIs take resolved colors. These map tokens are shared by both themes.
+const tokens = getComputedStyle(document.documentElement);
+const mapColors = {
+  marker: tokens.getPropertyValue("--marker").trim(),
+  route: tokens.getPropertyValue("--route").trim(),
+  halo: tokens.getPropertyValue("--map-halo").trim(),
+};
+
 const preference = {
   read(key) {
     try {
@@ -111,6 +119,9 @@ function coordinates(place) {
 }
 
 function selectPlace(place, recenter = false) {
+  get("city-results")
+    .querySelector("[aria-current]")
+    ?.removeAttribute("aria-current");
   selected = place;
   discovery.setCenter(place);
   const label = place.label || coordinates(place);
@@ -121,7 +132,7 @@ function selectPlace(place, recenter = false) {
   attach.disabled = false;
   if (map) {
     if (!marker) {
-      marker = new Marker({ color: "#a65340" })
+      marker = new Marker({ color: mapColors.marker })
         .setLngLat([place.longitude, place.latitude])
         .addTo(map);
     } else {
@@ -139,6 +150,11 @@ function selectPlace(place, recenter = false) {
 
 function renderMapStatus() {
   const node = get("map-status");
+  node.dataset.state = !mapStatus
+    ? ""
+    : ["loadingMap", "locating"].includes(mapStatus)
+      ? "loading"
+      : "error";
   node.hidden = !mapStatus;
   node.textContent = mapStatus ? copy[language][mapStatus] : "";
 }
@@ -183,6 +199,7 @@ async function startMap() {
         const { mountRasterMap } = await import("./raster-map.mjs");
         rasterMap = mountRasterMap({
           container: get("map"),
+          colors: mapColors,
           onPick: selectPlace,
           onStatus: (status) => {
             if (!mapLoaded && !status) {
@@ -264,13 +281,18 @@ function renderRouteLine() {
     source.setData(data);
   } else if (routeLine) {
     map.addSource(routeLayer, { type: "geojson", data });
-    map.addLayer({
-      id: routeLayer,
-      type: "line",
-      source: routeLayer,
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#7c399d", "line-width": 4.5 },
-    });
+    for (const [id, color, width] of [
+      [routeLayer + "-halo", mapColors.halo, 8.5],
+      [routeLayer, mapColors.route, 4.5],
+    ]) {
+      map.addLayer({
+        id,
+        type: "line",
+        source: routeLayer,
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": color, "line-width": width },
+      });
+    }
   }
 }
 
@@ -388,6 +410,7 @@ function renderLanguage() {
   get("city-query").placeholder = text.cityExample;
   get("map").setAttribute("aria-label", text.mapLabel);
   get("city-results").replaceChildren();
+  get("city-status").dataset.state = "";
   get("city-status").textContent = "";
   get("journal-status").textContent = "";
   renderTheme();

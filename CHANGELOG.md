@@ -1,5 +1,10 @@
 # Roamry changelog
 
+## 2026-12-13 · V0.2 public theme
+
+- Centralized Mist Purple and Cool Silver in the [public theme](docs/design/THEME.md). Applied accessible light and dark combinations to navigation, controls, cards, selection and loading states.
+- Added contrasting outlines to route lines and selected markers while preserving both basemaps and their credits. Added contrast and responsive browser checks.
+
 ## 2026-12-12 · V0.2 · Smart navigation and global discovery
 
 - Calculate driving, walking and cycling legs with Transitous or an operator's Valhalla. Search for public transport where schedules exist. Reorder up to seven stops and check segment estimates.

@@ -1,5 +1,62 @@
 # Roamry development log
 
+## 2026-12-13 · Public theme candidate
+
+Both public entry points share the [palette and contrast decisions](docs/design/THEME.md) and [component guidance](docs/design/DESIGN_SYSTEM.md). Selection, feedback, focus and loading indicators use named roles. MapLibre and Leaflet share the same overlay colors. Layout, tile styles, provider configuration, credits and journal storage remain unchanged.
+
+Preflight covered six Chromium combinations at desktop, tablet and phone widths. The lowest sampled text contrast was 6.62:1 and the lowest control contrast was 3.96:1. The isolated Valhalla browser check verified city selection, the route color and halo, success and error states, and removal of stale geometry. The release gate also requires a [staged and public browser check](docs/DEPLOY.md) against the exact source revision. Retain Pages commit `ba708a1` for rollback.
+
+The following [earlier audit](https://github.com/jliing/Roamry/commit/8e422cf) describes the site before the theme change.
+
+## 2026-12-13 · Roamry 现状审计
+
+**正式站运行 V0.2，备份站仍为 V0.1。** 两站均可匿名访问。若切换到备份站，访客可以使用地图、天气和浏览器手账，但不能使用 V0.2 的按需算路和每日规划器。两站域名不同，手账不会自动迁移。
+
+Orchestrator 与 Repo Auditor 交叉核对了仓库和线上运行情况。远端状态于 12:47 UTC 复核。以下分支和 PR 数量以该时点为准。审计只更新本日志，未更改应用、样式、服务配置或部署。
+
+### 仓库和发布版本
+
+- GitHub 默认分支 `main` 仍为上游 TREK 5.2.2 基线 [`a4446f1`](https://github.com/jliing/Roamry/commit/a4446f16bed419279182f02a2684d737cdb01b2e)。本地与远端 `develop` 均为 [`402cb19`](https://github.com/jliing/Roamry/commit/402cb19a6c9c2e66851d77bc18815ce28a662dde)，对应 [PR #9](https://github.com/jliing/Roamry/pull/9) 的发布记录。与线上源码 `42318a6` 相比，差异仅为文档和截图，`preview/` 完全一致。
+- [PR #3](https://github.com/jliing/Roamry/pull/3) 已于 2026-12-12 08:10:40 UTC 从 `mvp/durable-preview` 合入 `develop`，合并提交 [`225a620`](https://github.com/jliing/Roamry/commit/225a6202b0b5307f2f5f1f42728e231f03a7fcf2)。GitHub 显示 `merged=true`、`draft=false`。分支末次提交的五项有效检查全部通过，另有 16 项跳过。正文中的“等待托管后的浏览器验证”是历史描述。
+- 当时远端共 12 个分支，PR #1–#9 均已合并，无待处理 PR。除 `main`、`develop`、`gh-pages` 外，下列分支仍保留在远端。逐一核实后，九个分支的末次提交均已包含在 `develop` 中。
+
+| PR         | 远端分支与末次提交                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| #1、#2、#3 | `phase-1/guest-map` · `d97a622`，`phase-2/guest-search` · `7dab9c1`，`mvp/durable-preview` · `9dbeac3`        |
+| #4、#5、#6 | `phase-6/preview-weather` · `3163d21`，`phase-4/guest-routing` · `3ffd0e6`，`phase-5/preview-poi` · `e3de4ae` |
+| #7、#8、#9 | `docs/public-mvp-entry` · `4b8d62c`，`v0.2/navigation-discovery` · `42318a6`，`docs/v02-release` · `5350ea3`  |
+
+### 公开入口实测
+
+| 站点               | 首页                                                        | 探索页                                                                     | 版本依据                                                                                                                                                                                                                                    |
+| ------------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub Pages       | [HTTP 200](https://jliing.github.io/Roamry/)                | [HTTP 200](https://jliing.github.io/Roamry/public/explore/)                | `gh-pages` 根目录 [`ba708a1`](https://github.com/jliing/Roamry/commit/ba708a1ffafb7db4cf84a92739c055b7f83b2ebb) 构建状态为 `built`，源码为 [V0.2 · 42318a6](https://github.com/jliing/Roamry/tree/42318a61fbe74e8d643b89b0fa1cbed102d34c1f) |
+| ChatGPT Sites 备份 | [HTTP 200](https://roamry-travel.surekite130.chatgpt.site/) | [HTTP 200](https://roamry-travel.surekite130.chatgpt.site/public/explore/) | 站点为公开、活跃状态。Sites 版本序号 3 对应的网页源码仍为 [V0.1 · e3de4ae](https://github.com/jliing/Roamry/tree/e3de4aef547317878c16df30051b9d3b1d4afa09)                                                                                  |
+
+未登录 Chromium 访问两站首页和无尾斜杠的探索路径，后者均跳转至带斜杠的目录。四页都加载了 MapLibre 画布和 OpenFreeMap 矢量瓦片，未捕获页面脚本异常，也未复现 404。将浏览器实际下载的文件与页脚对应的 Git 源码做 SHA-256 比对，两站的 `app.mjs`、`roamry.css`、`routing.mjs`、`discovery.mjs`、`weather.mjs` 均匹配。正式站还加载并匹配了 `transit.mjs` 和 `planner.mjs`。本次未向路线服务发起新行程查询，前次实算结果见下方发布记录。
+
+### 已知限制的差异
+
+以上次 V0.2 汇报、[交接记录](docs/HANDOFF.md) 和 [服务比较](docs/roamry/navigation-v02.md) 为对照。
+
+| 先前说法                                          | 本次结论                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 公开预览需登录、仍然 404，或须管理员先启用 Pages  | **已解除。** 当前四个入口均可用。独立开发环境的旧端口地址不在本次核验范围内。                                                                                                                                                                                                                  |
+| 只能显示固定路线，须先有 FOSSGIS 联系邮箱才可算路 | **正式站已解除，备份站仍限已保存路线。** 正式站默认使用 Transitous MOTIS。线上 `routeEndpoint` 为空表示未覆盖为自托管 Valhalla。旧路线作为独立示例保留。公交行程可查询，有别于仍显示数据不可用的交通状态卡片。                                                                                 |
+| 路线支持任意起终点和多个途经点                    | **有限制。** 可选地图点、城市、地点及主动获取的 GPS 位置。正式站道路路线含首尾最多 7 点，每次点击计算一段，全部成功才汇总。道路查询设置 `maxDirectTime=7200`，即每段行程时长上限为 2 小时，服务端可能进一步限制。公交仅支持两个端点，依赖班次覆盖，缺少里程时标注按轨迹测算的近似值。          |
+| 全球地点搜索和资料完整性                          | **仍有限。** 线上索引含 34,272 条 GeoNames 城市记录。商户名称在附近 1 公里或当前视窗的候选中筛选，每次最多 20 条。视窗搜索使用 11–14 级、最多 9 张瓦片。线上未配置 Overpass，默认使用 OpenFreeMap。缺少营业时间、可靠介绍或可署名照片时显示不可用。                                            |
+| AI 自动规划、预算和天气约束                       | **仅部分实现。** 可编辑 1–7 天，选 1–3 个兴趣。经济档每天最多 2 个访问点，其余最多 3 个。先按地理距离排序，真实路程另行计算。预算影响数量和多样性，未核算价格或营业时段。建议依据当前选点天气。设备端模型可用时只负责兴趣归类。                                                                |
+| 免费服务和运维                                    | **仍有限。** [Transitous](https://transitous.org/api/) 适用于轻量、非商业开源项目。自动化、大量用户或每 24 小时超过 720 次重型查询需先协调。该门槛不保证可用额度。页面内 1.5 秒节流无法限制全站总量。[Open-Meteo 免费接口](https://open-meteo.com/en/terms) 限非商业使用。仓库 Issues 仍关闭。 |
+
+### CSS 变量和主题架构
+
+- 正式站使用 [preview/roamry.css](preview/roamry.css) 的 `:root` 与 `:root[data-theme="dark"]`。两套主题均定义 11 个变量，分别为 `--paper`、`--card`、`--ink`、`--muted`、`--line`、`--green`、`--on-green`、`--sage`、`--clay`、`--water`、`--shadow`。天气另有动态 `--wind-direction`。主要响应式断点为 840 和 530 像素，另有粗指针与减少动态效果规则。
+- [preview/app.mjs](preview/app.mjs) 优先读取 `localStorage["roamry-preview:theme"]`，否则启动时读取系统偏好。未监听系统主题的后续变化。实测两站从浅色切换到深色时，`--paper` 从 `#f5f1e7` 变为 `#19251f`，在同一站点进入探索页后保持深色。
+- MapLibre 分别加载 OpenFreeMap 的 `positron` 和 `dark` 样式。[Leaflet 降级模式](preview/raster-map.mjs) 使用固定的 OSM 标准瓦片。标记、路线和部分天气效果颜色直接写在脚本或样式中，仅修改上述变量无法统一控制这些颜色。
+- 完整客户端另有 [applyAppearance](client/src/theme/applyAppearance.ts) 和 [主题预设](client/src/theme/schemes.ts)，使用 `.dark`、`data-scheme`、7 个预设及自定义强调色，并管理密度、字号和减少动态效果。其 [React 访客页](client/src/pages/publicExplore/publicExplore.css) 在 `.public-explore` 下单独定义 12 个变量，由 [usePublicExplore](client/src/pages/publicExplore/usePublicExplore.ts) 管理主题。GitHub Pages 加载的是 `preview/` 静态应用。
+
+本次审计到此完成。若后续要求备份站可完整替代正式站，下一项是评估将备份升级到已验证的 V0.2 版本，并独立验证两个入口和手账存储边界。本次没有同步站点或调整 UI。
+
 ## 2026-12-12 · V0.2 published and verified
 
 [Home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [Source 42318a6](https://github.com/jliing/Roamry/tree/42318a61fbe74e8d643b89b0fa1cbed102d34c1f) · [Pages ba708a1](https://github.com/jliing/Roamry/commit/ba708a1ffafb7db4cf84a92739c055b7f83b2ebb) · [Deployment and rollback](docs/DEPLOY.md)

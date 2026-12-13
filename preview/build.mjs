@@ -82,6 +82,7 @@ const siteFiles = [
   "poi-details.mjs",
   "raster-map.mjs",
   "weather.mjs",
+  "tokens.css",
   "roamry.css",
   "roamry-icon.svg",
 ];

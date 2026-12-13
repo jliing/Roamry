@@ -259,6 +259,14 @@ export function mountDiscovery({
       renderedLanguage = text.language;
     }
     const labels = viewport.checked ? { ...text, ...text.area } : text;
+    status.dataset.state =
+      {
+        unavailable: "error",
+        wait: "warning",
+        zoom: "warning",
+        ready: "success",
+        loading: "loading",
+      }[state] ?? "";
     status.textContent =
       state === "ready" ? labels.results(places.length) : labels[state];
     results.replaceChildren(
