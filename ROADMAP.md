@@ -2,6 +2,11 @@
 
 Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/TREK). Prioritize a public web MVP and carry forward the signed-in planner, journal, and offline workflows.
 
+## V0.2 · Public theme follow-up
+
+- Use the shared [design tokens](docs/design/THEME.md) for both public pages. Keep [contrast and layout checks](docs/design/DESIGN_SYSTEM.md) in the release process for desktop, tablet and phone.
+- Next, extend keyboard and screen reader coverage of route feedback and journal controls in all three languages.
+
 ## V0.2 · Released 2026-12-12
 
 [Public browser verification](DEVELOPMENT_LOG.md) · [Remaining work](docs/HANDOFF.md#stopping-point-and-next-action)

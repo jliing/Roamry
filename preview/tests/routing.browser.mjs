@@ -100,6 +100,10 @@ test("selects two indexed cities, shows Valhalla estimates and draws the returne
     await page
       .getByRole("button", { name: `${city}, Malaysia`, exact: true })
       .click();
+    assert.equal(
+      await page.locator('.city-result[aria-current="location"]').count(),
+      1,
+    );
     await page
       .getByRole("button", { name: `Set as ${use}`, exact: true })
       .click();
@@ -116,6 +120,16 @@ test("selects two indexed cities, shows Valhalla estimates and draws the returne
   await page.waitForFunction(() =>
     window.testRouteMap?.getLayer("roamry-route"),
   );
+  assert.equal(
+    await page.locator("#route-status").getAttribute("data-state"),
+    "success",
+  );
+  const colors = await page.evaluate(() =>
+    ["roamry-route", "roamry-route-halo"].map((layer) =>
+      window.testRouteMap.getPaintProperty(layer, "line-color").toUpperCase(),
+    ),
+  );
+  assert.deepEqual(colors, ["#7E748C", "#FFFFFF"]);
   const line = await page.evaluate(async () => {
     const source = window.testRouteMap.getSource("roamry-route");
     return (await source.getData()).features[0].geometry;
@@ -134,6 +148,10 @@ test("selects two indexed cities, shows Valhalla estimates and draws the returne
     .locator("#route-status")
     .filter({ hasText: "Route service is unavailable." })
     .waitFor();
+  assert.equal(
+    await page.locator("#route-status").getAttribute("data-state"),
+    "error",
+  );
   const featureCount = await page.evaluate(async () => {
     const source = window.testRouteMap.getSource("roamry-route");
     return (await source.getData()).features.length;

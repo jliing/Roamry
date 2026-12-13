@@ -155,6 +155,7 @@ export function createPlanner({
       center && condition
         ? [text().weather, condition, text()[advice]].join(" · ")
         : "";
+    weather.dataset.state = advice === "severe" ? "warning" : "";
     weather.hidden = !weather.textContent;
   }
 
@@ -285,6 +286,13 @@ export function createPlanner({
   function render() {
     const t = text();
     title.textContent = t.title;
+    notice.dataset.state =
+      {
+        loading: "loading",
+        failed: "error",
+        noAI: "warning",
+        review: "success",
+      }[message] ?? "";
     notice.textContent = t[message] || "";
     form.replaceChildren(
       element("p", center ? name(center) : t.choose, "status"),

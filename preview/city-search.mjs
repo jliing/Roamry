@@ -135,9 +135,11 @@ export function mountCitySearch({
     results.replaceChildren();
     const query = input.value.trim().slice(0, 100);
     if (normalize(query).length < 2) {
+      status.dataset.state = "warning";
       status.textContent = labels.tooShort;
       return;
     }
+    status.dataset.state = "loading";
     status.textContent = labels.loading;
     try {
       const cities = searchCities(await loadCities(), query, labels.locale);
@@ -151,17 +153,24 @@ export function mountCitySearch({
         button.type = "button";
         button.className = "city-result";
         button.textContent = `${city.name}, ${city.country}`;
-        button.addEventListener("click", () => onSelect(city));
+        button.addEventListener("click", () => {
+          onSelect(city);
+          button.setAttribute("aria-current", "location");
+        });
         item.append(button);
         results.append(item);
       }
+      status.dataset.state = cities.length ? "success" : "";
       status.textContent = cities.length
         ? typeof labels.results === "function"
           ? labels.results(cities.length)
           : labels.results
         : labels.empty;
     } catch {
-      if (id === request) status.textContent = labels.unavailable;
+      if (id === request) {
+        status.dataset.state = "error";
+        status.textContent = labels.unavailable;
+      }
     }
   }
 

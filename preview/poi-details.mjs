@@ -349,16 +349,19 @@ export function mountDetails(container, place, language) {
   load.addEventListener("click", async () => {
     const entry = cache.get(key);
     if (entry?.expiry > Date.now()) {
+      status.dataset.state = entry.article.pageId ? "" : "warning";
       status.textContent = entry.article.pageId ? "" : copy.unavailable;
       render(entry.article);
       return;
     }
     if (nextRequest > Date.now()) {
+      status.dataset.state = "warning";
       status.textContent = copy.wait;
       return;
     }
     nextRequest = Date.now() + 3_000;
     load.disabled = true;
+    status.dataset.state = "loading";
     status.textContent = copy.busy;
     try {
       const signal = AbortSignal.any([
@@ -369,9 +372,11 @@ export function mountDetails(container, place, language) {
       if (controller.signal.aborted) return;
       cache.set(key, { expiry: Date.now() + 300_000, article });
       if (cache.size > 24) cache.delete(cache.keys().next().value);
+      status.dataset.state = article.pageId ? "" : "warning";
       status.textContent = article.pageId ? "" : copy.unavailable;
       render(article);
     } catch {
+      status.dataset.state = "error";
       status.textContent = copy.unavailable;
     } finally {
       load.disabled = false;
