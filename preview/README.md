@@ -77,3 +77,18 @@ ROAMRY_ROUTING_TEST_DIST=/tmp/roamry-operator node --test preview/tests/round-tr
 ```
 
 Sorting by travel time explicitly submits coordinates and a road profile once to the operator. The app expects native verbose matrix rows with zero-based indices and time in seconds. Confirm the order before calculating the route. See [limits, service terms and unavailable features](../docs/roamry/routing-operations.md) and [real regional measurements](../docs/roamry/regional-benchmark.md).
+
+## Private journal · V0.7
+
+Choose a place or generate a plan. In **Travel journal**, enter a date and title. Add a note, visited city and country, travel stamp and up to four photos. Select **Attach selected place** or **Attach the generated itinerary** to save a destination or a snapshot of all days. The plan includes its starting point, stops, breaks, suggested stays and known estimates. Subsequent planner edits do not change a saved snapshot. Save a new entry to capture them. Counts use distinct recorded dates and user-entered city and country names. Planning a trip alone adds no visits.
+
+Expand the saved itinerary to see the numbered stop map. It uses local coordinates without requesting map tiles. A matching route calculation can add separate road segments. Without geometry only stop markers appear. Travel times remain unknown where unavailable. **Show on map** deliberately reopens an attached place and can request tiles and weather for the area.
+
+- **Preview shareable plan** shows only visit names, dates, travel mode and credit. Check every name for sensitive places. **Copy plan** writes the displayed text to your clipboard. No public URL is created.
+- **Save itinerary as PDF** prints the private schedule including start and return stops. **Save journal as PDF** includes all entries, notes and saved photos. Choose Save as PDF in the system print dialog where supported. Keep both files private.
+- **Export backup** downloads unencrypted JSON. Transfer it privately and choose **Restore backup** on another device. Restore validates the file and rejects conflicting IDs before writing. Identical records are skipped. Verify your restored photos and entries before removing originals. Favorites outside the journal remain separate.
+- **Delete** removes one record and its saved media. **Delete all entries** requires confirmation and leaves unrelated site settings and favorites in place. Deletion does not remove outside copies, original photos or exported files.
+
+New entries use IndexedDB. Old v1 records remain in local storage and appear alongside them without rewriting the source. Rollback hides newer records until V0.7 returns. If IndexedDB is blocked, only the old records can be read and exported. Limit the journal to 500 records and 32 MiB of serialized backup data. Browser quotas can be lower. JPEG, PNG and WebP inputs up to 12 MB each become JPEG copies up to 1440 pixels on the long edge. Keep original photos separately.
+
+The journal is local to this browser profile and origin. Use a separate profile on shared devices. [Access control and optional sync assessment](../docs/roamry/journal-sync.md). After building, run the isolated regression with `ROAMRY_JOURNAL_TEST_DIST=preview/dist node --test preview/tests/journal.browser.mjs`.

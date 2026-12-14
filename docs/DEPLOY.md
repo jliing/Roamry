@@ -42,20 +42,20 @@ After Pages finishes building, repeat the check with `https://jliing.github.io/R
 
 ### Roll back GitHub Pages
 
-Use a clean, up-to-date checkout of `gh-pages`. Choose a previously verified **artifact commit**. The last verified version before the trip weather update is [9c0a236](https://github.com/jliing/Roamry/commit/9c0a2367381b68fc8dd7700a25fa9daa8c6de000). The commands below switch the entry pages and credits back to that version. Keep the original root assets for this rollback and retain versioned resources for visitors with cached HTML. Run them from the artifact checkout root, and stop if the branch or clean status check fails.
+Use a clean, up-to-date checkout of `gh-pages`. Choose a previously verified **artifact commit**. The last verified version before V0.7 is [b9ded31](https://github.com/jliing/Roamry/commit/b9ded31d93ff8f279a394c9ea76061d8855facf4). The old UI cannot display IndexedDB entries. Preserve browser storage through rollback and redeploy V0.7 to view them again. The commands below switch the entry pages and credits back to that version. Keep the original root assets for this rollback and retain versioned resources for visitors with cached HTML. Run them from the artifact checkout root, and stop if the branch or clean status check fails.
 
 ```sh
 test "$(git branch --show-current)" = gh-pages &&
   test -z "$(git status --porcelain)" &&
   git pull --ff-only origin gh-pages &&
-  git restore --source=9c0a2367381b68fc8dd7700a25fa9daa8c6de000 --staged --worktree -- index.html public/explore/index.html LICENSE.txt NOTICES.txt &&
+  git restore --source=b9ded31d93ff8f279a394c9ea76061d8855facf4 --staged --worktree -- index.html public/explore/index.html LICENSE.txt NOTICES.txt &&
   git diff --cached --stat
 ```
 
 Once the staged changes match the intended rollback, publish the restore commit.
 
 ```sh
-git commit -m "Restore verified Roamry Pages artifact 9c0a236" &&
+git commit -m "Restore verified Roamry Pages artifact b9ded31" &&
 git push origin gh-pages
 ```
 

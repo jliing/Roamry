@@ -2,6 +2,11 @@
 
 Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/TREK). Prioritize a public web MVP and carry forward the signed-in planner, journal, and offline workflows.
 
+## V0.7 · Private travel journal
+
+- [Local journal](preview/README.md#private-journal--v07) with dated snapshots, stamps, photos, city and country counts, daily maps, private PDF printing and reviewed text sharing. Keep v1 data readable and support private cross-device backup transfer.
+- Before offering optional sync, require a dedicated origin, owner-only server access and two-account tests for every object, attachment, export and deletion. [Account and privacy assessment](docs/roamry/journal-sync.md).
+
 ## 2026-12-14 · Weather and trip dates
 
 - Added [destination forecasts and user-approved alternatives](preview/README.md#weather-and-itinerary-changes). Verify a regional warning authority’s terms, identity, timestamps and geographic scope before expanding in-app alerts beyond the NWS.
