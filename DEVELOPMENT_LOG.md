@@ -1,5 +1,15 @@
 # Roamry development log
 
+## 2026-12-14 · Discovery release verification
+
+[PR #15](https://github.com/jliing/Roamry/pull/15) merged as `5ad5b43` after all five applicable checks passed. [Pages 4aadca6](https://github.com/jliing/Roamry/commit/4aadca64eac0283a12dea66027de7d26bac273bd) serves [source 163430c](https://github.com/jliing/Roamry/tree/163430ca85b01e22c669aff3f791e7d9130a8ec5) at [Home](https://jliing.github.io/Roamry/) and [Explore](https://jliing.github.io/Roamry/public/explore/). Both returned HTTP 200 with versioned assets. [Rollback instructions](docs/DEPLOY.md#roll-back-github-pages) · [Previous release](https://github.com/jliing/Roamry/commit/76ba5a7f61dec74f4a1ac18de9a43abbad956a1f)
+
+Chromium passed the release checks before and after publication at 1365 × 850 with WebGL and 390 × 844 in phone emulation without WebGL. Both found The St. Regis Kuala Lumpur through nearby search, loaded tiles and weather, edited a hotel-return itinerary, saved and deleted a journal entry across reload, and switched languages. No live route calculation was requested.
+
+In mobile Chromium the public search distinguished the [British Museum](docs/roamry/verification/discovery/museum.png) from the stop and address. The article, Commons metadata and thumbnail loaded. Hours, website, price and record date stayed unavailable. The favorite survived reload and could be removed. The [address lookup](docs/roamry/verification/discovery/address.png) was captured in local preflight with a live Photon response.
+
+The screenshots contain data from [Photon](https://photon.komoot.io/) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Museum excerpt by [Wikipedia contributors](https://en.wikipedia.org/?curid=4675), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Photo [British Museum from NE 2.JPG](https://commons.wikimedia.org/wiki/File:British_Museum_from_NE_2.JPG) by Ham, Wikimedia Commons, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), scaled for display.
+
 ## 2026-12-14 · Public discovery verification and follow-up
 
 [PR #14](https://github.com/jliing/Roamry/pull/14) merged into develop. [Pages 76ba5a7](https://github.com/jliing/Roamry/commit/76ba5a7f61dec74f4a1ac18de9a43abbad956a1f) served [source 0240af5](https://github.com/jliing/Roamry/tree/0240af5265081db70baf2b030ddd6011ce6d2925) at [Home](https://jliing.github.io/Roamry/) and [Explore](https://jliing.github.io/Roamry/public/explore/). Both returned HTTP 200 in desktop Chromium and phone emulation. GeoNames city search, nearby hotels, weather, itinerary editing, journal persistence and languages passed. The public global search returned distinct OSM records for Trafalgar Square. A favorite survived reload and was removed. No Wikipedia excerpt or image was shown when the lookup was inconclusive.
@@ -30,11 +40,11 @@ The [palette](docs/design/THEME.md) and [component guidance](docs/design/DESIGN_
 
 Fresh Chromium sessions before and after publication opened both paths with HTTP 200 and the expected source link. Light and dark themes retained map dimensions, attribution and the saved theme across pages. The following [browser checks](preview/tests/theme.browser.mjs) sampled visible app text, control boundaries and keyboard focus. The lowest observed ratios meet WCAG AA contrast thresholds for the samples. The automated contrast check excludes native checkboxes, map tiles and transient interactions.
 
-| Public captures | Viewport | Minimum text / control / focus |
-| --- | --- | --- |
+| Public captures                                                                                                             | Viewport   | Minimum text / control / focus                     |
+| --------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------- |
 | Desktop [light](docs/roamry/verification/theme/desktop-light.png) · [dark](docs/roamry/verification/theme/desktop-dark.png) | 1365 × 850 | 6.84 / 4.41 / 10.57 light, 6.62 / 3.96 / 9.81 dark |
-| Tablet [light](docs/roamry/verification/theme/tablet-light.png) · [dark](docs/roamry/verification/theme/tablet-dark.png) | 768 × 1024 | Same as desktop |
-| Phone [light](docs/roamry/verification/theme/phone-light.png) · [dark](docs/roamry/verification/theme/phone-dark.png) | 390 × 844 | Same as desktop |
+| Tablet [light](docs/roamry/verification/theme/tablet-light.png) · [dark](docs/roamry/verification/theme/tablet-dark.png)    | 768 × 1024 | Same as desktop                                    |
+| Phone [light](docs/roamry/verification/theme/phone-light.png) · [dark](docs/roamry/verification/theme/phone-dark.png)       | 390 × 844  | Same as desktop                                    |
 
 Desktop and mobile [release checks](preview/tests/release.browser.mjs) covered zoom, city and nearby search, Open-Meteo weather, editing a two-day plan, reordering stops, saving and removing a journal entry across a reload, and switching languages. Mobile used touch emulation with WebGL disabled to exercise Leaflet. Desktop used MapLibre. One deliberate [live walking query](docs/roamry/verification/theme/desktop-live-route.png) per environment from Kuala Lumpur to Peacock Sandwich Bar returned a Transitous estimate of 456 m in 6 min 38 sec. [Mobile plan and test journal](docs/roamry/verification/theme/mobile-plan.png).
 
