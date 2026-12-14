@@ -2,6 +2,10 @@
 
 Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/TREK). Prioritize a public web MVP and carry forward the signed-in planner, journal, and offline workflows.
 
+## Phase 7 · Security, licensing and baseline
+
+[Audit](docs/roamry/audit.md) · [TREK security backport](https://github.com/jliing/Roamry/pull/23). Verify CI, private-server permissions, distribution terms and exact corresponding source before any authenticated release. Keep the deployed V0.7 static build available. Show route distance and estimated time using the engine's default speed model.
+
 ## V0.7 · Private travel journal
 
 - [Local journal](preview/README.md#private-journal--v07) with dated snapshots, stamps, photos, city and country counts, daily maps, private PDF printing and reviewed text sharing. Keep v1 data readable and support private cross-device backup transfer.
@@ -10,7 +14,6 @@ Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/
 ## 2026-12-14 · Weather and trip dates
 
 - Added [destination forecasts and user-approved alternatives](preview/README.md#weather-and-itinerary-changes). Verify a regional warning authority’s terms, identity, timestamps and geographic scope before expanding in-app alerts beyond the NWS.
-- Deferred backlog · Transport Status. Keep route calculation and scheduled public transport independent.
 
 ## 2026-12-14 · Deterministic day planner
 
@@ -69,7 +72,7 @@ Every stage requires CI for its changed surfaces and observable provider-failure
 
 ## Durable guest preview
 
-The [public MVP](https://jliing.github.io/Roamry/) and [explore page](https://jliing.github.io/Roamry/public/explore/) run on GitHub Pages. The non-commercial build packages an OpenFreeMap world map, a GeoNames city index, Open-Meteo current and hourly weather, and a browser-local journal. V0.2 passed desktop and mobile checks on GitHub Pages. The independent backup retains V0.1. [Evidence](docs/HANDOFF.md) · [Deploy and roll back](docs/DEPLOY.md)
+The [public MVP](https://jliing.github.io/Roamry/) and [explore page](https://jliing.github.io/Roamry/public/explore/) run on GitHub Pages. The non-commercial build packages an OpenFreeMap world map, a GeoNames city index, Open-Meteo current and hourly weather, and a browser-local journal. V0.7 is the public baseline. The former Sites backup is owner-only. [Evidence](docs/HANDOFF.md) · [Deploy and roll back](docs/DEPLOY.md)
 
 - **Phase 4** The public build plots a dated Valhalla driving route with real geometry between Kuala Lumpur and Petaling Jaya. V0.2 adds a [live route form](preview/README.md#route-service) and keeps the dated route in a separate disclosure.
 - **Phase 5** The nearby search reads OpenFreeMap POIs or an optional Overpass interpreter and links back to OpenStreetMap. Coverage depends on mapped features. Verify results in each new deployment and keep popularity claims gated on dated evidence.

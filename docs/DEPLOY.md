@@ -1,6 +1,6 @@
 # Deploy the Roamry preview
 
-[Roamry](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [V0.1 backup](https://roamry-travel.surekite130.chatgpt.site/)
+[Roamry](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/)
 
 The standalone preview runs on static hosting. Each host stores journal entries in the visitor's browser under its own origin. Switching hosts does not transfer entries. The full TREK-derived application requires a separate persistent server.
 
@@ -67,7 +67,7 @@ An operator with a Cloudflare account can create a **Direct Upload** Pages proje
 
 ## Managed preview
 
-For the existing ChatGPT Sites project, publish the `dist/` directory with the project's static hosting manifest. Keep the published artifact and corresponding source SHA together. To restore an earlier release, select its saved version and redeploy it, or upload the retained artifact from that release. The public setting allows opening the preview without an account.
+The original Sites backup is owner-only as of 2026-12-14. No site, version or local data was deleted. Do not point public users to that origin. If legacy local data must be recovered, arrange controlled access on the original origin and browser. Reopening it to the public requires an updated, separately verified build. The production V0.7 Pages revision is 15cbac1.
 
 ## Verify publication and rollback
 
