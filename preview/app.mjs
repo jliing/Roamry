@@ -14,6 +14,8 @@ import { discoverPlaces, mountDiscovery } from "./discovery.mjs";
 import { mountJournal } from "./journal.mjs";
 import { mountRouting } from "./routing.mjs";
 import { routeEndpoint, matrixEndpoint } from "./routing-config.mjs";
+import { mountAlerts } from "./weather-alerts.mjs";
+import { tripWeatherCopy } from "./trip-weather.mjs";
 import { mountWeather } from "./weather.mjs";
 
 const get = (id) => document.getElementById(id);
@@ -75,7 +77,27 @@ const weatherEffects = get("motion");
 weatherEffects.checked = preference.read("weather-effects") !== "off";
 const attach = get("attach-place");
 
+const alerts = mountAlerts(
+  get("weather-alerts"),
+  () => language,
+  (items) => planner.setAlerts(items),
+);
+const refreshWeather = get("weather-refresh");
+let refreshTimer;
 const showWeather = mountWeather({
+  onWeather: (place, data, expires, retryAt) => {
+    planner.setForecast(place, data, expires);
+    clearTimeout(refreshTimer);
+    refreshWeather.hidden =
+      !place || !!data || weatherPanel.dataset.state === "loading";
+    if (data)
+      refreshTimer = setTimeout(
+        () => {
+          refreshWeather.hidden = false;
+        },
+        Math.max(0, retryAt - Date.now()),
+      );
+  },
   panel: weatherPanel,
   messages: () => ({
     ...copy[language].forecast,
@@ -131,6 +153,7 @@ function selectPlace(place, recenter = false) {
   const candidate = { ...place, label };
   routing.choosePlace(candidate);
   planner.select(candidate);
+  alerts.select(candidate);
   get("place-name").textContent = label;
   attach.disabled = false;
   if (map) {
@@ -457,12 +480,27 @@ function renderLanguage() {
   discovery.render();
   routing.render();
   planner.render();
+  alerts.render();
+  refreshWeather.textContent = tripWeatherCopy[language].refresh;
   void showWeather(
     selected
       ? { ...selected, label: selected.label || coordinates(selected) }
       : undefined,
   );
 }
+
+refreshWeather.addEventListener("click", async () => {
+  if (!selected) return;
+  refreshWeather.disabled = true;
+  try {
+    await showWeather({
+      ...selected,
+      label: selected.label || coordinates(selected),
+    });
+  } finally {
+    refreshWeather.disabled = false;
+  }
+});
 
 get("theme").addEventListener("click", () => {
   theme = theme === "dark" ? "light" : "dark";

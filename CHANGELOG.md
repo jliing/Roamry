@@ -1,5 +1,11 @@
 # Roamry changelog
 
+## 2026-12-14 · Weather and trip dates
+
+- Show current rain and snowfall, hourly temperature, precipitation probability and snow, and dated Open-Meteo forecasts. Missing dates remain unavailable.
+- Offer optional NWS alert checks in covered areas, with original bulletins and a worldwide warning resource.
+- Preview a sourced museum or park alternative and require explicit confirmation. Cancel or edit without applying the suggestion.
+
 ## 2026-12-14 · Deterministic day planner
 
 - Plan a dated trip from sourced nearby places and favorites. Reserve meals and breaks, check supported opening windows and show required visits that could not fit.

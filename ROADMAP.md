@@ -2,6 +2,11 @@
 
 Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/TREK). Prioritize a public web MVP and carry forward the signed-in planner, journal, and offline workflows.
 
+## 2026-12-14 · Weather and trip dates
+
+- Added [destination forecasts and user-approved alternatives](preview/README.md#weather-and-itinerary-changes). Verify a regional warning authority’s terms, identity, timestamps and geographic scope before expanding in-app alerts beyond the NWS.
+- Deferred backlog · Transport Status. Keep route calculation and scheduled public transport independent.
+
 ## 2026-12-14 · Deterministic day planner
 
 - Implemented [dated itineraries](preview/README.md#day-planner) with source checks, meal and rest time, supported opening windows, editable visits, single-day regeneration and optional directed travel matrices. [OR-Tools and local model assessment](docs/roamry/planner-evaluation.md).
@@ -28,7 +33,7 @@ Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/
 
 - Real street routing uses one Transitous lookup per deliberate calculation. Edit and reorder the route before requesting each leg. Public transport is a separate point-to-point schedule query. Multi-stop Valhalla remains available on operator infrastructure. [Provider comparison and restrictions](docs/roamry/navigation-v02.md)
 - Discover places in the map area or near a selected point and cross-check optional Wikipedia and Commons sources. Future work includes wider verified opening-hours coverage and search beyond the current area.
-- Draft days from mapped places and preferences. Rank visits by geographic proximity and hand them off for real route checks. Optional local AI classifies interests. Check date-specific forecast constraints before weather-based changes. Keep actual prices unknown without evidence.
+- Draft days from mapped places and preferences. Rank visits by geographic proximity and hand them off for real route checks. Optional local AI selects explanation wording. Match weather changes to the trip date and require confirmation. Keep actual prices unknown without evidence.
 - Use [versioned releases](docs/DEPLOY.md) and [record browser evidence](DEVELOPMENT_LOG.md). The visual redesign stays deferred.
 
 ## 1. Foundation and anonymous map
@@ -49,7 +54,7 @@ Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/
 ## 3. Planning and journal
 
 - Introduce a constraint-based day planner with time windows, budget, interests, lodging anchors and transport preferences. Use provider distances and durations. Label dwell times as suggestions and unknown opening hours as unknown. AI suggestions must reference validated place IDs and recalculated journey legs.
-- Replan with user confirmation when an applicable forecast changes. The static preview retains the Live Data Unavailable transport placeholder. Phase 8 is cancelled.
+- Keep weather changes subject to explicit confirmation and preserve must-visit places.
 - Extend the inherited journal and photo book with Roamry styling, daily maps, notes, stamp designs and private-by-default media. Verify export, deletion and locale coverage.
 - Extend the travel-journal design and Malay translations throughout the signed-in app, then verify installable iOS/Android builds and PWA offline behavior.
 

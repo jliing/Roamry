@@ -94,6 +94,25 @@ for (const mobile of [false, true]) {
     await get("discovery-details")
       .getByText("Check Wikipedia & Commons")
       .waitFor();
+    const weather = get("weather-panel");
+    await weather.locator(".weather-temp").waitFor();
+    await weather.locator(".weather-hour").first().waitFor();
+    assert.match(
+      await weather.locator(".weather-amounts").innerText(),
+      /Snowfall/,
+    );
+    assert.match(
+      await weather.locator(".weather-hour").first().innerText(),
+      /°C/,
+    );
+    assert.match(
+      await weather.locator(".weather-hour").first().innerText(),
+      /%/,
+    );
+    assert.equal(await get("check-nws").count(), 0);
+    await weather
+      .locator("..")
+      .screenshot({ path: directory + "/" + label + "-weather.png" });
     await get("route-set-destination").click();
     await get("route-mode").selectOption("pedestrian");
     await checkWidth();
@@ -118,6 +137,11 @@ for (const mobile of [false, true]) {
     }
     await get("planner").locator("summary").click();
     await get("planner-days").selectOption("2");
+    await get("planner-date").fill(
+      new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Kuala_Lumpur",
+      }).format(new Date()),
+    );
     await get("planner-party").fill("2");
     await get("planner-budgetAmount").fill("480");
     await get("planner-currency").fill("MYR");
@@ -126,6 +150,11 @@ for (const mobile of [false, true]) {
     await get("planner").locator("h3").first().waitFor();
     assert.equal(await get("planner").locator("h3").count(), 2);
     const days = get("planner").locator("[data-plan-day]");
+    for (const card of await days.all()) {
+      const forecast = await card.locator("[data-day-weather]").innerText();
+      console.log(label, forecast);
+      assert.match(forecast, /Open-Meteo.*°C.*%.*cm/);
+    }
     const firstDay = await days.first().innerText();
     assert.match(await get("planner").innerText(), /120 MYR/);
     assert.match(firstDay, /Meal break/);

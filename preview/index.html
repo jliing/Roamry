@@ -194,12 +194,15 @@
             <p class="fine-print" data-copy="weatherPrivacy">
               Coordinates of places you select are sent to Open-Meteo.
             </p>
-          </section>
-          <section class="card transit-card" aria-labelledby="transit-heading">
-            <h2 id="transit-heading" data-copy="transit">Transport status</h2>
-            <p class="status-chip" data-copy="transitUnavailable">
-              Live data unavailable
-            </p>
+            <button
+              class="quiet-button"
+              type="button"
+              id="weather-refresh"
+              hidden
+            >
+              Refresh weather
+            </button>
+            <div id="weather-alerts"></div>
           </section>
           <section id="routing" class="card" aria-labelledby="route-heading">
             <h2 id="route-heading" data-route-copy="title">Plan a route</h2>
