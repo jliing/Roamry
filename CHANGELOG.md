@@ -2,6 +2,7 @@
 
 ## 2026-12-14 · Place discovery
 
+- Distinguish similarly named global results and recognize legacy Creative Commons license identifiers while keeping HTTPS credit links.
 - Search for addresses and named places by explicit submission, or keep city lookup local. Added multilingual categories, distance filters and browser-local favorites.
 - Show source links and record dates, mapped addresses, websites, prices, hours and verified Wikimedia content when available. Explicitly label unknown fields. Keep map controls usable during a tile outage.
 

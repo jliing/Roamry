@@ -143,3 +143,26 @@ test("requires attributable free Commons photos, strips author markup and reject
     assert.equal(photo({ ...image, thumburl }), undefined);
   }
 });
+
+test("legacy Commons license metadata is canonicalized without trusting different terms or hosts", () => {
+  const legacy = (LicenseUrl) =>
+    photo({
+      ...image,
+      extmetadata: {
+        ...image.extmetadata,
+        LicenseShortName: { value: "CC BY-SA 3.0" },
+        LicenseUrl: { value: LicenseUrl },
+      },
+    });
+  assert.equal(
+    legacy("http://creativecommons.org/licenses/by-sa/3.0/").licenseUrl,
+    "https://creativecommons.org/licenses/by-sa/3.0/",
+  );
+  for (const url of [
+    "http://creativecommons.org/licenses/by/3.0/",
+    "http://creativecommons.org/licenses/by-sa/4.0/",
+    "http://creativecommons.org.example.com/licenses/by-sa/3.0/",
+    null,
+  ])
+    assert.equal(legacy(url), undefined);
+});
