@@ -1,5 +1,13 @@
 # Roamry development log
 
+## 2026-12-14 · Weather release verification
+
+[PR #19](https://github.com/jliing/Roamry/pull/19) merged as `45ec992` after five applicable checks passed. [Pages b9ded31](https://github.com/jliing/Roamry/commit/b9ded31d93ff8f279a394c9ea76061d8855facf4) served [source b80f883](https://github.com/jliing/Roamry/tree/b80f8835130cae630b14b3db6959130ea36aad2f) at [Home](https://jliing.github.io/Roamry/) and [Explore](https://jliing.github.io/Roamry/public/explore/). Both paths returned HTTP 200 and linked the expected source in Chromium before and after publication. Checks covered [desktop](docs/roamry/verification/weather/desktop-weather.png) at 1365 × 850 with WebGL and [phone emulation](docs/roamry/verification/weather/mobile-weather.png) at 390 × 844 without WebGL. Map, discovery, route editing, planning, budget, journal and language checks passed. [Rollback to 9c0a236](docs/DEPLOY.md#roll-back-github-pages)
+
+In a separate phone session, Kuala Lumpur's forecast showed rain and an 85% peak precipitation probability. The [rain preview](docs/roamry/verification/weather/proposal.png) left all visits intact. [Confirm change](docs/roamry/verification/weather/confirmed.png) replaced only Station Cafe with Muzium Etnologi Dunia Melayu. Opening hours and admission price remained unknown. In New York, the browser made no alert request until the tester selected Check US alerts. One request returned a [Wind Advisory update](docs/roamry/verification/weather/nws.png). Changing cities cleared the bulletin. All screenshots are historical test evidence. Check the provider for current conditions and warnings.
+
+Weather © [Open-Meteo](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Alerts from [NOAA National Weather Service](https://www.weather.gov/). Place data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL via [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/).
+
 ## 2026-12-14 · Trip weather and confirmation
 
 [Usage and coverage](preview/README.md#weather-and-itinerary-changes). The 23 targeted tests passed. An offline Chromium phone test used a different browser timezone from the destination, checked weather dates with a missing third day, and verified both cancellation and explicit acceptance of rain and clear-weather alternatives. An edit invalidated the old proposal. The test also checked opt-in alerts and cleared them on location change.

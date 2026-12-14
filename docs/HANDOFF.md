@@ -58,6 +58,10 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 ## Stopping point and next action
 
+Weather work concluded after [release b9ded31](https://github.com/jliing/Roamry/commit/b9ded31d93ff8f279a394c9ea76061d8855facf4) passed the public desktop and mobile browser checks. No deployment approval is pending. US alerts are opt-in. Next, evaluate an authorized regional warning source outside NWS coverage. Test expired, cancelled and out-of-region warnings before enabling it. Keep itinerary changes subject to confirmation and preserve the WMO link.
+
+### Previous planner checkpoint
+
 [Planner release 9c0a236](https://github.com/jliing/Roamry/commit/9c0a2367381b68fc8dd7700a25fa9daa8c6de000) completed the public browser checks on both layouts. This phase ends with the static site working, no pending approval and no persistent Valhalla matrix server on Pages. Resume with the operator relay in step 1. Keep the proximity fallback and manual route times available.
 
 ### Earlier environment notes
