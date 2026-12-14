@@ -43,6 +43,12 @@ test('tracked files contain no recognized credentials or private key bodies', ()
         const body = execFileSync('git', ['show', ':' + path], { cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
         if (!/-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----\s*(?:\\n)?[A-Za-z0-9+/]{48}/.test(body)) continue;
       }
+      // TREK 5.2.2 and 5.3.0 ship the same public Firebase client identifiers.
+      // Pin the reviewed Git object, never the directory or future revisions.
+      if (path === 'client/android/app/src/main/res/values/firebase.xml' && pattern.includes('AIza')) {
+        const blob = execFileSync('git', ['rev-parse', ':' + path], { cwd, encoding: 'utf8' }).trim();
+        if (blob === '9615c5484ca8f1ff2e1c8790c87f18cbb8a74944') continue;
+      }
       matches.add(path);
     }
   }
