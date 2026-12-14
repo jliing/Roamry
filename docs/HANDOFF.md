@@ -58,6 +58,8 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 ## Stopping point and next action
 
+[V0.7 release 15cbac1](https://github.com/jliing/Roamry/commit/15cbac1355dd6c519c464d7d8d119bea8ba85de2) completed both public browser checks and PDF verification. This local journal phase is complete. No deployment approval is pending. The static host has no private account service. Do not treat its browser storage as account isolation.
+
 The V0.7 journal keeps legacy keys readable, stores new records in IndexedDB and supports manual private transfers. [Verification log](../DEVELOPMENT_LOG.md) · [Access gates](roamry/journal-sync.md). Use the last weather release `b9ded31` for rollback. Preserve both stores. Next, test owner-only storage on an isolated, persistent deployment with two accounts before enabling any sync. Never send guest records to a collaborative trip by default.
 
 ### Previous weather checkpoint

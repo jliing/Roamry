@@ -1,5 +1,13 @@
 # Roamry development log
 
+## 2026-12-14 · V0.7 release verification
+
+[PR #21](https://github.com/jliing/Roamry/pull/21) merged as `3c3cea9` after all five applicable checks passed. [Pages 15cbac1](https://github.com/jliing/Roamry/commit/15cbac1355dd6c519c464d7d8d119bea8ba85de2) serves [source 31666fc](https://github.com/jliing/Roamry/tree/31666fcf2b0de0ce399739b6eb7564355dfab7dc). [Home](https://jliing.github.io/Roamry/) and [Explore](https://jliing.github.io/Roamry/public/explore/) returned HTTP 200 and linked the expected source in Chromium on [desktop](docs/roamry/verification/journal/desktop-journal.png) and [mobile emulation](docs/roamry/verification/journal/mobile-journal.png) before and after deployment. [Rollback to b9ded31](docs/DEPLOY.md#roll-back-github-pages).
+
+Fresh test profiles generated a two-day Kuala Lumpur itinerary, saved a stamped entry, checked the share preview, reloaded and deleted it. Desktop and mobile journal screenshots matched their respective staged captures byte for byte. The captures show test text and real POIs from OpenFreeMap, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Only numbered stops were available for these days. Map tiles, weather, nearby places, route editing, planner, languages and theme checks passed.
+
+Chromium generated eight two-page PDFs across the two runs and two viewports. Text extraction confirmed that both outputs included both dates and the accommodation. Only the private journal included the test title and note. The separately reviewed clipboard preview omitted the hotel. No backups or PDFs were committed. Five targeted [server integration tests](server/tests/integration/journey.test.ts) passed, covering non-member reads, owner-only deletion, share token access and status updates. The first attempt ran out of temporary disk space before collecting tests. The retry used an in-memory temporary directory. These server checks do not establish account isolation on Pages.
+
 ## 2026-12-14 · V0.7 journal
 
 [Usage and limits](preview/README.md#private-journal--v07) · [Access review](docs/roamry/journal-sync.md). The existing collaborative sharing model can grant linked members access. Keep personal entries local and transfer only through an explicit private backup.
