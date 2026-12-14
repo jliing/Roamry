@@ -54,10 +54,14 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 ## Stopping point and next action
 
+[Planner release 9c0a236](https://github.com/jliing/Roamry/commit/9c0a2367381b68fc8dd7700a25fa9daa8c6de000) completed the public browser checks on both layouts. This phase ends with the static site working, no pending approval and no persistent Valhalla matrix server on Pages. Resume with the operator relay in step 1. Keep the proximity fallback and manual route times available.
+
+### Earlier environment notes
+
 Discovery work resumed after delegated tasks hit their usage limits. The remaining tests and source review were completed in the main session without additional purchases. The next step before sustained address-search traffic is to configure a managed Photon endpoint or disable external geocoding. [Build settings](../preview/README.md#place-and-address-search). Avoid sending private addresses. Keep Overture and Wikivoyage ingestion disabled pending a licensed regional evaluation.
 
 The Cloud workspace was interrupted after the local [Monaco run](roamry/regional-benchmark.md). The raw report and source survived, so the browser checks and release resumed without another import. The regional benchmark is complete. The public site can sort by proximity and request each road leg on demand. GitHub Pages has no persistent operator service for time matrices. Do not automate matrix queries against public providers.
 
 1. Resume with a quota-controlled same-origin relay on operator infrastructure. Review access, retention and OSM licensing for the chosen region, then exercise graph replacement, out-of-region failures and rollback before enabling [the two operator paths](../preview/README.md#hotel-returns-and-travel-time-ordering). No paid service is required to replay the local checks.
-2. Check verified opening hours, actual cost sources and trip-date forecasts before applying time or money constraints. The current budget setting affects the number and diversity of stops. Current conditions only inform advice.
+2. Expand the supported opening-hours subset only after checking calendar exceptions and venue evidence. Improve cost coverage and trip-date forecasts. Preserve the distinction between listed prices and the user's allowance. Current weather only informs advice.
 3. Follow [DEPLOY.md](DEPLOY.md) to create a new versioned build, check desktop and mobile before and after publication, and update the [release log](../DEVELOPMENT_LOG.md). Keep the map style and existing journal intact.

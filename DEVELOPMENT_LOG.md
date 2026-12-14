@@ -1,5 +1,13 @@
 # Roamry development log
 
+## 2026-12-14 · Planner release verification
+
+[PR #17](https://github.com/jliing/Roamry/pull/17) merged as `93c69fd` after five applicable checks passed. [Pages 9c0a236](https://github.com/jliing/Roamry/commit/9c0a2367381b68fc8dd7700a25fa9daa8c6de000) served [source 4a94b04](https://github.com/jliing/Roamry/tree/4a94b043161f8ee968428bc2275a8e542cbf4d77) at [Home](https://jliing.github.io/Roamry/) and [Explore](https://jliing.github.io/Roamry/public/explore/). Both paths returned HTTP 200 and linked the expected source in Chromium before and after publication. [Rollback to 4aadca6](docs/DEPLOY.md#roll-back-github-pages)
+
+[Desktop day card](docs/roamry/verification/planner/desktop-day.png) at 1365 × 850 with WebGL and [phone day card](docs/roamry/verification/planner/mobile-day.png) at 390 × 844 in phone emulation without WebGL. Both sessions selected The St. Regis Kuala Lumpur, generated two days from live map records, checked each visit source link and confirmed day one stayed unchanged after regenerating day two. A group allowance of 480 MYR divided across two people and two days displayed 120 MYR per person per day. Hours, prices and uncalculated travel times remained unknown. Hotel return, route editing, tiles, weather, journal persistence and language switching passed. No AI or live routing requests were required.
+
+Place data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL via [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/).
+
 ## 2026-12-14 · Deterministic planning
 
 [Planner guide](preview/README.md#day-planner) · [Solver, deployment and model evaluation](docs/roamry/planner-evaluation.md)
