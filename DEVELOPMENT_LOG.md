@@ -2,6 +2,12 @@
 
 ## 2026-12-14 · Regional routing and hotel returns
 
+[Home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [PR #12](https://github.com/jliing/Roamry/pull/12) · [Source 34eca07](https://github.com/jliing/Roamry/tree/34eca07ae8987e4918e40048cc7d587fc1b4dce5) · [Pages f6ff32a](https://github.com/jliing/Roamry/commit/f6ff32a3ee26000832849d808b88fbabe4775c87) · [Rollback](docs/DEPLOY.md#roll-back-github-pages)
+
+All five applicable checks passed. The initial mobile preflight exposed a duplicated proximity message. The final build hides the redundant hint and verifies this behavior. Both paths returned HTTP 200 in fresh Chromium contexts before and after release, with the expected source revision. [Desktop 1365 × 850](docs/roamry/verification/routing/desktop-hotel.png) and [phone emulation 390 × 844](docs/roamry/verification/routing/mobile-hotel.png) found The St. Regis Kuala Lumpur using hotel search, built two days and reviewed a day with the same hotel at both ends before and after local ordering. Map tiles, weather, manual reordering, journal persistence and language switching passed. These captures show the ordered stops before calculation. The release checks sent zero requests to the public routing provider.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Vector tiles and styles by [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/).
+
 Resumed after the Cloud workspace restarted. The source edits and [Monaco measurements](docs/roamry/regional-benchmark.md) survived. Replayed the local engine output through the production parsers. All three mode-specific directed matrices and four-leg route results matched the benchmark. Driving also returned a distinct two-point alternative. The [operating guide](docs/roamry/routing-operations.md) distinguishes public and operator features.
 
 27 focused Node tests passed. Isolated Chromium exercised Valhalla route drawing and errors, an asymmetric hotel loop, alternative switching, a failed matrix, a failed public leg, explicit retry and stale geometry clearing. A test binding was corrected after the first run. No public routing API received benchmark requests. The static release uses local proximity sorting. Keep the matrix disabled until a managed regional relay is available.
