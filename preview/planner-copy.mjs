@@ -1,6 +1,7 @@
 export const plannerCopy = {
   en: {
     title: "Plan my days",
+    hotel: "Use the selected point as my hotel and return each day",
     choose: "Select a city or a point on the map to start.",
     days: "Days",
     budget: "Budget preference",
@@ -18,7 +19,7 @@ export const plannerCopy = {
     review: "Review the suggested categories before planning.",
     build: "Build itinerary",
     privacy:
-      "Planning looks up nearby places on the map service. Only calculating a day route sends its stops and mode to the routing service.",
+      "Planning looks up nearby places on the map service. Only route calculations and travel-time sorting send stops and mode to the routing service.",
     hint: "Each day starts at the selected point. Visits are ordered by proximity. Prices and opening hours are unverified. Check before visiting.",
     none: "No nearby places found. Try another interest or location.",
     partial: "Some categories could not be loaded.",
@@ -42,6 +43,7 @@ export const plannerCopy = {
   },
   zh: {
     title: "规划每日行程",
+    hotel: "以所选地点为酒店，每天从酒店出发并返回",
     choose: "请先选择城市或地图上的地点。",
     days: "旅行天数",
     budget: "预算偏好",
@@ -59,7 +61,7 @@ export const plannerCopy = {
     review: "请确认推荐的分类后再生成行程。",
     build: "生成行程",
     privacy:
-      "规划时将向地图服务查询附近地点。仅在将当天站点加入路线规划时，才会向路线服务发送站点坐标和交通方式。",
+      "规划时将向地图服务查询附近地点。仅在计算路线或按交通时间排序时，才向路线服务发送站点坐标和交通方式。",
     hint: "每天从所选地点出发，按地理距离排序。价格及营业时间未经确认，出发前请核实。",
     none: "附近没有找到符合条件的地点。请更改兴趣或位置。",
     partial: "部分分类暂时无法加载。",
@@ -82,6 +84,7 @@ export const plannerCopy = {
   },
   ms: {
     title: "Rancang hari perjalanan",
+    hotel: "Gunakan lokasi pilihan sebagai hotel dan kembali setiap hari",
     choose: "Pilih bandar atau lokasi pada peta untuk bermula.",
     days: "Bilangan hari",
     budget: "Pilihan bajet",
@@ -99,7 +102,7 @@ export const plannerCopy = {
     review: "Semak cadangan kategori sebelum merancang.",
     build: "Bina jadual",
     privacy:
-      "Perancangan mencari tempat berdekatan melalui perkhidmatan peta. Hanya pengiraan laluan harian menghantar lokasi hentian dan cara perjalanan ke perkhidmatan laluan.",
+      "Perancangan mencari tempat berdekatan melalui perkhidmatan peta. Hanya pengiraan laluan dan susunan mengikut masa perjalanan menghantar lokasi hentian dan cara perjalanan ke perkhidmatan laluan.",
     hint: "Setiap hari bermula dari lokasi pilihan. Tempat disusun mengikut jarak. Sahkan harga dan waktu operasi sebelum berkunjung.",
     none: "Tiada tempat yang sepadan. Cuba minat atau lokasi lain.",
     partial: "Sesetengah kategori gagal dimuatkan.",

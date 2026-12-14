@@ -1,5 +1,11 @@
 # Roamry development log
 
+## 2026-12-14 · Regional routing and hotel returns
+
+Resumed after the Cloud workspace restarted. The source edits and [Monaco measurements](docs/roamry/regional-benchmark.md) survived. Replayed the local engine output through the production parsers. All three mode-specific directed matrices and four-leg route results matched the benchmark. Driving also returned a distinct two-point alternative. The [operating guide](docs/roamry/routing-operations.md) distinguishes public and operator features.
+
+27 focused Node tests passed. Isolated Chromium exercised Valhalla route drawing and errors, an asymmetric hotel loop, alternative switching, a failed matrix, a failed public leg, explicit retry and stale geometry clearing. A test binding was corrected after the first run. No public routing API received benchmark requests. The static release uses local proximity sorting. Keep the matrix disabled until a managed regional relay is available.
+
 ## 2026-12-13 · Public theme published and verified
 
 [Home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [PR #10](https://github.com/jliing/Roamry/pull/10) · [Source b0fab50](https://github.com/jliing/Roamry/tree/b0fab509922e87a2b4bbec86aac225a086ea34b5) · [Pages 57a4182](https://github.com/jliing/Roamry/commit/57a4182e3f63f661278a46acc5b3cd0ed3873283) · [Rollback to ba708a1](docs/DEPLOY.md#roll-back-github-pages)

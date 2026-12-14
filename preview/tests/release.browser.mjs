@@ -85,7 +85,7 @@ for (const mobile of [false, true]) {
     await get("weather-panel").locator(".weather-temp").waitFor();
     await button("Zoom in").click();
     assert(tiles.length > 0);
-    await get("discovery-category").selectOption("cafes");
+    await get("discovery-category").selectOption("hotels");
     await button("Find nearby").click();
     const first = get("discovery-results").locator("button").first();
     await first.waitFor();
@@ -118,11 +118,29 @@ for (const mobile of [false, true]) {
     }
     await get("planner").locator("summary").click();
     await get("planner").locator("select").first().selectOption("2");
+    await get("planner-round-trip").check();
     await button("Build itinerary").click();
     await get("planner").locator("h3").first().waitFor();
     assert.equal(await get("planner").locator("h3").count(), 2);
     await button("Review stops in route planner").first().click();
-    assert((await get("route-waypoints").locator("li").count()) >= 3);
+    assert((await get("route-waypoints").locator("li").count()) >= 4);
+    const hotel = await get("route-origin").innerText();
+    assert.equal(hotel, await get("route-destination").innerText());
+    assert.notEqual(hotel, "—");
+    await get("route-optimize").click();
+    await get("route-order-status")
+      .filter({ hasText: "Local proximity" })
+      .waitFor();
+    assert(await get("route-order-hint").isHidden());
+    assert.equal(hotel, await get("route-origin").innerText());
+    assert.equal(hotel, await get("route-destination").innerText());
+    assert.equal(
+      plans.length,
+      live === "--request-one-route" && !mobile ? 1 : 0,
+    );
+    await checkWidth();
+    await get("route-waypoints").scrollIntoViewIfNeeded();
+    await shot("hotel");
     await get("route-waypoints")
       .locator("li")
       .first()

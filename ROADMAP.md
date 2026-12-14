@@ -2,6 +2,11 @@
 
 Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/TREK). Prioritize a public web MVP and carry forward the signed-in planner, journal, and offline workflows.
 
+## Regional routing · 2026-12-14
+
+- Completed the [Monaco benchmark](docs/roamry/regional-benchmark.md), hotel returns, optional operator matrices, deterministic ordering and alternative selection. [Availability by deployment](docs/roamry/routing-operations.md#availability-and-failure-behavior).
+- Next, validate a regional relay on existing operator infrastructure with a shared request budget, coordinate retention controls and a graph refresh and rollback test. Keep automated matrix workloads away from public instances.
+
 ## V0.2 · Public theme follow-up
 
 - Use the shared [design tokens](docs/design/THEME.md) for both public pages. Keep [contrast and layout checks](docs/design/DESIGN_SYSTEM.md) in the release process for desktop, tablet and phone.
@@ -13,7 +18,7 @@ Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/
 
 - Real street routing uses one Transitous lookup per deliberate calculation. Edit and reorder the route before requesting each leg. Public transport is a separate point-to-point schedule query. Multi-stop Valhalla remains available on operator infrastructure. [Provider comparison and restrictions](docs/roamry/navigation-v02.md)
 - Discover places in the map area or near a selected point and cross-check optional Wikipedia and Commons sources. Future work includes wider verified opening-hours coverage and search beyond the current area.
-- Draft days from mapped places and preferences. Rank visits by geographic proximity and hand them off for real route checks. Optional local AI classifies interests. Next, evaluate an operator-hosted travel-time matrix and date-specific forecast constraints before automating route optimization. Keep actual prices unknown without evidence.
+- Draft days from mapped places and preferences. Rank visits by geographic proximity and hand them off for real route checks. Optional local AI classifies interests. Check date-specific forecast constraints before weather-based changes. Keep actual prices unknown without evidence.
 - Use [versioned releases](docs/DEPLOY.md) and [record browser evidence](DEVELOPMENT_LOG.md). The visual redesign stays deferred.
 
 ## 1. Foundation and anonymous map

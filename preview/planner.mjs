@@ -57,7 +57,7 @@ export async function classifyInterests(input, model, signal) {
 }
 
 export async function lookupPlan(
-  { center, interests, days, mode, budget },
+  { center, interests, days, mode, budget, roundTrip = false },
   findPlaces,
   signal,
 ) {
@@ -86,7 +86,15 @@ export async function lookupPlan(
     if (failures) throw new Error("Some categories unavailable");
     return null;
   }
-  return { center, mode, visits, partial: failures > 0 };
+  return {
+    center,
+    mode,
+    roundTrip,
+    visits: roundTrip
+      ? visits.map((day) => optimize(center, day, true))
+      : visits,
+    partial: failures > 0,
+  };
 }
 
 function element(tag, text = "", className = "") {
@@ -136,7 +144,12 @@ export function createPlanner({
     selectedDay,
     message,
     prompt = "";
-  const preferences = { days: 1, mode: "pedestrian", budget: "standard" };
+  const preferences = {
+    roundTrip: false,
+    days: 1,
+    mode: "pedestrian",
+    budget: "standard",
+  };
   const interests = new Set(["attractions", "cafes"]);
   const text = () => plannerCopy[getLanguage()];
   const category = (key) =>
@@ -176,6 +189,9 @@ export function createPlanner({
     output.append(
       element("strong", name(plan.center) + " · " + t[plan.mode]),
       element("p", t.hint, "fine-print"),
+      ...(plan.roundTrip
+        ? [element("p", t.hotel + " · " + name(plan.center), "status")]
+        : []),
     );
     if (plan.partial) output.append(element("p", t.partial, "status"));
     plan.visits.forEach((stops, day) => {
@@ -224,13 +240,16 @@ export function createPlanner({
         output.append(
           action(t.optimize, () =>
             edit(() => {
-              plan.visits[day] = optimize(plan.center, stops);
+              plan.visits[day] = optimize(plan.center, stops, plan.roundTrip);
             }),
           ),
         );
       output.append(
         action(t.calculate, () => {
-          loadStops([plan.center, ...stops], plan.mode);
+          loadStops(
+            [plan.center, ...stops, ...(plan.roundTrip ? [plan.center] : [])],
+            plan.mode,
+          );
           selectedDay = day;
         }),
       );
@@ -317,6 +336,17 @@ export function createPlanner({
     field("days", [1, 2, 3, 4, 5, 6, 7]);
     field("budget", ["low", "standard", "flexible"]);
     field("mode", ["pedestrian", "bicycle", "auto"]);
+    const hotel = element("label", "", "mini-switch");
+    const loop = element("input");
+    loop.id = "planner-round-trip";
+    loop.type = "checkbox";
+    loop.disabled = Boolean(active);
+    loop.checked = preferences.roundTrip;
+    loop.onchange = () => {
+      preferences.roundTrip = loop.checked;
+    };
+    hotel.append(loop, t.hotel);
+    form.append(hotel);
     if (globalThis.LanguageModel) {
       const input = element("input");
       input.value = prompt;

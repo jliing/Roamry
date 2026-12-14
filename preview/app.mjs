@@ -11,7 +11,7 @@ import { createPlanner } from "./planner.mjs";
 import { discoverPlaces, mountDiscovery } from "./discovery.mjs";
 import { mountJournal } from "./journal.mjs";
 import { mountRouting } from "./routing.mjs";
-import { routeEndpoint } from "./routing-config.mjs";
+import { routeEndpoint, matrixEndpoint } from "./routing-config.mjs";
 import { mountWeather } from "./weather.mjs";
 
 const get = (id) => document.getElementById(id);
@@ -300,6 +300,7 @@ const routing = mountRouting({
   root: get("routing"),
   summary: get("map-route-summary"),
   endpoint: routeEndpoint,
+  matrixEndpoint,
   language: () => language,
   onRoute(line) {
     routeLine = line;

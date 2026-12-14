@@ -147,13 +147,27 @@ export function parseTransit(data, stops, mode = "transit") {
   )
     throw new Error("Invalid MOTIS reply");
   let malformed = false;
+  const choices = [];
   for (const trip of journeys) {
     try {
       const route = parseJourney(trip, points, mode);
-      if (route) return route;
+      if (!route) continue;
+      if (
+        !choices.some(
+          (previous) =>
+            previous.details === route.details &&
+            JSON.stringify(previous.line) === JSON.stringify(route.line),
+        )
+      )
+        choices.push(route);
+      if (choices.length === 3) break;
     } catch {
       malformed = true;
     }
+  }
+  if (choices.length) {
+    const [primary, ...alternatives] = choices;
+    return alternatives.length ? { ...primary, alternatives } : primary;
   }
   if (malformed) throw new Error("No valid MOTIS itinerary");
   return null;

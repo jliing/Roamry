@@ -1,3 +1,4 @@
+import { orderVisits } from "./route-order.mjs";
 // Geometry is used only to rank destinations. Travel distances and durations
 // must come from the routing provider, including after an edit.
 function validPoint(point) {
@@ -9,7 +10,7 @@ function validPoint(point) {
   );
 }
 
-function separation(a, b) {
+export function separation(a, b) {
   const rad = Math.PI / 180;
   const h =
     Math.sin(((a.latitude - b.latitude) * rad) / 2) ** 2 +
@@ -19,30 +20,13 @@ function separation(a, b) {
   return 12_742_000 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-// At most six permutations. Start at the selected location, with no forced return.
-export function optimize(center, places) {
+// At most six permutations. Hotel days include the return in the ranking.
+export function optimize(center, places, roundTrip = false) {
   if (!validPoint(center) || places.length > 3 || !places.every(validPoint)) {
     throw new RangeError("Invalid day stops");
   }
-  let best;
-  let shortest = Infinity;
-  function visit(path, remaining, length) {
-    if (length >= shortest) return;
-    if (!remaining.length) {
-      best = path;
-      shortest = length;
-      return;
-    }
-    remaining.forEach((point, index) =>
-      visit(
-        [...path, point],
-        remaining.filter((_, i) => i !== index),
-        length + separation(path.at(-1) ?? center, point),
-      ),
-    );
-  }
-  visit([], places, 0);
-  return best;
+  return orderVisits(center, places, roundTrip ? center : null, separation)
+    .visits;
 }
 
 function uniqueStops(center, pools, exclude) {

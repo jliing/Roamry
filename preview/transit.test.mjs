@@ -128,3 +128,16 @@ test("validates stop count, mode and coordinates before making one bounded, user
   assert.equal(options.cache, "no-store");
   assert.equal(options.signal.aborted, false);
 });
+
+test("exposes valid alternative departures from the same MOTIS reply without extra queries", () => {
+  const data = journey();
+  const [first] = data.itineraries;
+  const later = structuredClone(first);
+  later.legs[0].startTime = "2026-02-03T10:35:00Z";
+  later.duration = 960;
+  data.itineraries.push(first, { duration: -1 }, later);
+  const route = parseTransit(data, stops);
+  assert.equal(route.alternatives.length, 1);
+  assert.match(route.alternatives[0].details, /10:35/);
+  assert.equal(route.alternatives[0].duration, 960);
+});

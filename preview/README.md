@@ -40,3 +40,16 @@ Override street routing with the build-time `ROAMRY_VALHALLA_ROUTE_URL` setting.
 An operator can run [MIT-licensed Valhalla](https://github.com/valhalla/valhalla) with [regional OpenStreetMap extracts](https://download.geofabrik.de/) on existing infrastructure. The public FOSSGIS endpoint is permitted for light noncommercial use under its [service terms](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/#english-version), including one request per second, source credit, a Fix the map link, and an operator contact. An operator would need to enforce that budget across visitors in a relay, with bounded requests and valid application identification. The preview caps response sizes and time, rejects the direct public FOSSGIS URL, and reports service failures without substituting a saved route.
 
 For a browser test, build with `ROAMRY_VALHALLA_ROUTE_URL=./api/route` into a fresh directory. Run `ROAMRY_ROUTING_TEST_DIST=preview/dist node --test preview/tests/routing.browser.mjs` after installing Chromium for the existing Playwright dependency. The browser test uses an isolated local fixture and the built GeoNames index. A separate manual request to FOSSGIS Valhalla returned a real 14.695 km driving route and an estimated 24 minutes 7 seconds between the GeoNames city centers of Kuala Lumpur and Petaling Jaya. The app parser validated all 426 shape points in that response.
+
+### Hotel returns and travel-time ordering
+
+Choose a point as the hotel in **Plan my days** before building a draft. Review each day to transfer the selected base, visits and return leg to the route form. For an existing route, select a hotel on the map and use **Start and end at selected hotel**. A maximum of seven stops includes both hotel endpoints. Choose a route option to switch among returned two-point alternatives without another request.
+
+The default build uses local proximity ordering. To enable travel-time sorting, operate a regional Valhalla instance behind a same-origin relay and set **both** sibling paths at build time. The relay must restrict request sizes, coordinates, modes, deadlines and rates, reject redirects, and keep stop coordinates out of logs. Never point the relay at a shared demo or Transitous. GitHub Pages cannot host this relay.
+
+```sh
+ROAMRY_VALHALLA_ROUTE_URL=/api/route ROAMRY_VALHALLA_MATRIX_URL=/api/sources_to_targets node preview/build.mjs /tmp/roamry-operator
+ROAMRY_ROUTING_TEST_DIST=/tmp/roamry-operator node --test preview/tests/round-trip.browser.mjs preview/tests/routing.browser.mjs
+```
+
+Sorting by travel time explicitly submits coordinates and a road profile once to the operator. The app expects native verbose matrix rows with zero-based indices and time in seconds. Confirm the order before calculating the route. See [limits, service terms and unavailable features](../docs/roamry/routing-operations.md) and [real regional measurements](../docs/roamry/regional-benchmark.md).
