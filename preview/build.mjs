@@ -10,6 +10,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { overpassEndpoint } from "./discovery.mjs";
+import { matrixConfig } from "./route-order.mjs";
 import { normalizeRouteEndpoint } from "./routing.mjs";
 
 const preview = dirname(fileURLToPath(import.meta.url));
@@ -60,6 +61,10 @@ const routeEndpoint = normalizeRouteEndpoint(
   process.env.ROAMRY_VALHALLA_ROUTE_URL,
 );
 
+const matrixEndpoint = matrixConfig(
+  routeEndpoint,
+  process.env.ROAMRY_VALHALLA_MATRIX_URL,
+);
 const vendor = join(destination, "vendor");
 const explore = join(destination, "public", "explore");
 mkdirSync(vendor, { recursive: true });
@@ -75,6 +80,7 @@ const siteFiles = [
   "kuala-lumpur-route.json",
   "routing.mjs",
   "route-geometry.mjs",
+  "route-order.mjs",
   "transit.mjs",
   "planner.mjs",
   "planner-copy.mjs",
@@ -136,7 +142,7 @@ for (const [name, file, licenseFile, expectedLicense] of [
 cpSync(join(root, "LICENSE"), join(destination, "LICENSE.txt"));
 writeFileSync(
   join(destination, "routing-config.mjs"),
-  `export const routeEndpoint = ${JSON.stringify(routeEndpoint)};\n`,
+  `export const routeEndpoint = ${JSON.stringify(routeEndpoint)};\nexport const matrixEndpoint = ${JSON.stringify(matrixEndpoint)};\n`,
 );
 
 const html = readFileSync(join(preview, "index.html"), "utf8").replace(

@@ -1,10 +1,32 @@
 import { TRANSIT_ENDPOINT, requestTransit } from "./transit.mjs";
 import { validPoint, decodeShape, readRouteJson } from "./route-geometry.mjs";
+import {
+  MAX_STOPS,
+  validStops,
+  samePlace,
+  hotelTrip,
+  orderByTime,
+  reorderStops,
+} from "./route-order.mjs";
+import { separation } from "./planner-order.mjs";
+export { MAX_STOPS };
+
 const modes = { auto: "drive", pedestrian: "pedestrian", bicycle: "bicycle" };
 const copy = {
   en: {
     locale: "en",
     via: "Add waypoint",
+    hotel: "Start and end at selected hotel",
+    optimize: "Sort by travel time",
+    proximity: "Sort by proximity",
+    local: "Local proximity order only. Travel times unavailable for sorting.",
+    ordered: "Sorted by travel time · Valhalla matrix estimate",
+    orderFailed:
+      "Time matrix unavailable. Original order kept. You can reorder stops manually.",
+    matrixPrivacy:
+      "Sorting by time sends these stops and the mode to Valhalla.",
+    choices: "Route options",
+    option: "Option",
     reverse: "Reverse",
     remove: "Remove",
     earlier: "Earlier",
@@ -44,6 +66,15 @@ const copy = {
   zh: {
     locale: "zh-Hans",
     via: "添加途经点",
+    hotel: "从所选酒店出发并返回",
+    optimize: "按交通时间排序",
+    proximity: "按地理距离排序",
+    local: "仅按地理距离在本地排序，交通时间排序不可用。",
+    ordered: "已按交通时间排序 · Valhalla 矩阵预估",
+    orderFailed: "时间矩阵不可用，已保留原顺序，可手动调整。",
+    matrixPrivacy: "按时间排序时，站点坐标和交通方式将发送给 Valhalla。",
+    choices: "可选路线",
+    option: "方案",
     reverse: "反向",
     remove: "移除",
     earlier: "上移",
@@ -82,6 +113,18 @@ const copy = {
   ms: {
     locale: "ms",
     via: "Tambah hentian",
+    hotel: "Pergi dan balik dari hotel pilihan",
+    optimize: "Susun mengikut masa perjalanan",
+    proximity: "Susun mengikut jarak",
+    local:
+      "Susunan mengikut jarak sahaja. Susunan mengikut masa perjalanan tidak tersedia.",
+    ordered: "Disusun mengikut masa perjalanan · Anggaran matriks Valhalla",
+    orderFailed:
+      "Matriks masa tidak tersedia. Susunan asal dikekalkan. Susun semula secara manual.",
+    matrixPrivacy:
+      "Susunan mengikut masa menghantar hentian dan cara perjalanan ke Valhalla.",
+    choices: "Pilihan laluan",
+    option: "Pilihan",
     reverse: "Balik arah",
     remove: "Alih keluar",
     earlier: "Naik",
@@ -133,8 +176,7 @@ export function normalizeRouteEndpoint(raw) {
     parsed.password ||
     parsed.search ||
     parsed.hash ||
-    host === "valhalla1.openstreetmap.de" ||
-    host?.endsWith(".valhalla1.openstreetmap.de")
+    /(^|\.)(openstreetmap\.de|transitous\.org|project-osrm\.org)$/.test(host)
   )
     throw new Error(
       "Set ROAMRY_VALHALLA_ROUTE_URL to a same-origin path or a credential-free HTTPS URL for an operator-controlled route service.",
@@ -152,20 +194,6 @@ function endpointClose([lon, lat], stop) {
       Math.cos(stop.latitude * radians) *
       Math.sin(halfLon) ** 2;
   return haversine <= Math.sin(0.5 / (2 * 6371)) ** 2;
-}
-
-export const MAX_STOPS = 7;
-function validStops(stops) {
-  return (
-    Array.isArray(stops) &&
-    stops.length >= 2 &&
-    stops.length <= MAX_STOPS &&
-    stops.every(
-      (point, i) =>
-        validPoint(point?.latitude, point?.longitude) &&
-        !samePlace(point, stops[i - 1]),
-    )
-  );
 }
 
 function positive(value) {
@@ -255,10 +283,35 @@ export function combineSegments(segments) {
   };
 }
 
+export function parseRouteOptions(data, stops, mode) {
+  const route = parseRoute(data.trip, stops, mode);
+  if (stops.length !== 2 || !Array.isArray(data.alternates)) return route;
+  const alternatives = [];
+  for (const option of data.alternates.slice(0, 2)) {
+    try {
+      const candidate = parseRoute(option.trip, stops, mode);
+      if (
+        ![route, ...alternatives].some(
+          (existing) =>
+            JSON.stringify(existing.line) === JSON.stringify(candidate.line),
+        )
+      )
+        alternatives.push(candidate);
+    } catch {
+      // An invalid optional path cannot displace a verified primary route.
+    }
+  }
+  return alternatives.length ? { ...route, alternatives } : route;
+}
+
 export async function requestRoute(endpoint, stops, mode, signal) {
   if (!validStops(stops) || !Object.hasOwn(modes, mode))
     throw new Error("Invalid route stops or mode");
-  const response = await fetch(new URL(endpoint, import.meta.url), {
+  const service = normalizeRouteEndpoint(endpoint);
+  if (!service) throw new Error("No Valhalla endpoint");
+  signal.throwIfAborted();
+  const response = await fetch(new URL(service, import.meta.url), {
+    cache: "no-store",
     method: "POST",
     credentials: "omit",
     redirect: "error",
@@ -269,6 +322,7 @@ export async function requestRoute(endpoint, stops, mode, signal) {
         lon: longitude,
       })),
       costing: mode,
+      ...(stops.length === 2 ? { alternates: 2 } : {}),
       units: "kilometers",
       directions_type: "maneuvers",
       shape_format: "polyline6",
@@ -284,16 +338,7 @@ export async function requestRoute(endpoint, stops, mode, signal) {
     void response.body?.cancel().catch(() => {});
     throw new Error("Valhalla route unavailable");
   }
-  return parseRoute((await readRouteJson(response)).trip, stops, mode);
-}
-
-function samePlace(first, second) {
-  return (
-    first &&
-    second &&
-    first.latitude === second.latitude &&
-    first.longitude === second.longitude
-  );
+  return parseRouteOptions(await readRouteJson(response), stops, mode);
 }
 
 function formatUnit(value, unit, locale, maximumFractionDigits = 0) {
@@ -315,7 +360,14 @@ function formatDuration(duration, locale) {
   return new Intl.ListFormat(locale, { type: "unit" }).format(units);
 }
 
-export function mountRouting({ root, summary, endpoint, language, onRoute }) {
+export function mountRouting({
+  root,
+  summary,
+  endpoint,
+  matrixEndpoint,
+  language,
+  onRoute,
+}) {
   const get = (id) => root.querySelector("#route-" + id);
   const form = get("form"),
     mode = get("mode"),
@@ -329,10 +381,18 @@ export function mountRouting({ root, summary, endpoint, language, onRoute }) {
   let stops = [null, null],
     segments = [];
   let cooldown = 0;
+  let choices = [];
+  let orderStatus;
+  let matrixTime;
+  const alternatives = get("alternatives");
+  const orderNotice = get("order-status");
+  const useMatrix = !!endpoint && !!matrixEndpoint;
   function reset() {
     pending?.abort();
     pending = result = failure = undefined;
     saved = false;
+    choices = [];
+    orderStatus = matrixTime = undefined;
     segments = [];
     onRoute(null);
   }
@@ -366,6 +426,31 @@ export function mountRouting({ root, summary, endpoint, language, onRoute }) {
       mode.value === "transit" ||
       !stops[0];
     get("reverse").disabled = !stops.every(Boolean);
+    const transit = mode.value === "transit";
+    get("hotel").disabled = transit || !hotelTrip(selected, stops);
+    get("optimize").textContent = useMatrix
+      ? labels.optimize
+      : labels.proximity;
+    get("optimize").disabled =
+      !!pending || transit || stops.length < 4 || !validStops(stops);
+    get("order-hint").textContent = useMatrix
+      ? labels.matrixPrivacy
+      : labels.local;
+    get("order-hint").hidden = transit || stops.length < 4 || !!orderStatus;
+    orderNotice.dataset.state =
+      orderStatus === "loading"
+        ? "loading"
+        : orderStatus === "ordered"
+          ? "success"
+          : orderStatus
+            ? "warning"
+            : "";
+    orderNotice.textContent = orderStatus
+      ? labels[orderStatus] +
+        (matrixTime ? " · " + formatDuration(matrixTime, labels.locale) : "")
+      : "";
+    get("trip-tools").hidden = transit || !stops.some(Boolean);
+    get("optimize").hidden = stops.length < 4;
     const list = get("waypoints");
     list.replaceChildren();
     if (count > 1)
@@ -422,6 +507,21 @@ export function mountRouting({ root, summary, endpoint, language, onRoute }) {
         formatDuration(duration, labels.locale),
         provider,
       );
+    get("options").hidden = choices.length < 2;
+    alternatives.replaceChildren(
+      ...choices.map(
+        (choice, i) =>
+          new Option(
+            labels.option +
+              " " +
+              (i + 1) +
+              " · " +
+              formatDuration(choice.duration, labels.locale),
+            String(i),
+          ),
+      ),
+    );
+    alternatives.selectedIndex = choices.indexOf(result);
     const parts = result?.legs ?? segments;
     const rows = get("legs");
     rows.replaceChildren();
@@ -450,17 +550,22 @@ export function mountRouting({ root, summary, endpoint, language, onRoute }) {
       : "";
     summary.hidden = !result;
     summary.textContent = result ? trip + "\n" + message : "";
-    get("status").dataset.state = pending
-      ? "loading"
-      : failure
-        ? "error"
-        : result
-          ? "success"
-          : duplicate || invalidTransit
-            ? "warning"
-            : "";
+    get("status").dataset.state =
+      orderStatus === "loading"
+        ? ""
+        : pending
+          ? "loading"
+          : failure
+            ? "error"
+            : result
+              ? "success"
+              : duplicate || invalidTransit
+                ? "warning"
+                : "";
     get("status").textContent = pending
-      ? labels.loading
+      ? orderStatus === "loading"
+        ? ""
+        : labels.loading
       : failure
         ? labels[failure]
         : result
@@ -477,6 +582,43 @@ export function mountRouting({ root, summary, endpoint, language, onRoute }) {
     render();
     summary.closest("section").scrollIntoView({ block: "nearest" });
   }
+  alternatives.onchange = () => {
+    const route = choices[alternatives.selectedIndex];
+    if (route && !pending) display(route, stops);
+  };
+  get("hotel").onclick = () => {
+    const loop = hotelTrip(selected, stops);
+    if (loop) replace(loop);
+  };
+  get("optimize").onclick = async () => {
+    if (get("optimize").disabled) return;
+    reset();
+    const job = (pending = new AbortController());
+    orderStatus = "loading";
+    render();
+    try {
+      const ordered = useMatrix
+        ? await orderByTime(
+            endpoint,
+            matrixEndpoint,
+            stops,
+            mode.value,
+            job.signal,
+          )
+        : reorderStops(stops, separation);
+      if (pending !== job) return;
+      stops = ordered.stops;
+      orderStatus = useMatrix ? "ordered" : "local";
+      if (useMatrix) matrixTime = ordered.cost;
+    } catch {
+      if (pending === job) orderStatus = "orderFailed";
+    } finally {
+      if (pending === job) {
+        pending = undefined;
+        render();
+      }
+    }
+  };
   get("show").onclick = async () => {
     if (pending) return;
     if (saved) {
@@ -538,8 +680,10 @@ export function mountRouting({ root, summary, endpoint, language, onRoute }) {
           job.signal,
         );
         if (job !== pending) return;
-        if (route) display(route, stops);
-        else failure = "noPath";
+        if (route) {
+          choices = [route, ...(route.alternatives ?? [])];
+          display(route, stops);
+        } else failure = "noPath";
       } else {
         const i = segments.length;
         cooldown = Date.now() + 1550;
@@ -558,6 +702,13 @@ export function mountRouting({ root, summary, endpoint, language, onRoute }) {
         segments.push(leg);
         const route = combineSegments(segments);
         if (segments.length === stops.length - 1) {
+          if (stops.length === 2)
+            choices = [
+              route,
+              ...(leg.alternatives ?? []).map((other) =>
+                combineSegments([other]),
+              ),
+            ];
           segments = [];
           display(route, stops);
         } else onRoute(route.line, stops.slice(0, segments.length + 1));

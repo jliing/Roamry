@@ -245,6 +245,23 @@
                   data-route-copy="clear"
                 ></button>
               </div>
+              <div id="route-trip-tools">
+                <div class="route-buttons">
+                  <button
+                    type="button"
+                    class="quiet-button"
+                    id="route-hotel"
+                    data-route-copy="hotel"
+                  ></button>
+                  <button
+                    type="button"
+                    class="quiet-button"
+                    id="route-optimize"
+                  ></button>
+                </div>
+                <p class="fine-print" id="route-order-hint" hidden></p>
+                <p class="status" id="route-order-status" role="status"></p>
+              </div>
               <ol id="route-waypoints"></ol>
               <label for="route-mode" data-route-copy="mode">Travel mode</label>
               <div class="route-buttons">
@@ -267,6 +284,14 @@
                 <span data-route-copy="privacy"></span>
               </p>
             </form>
+            <div id="route-options" hidden>
+              <label for="route-alternatives" data-route-copy="choices"></label>
+              <select
+                class="quiet-button"
+                id="route-alternatives"
+                style="max-width: 100%"
+              ></select>
+            </div>
             <ol id="route-legs" class="status"></ol>
             <p id="route-status" class="status" role="status"></p>
             <div class="route-buttons">

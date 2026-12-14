@@ -1,5 +1,11 @@
 # Roamry changelog
 
+## 2026-12-14 · Regional routing
+
+- Start and finish each day at a selected hotel, reorder visits with fixed endpoints and switch among validated two-point alternatives.
+- Added optional directed Valhalla time sorting for operator deployments. The static site uses proximity sorting and explicit per-leg requests. Missing estimates never become zero-time journeys.
+- Documented [engine requirements and service limits](docs/roamry/routing-operations.md) and [local three-mode results](docs/roamry/regional-benchmark.md).
+
 ## 2026-12-13 · V0.2 public theme
 
 - Centralized Mist Purple and Cool Silver in the [public theme](docs/design/THEME.md). Applied accessible light and dark combinations to navigation, controls, cards, selection and loading states.
