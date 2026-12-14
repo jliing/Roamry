@@ -10,12 +10,12 @@
     <title>Roamry · Trip journal</title>
     <link
       rel="icon"
-      href="../../releases/b80f8835130cae630b14b3db6959130ea36aad2f/roamry-icon.svg"
+      href="../../releases/31666fcf2b0de0ce399739b6eb7564355dfab7dc/roamry-icon.svg"
       type="image/svg+xml"
     />
-    <link rel="stylesheet" href="../../releases/b80f8835130cae630b14b3db6959130ea36aad2f/vendor/maplibre-gl.css" />
-    <link rel="stylesheet" href="../../releases/b80f8835130cae630b14b3db6959130ea36aad2f/tokens.css" />
-    <link rel="stylesheet" href="../../releases/b80f8835130cae630b14b3db6959130ea36aad2f/roamry.css" />
+    <link rel="stylesheet" href="../../releases/31666fcf2b0de0ce399739b6eb7564355dfab7dc/vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="../../releases/31666fcf2b0de0ce399739b6eb7564355dfab7dc/tokens.css" />
+    <link rel="stylesheet" href="../../releases/31666fcf2b0de0ce399739b6eb7564355dfab7dc/roamry.css" />
   </head>
   <body>
     <header class="masthead">
@@ -354,17 +354,45 @@
             Entries are stored in this browser on this device.
           </p>
         </div>
+        <p id="journal-stats" class="journal-totals"></p>
         <div class="journal-grid">
-          <form id="journal-form" class="journal-form">
+          <form id="journal-form" class="journal-form" autocomplete="off">
+            <label for="journal-date" data-book="date"></label>
+            <input id="journal-date" type="date" required />
             <label for="note-title" data-copy="noteTitle">Title</label>
             <input id="note-title" maxlength="100" required />
             <label for="note-text" data-copy="noteText">Note</label>
-            <textarea
-              id="note-text"
-              maxlength="1200"
-              rows="3"
-              required
-            ></textarea>
+            <textarea id="note-text" maxlength="1200" rows="3"></textarea>
+            <div class="journal-pair">
+              <label
+                ><span data-book="city"></span
+                ><input id="journal-city" maxlength="100"
+              /></label>
+              <label
+                ><span data-book="country"></span
+                ><input id="journal-country" maxlength="100"
+              /></label>
+            </div>
+            <label for="journal-stamp" data-book="stamp"></label>
+            <select id="journal-stamp">
+              <option value="" data-book="none"></option>
+              <option value="visit" data-book="visitStamp"></option>
+              <option value="food" data-book="food"></option>
+              <option value="nature" data-book="nature"></option>
+              <option value="culture" data-book="culture"></option>
+            </select>
+            <label for="journal-photos" data-book="photos"></label>
+            <input
+              id="journal-photos"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+            />
+            <label class="mini-switch"
+              ><input id="journal-plan" type="checkbox" /><span
+                data-book="plan"
+              ></span
+            ></label>
             <div class="journal-submit">
               <label class="mini-switch"
                 ><input id="attach-place" type="checkbox" disabled /><span
@@ -378,20 +406,55 @@
             </div>
             <p id="journal-status" class="status" role="status"></p>
           </form>
-          <ul id="journal-list" class="journal-list"></ul>
+          <div class="journal-shelf">
+            <div class="journal-actions">
+              <button id="journal-print" data-book="print"></button>
+              <button id="journal-backup" data-book="backup"></button>
+              <button id="journal-import" data-book="restore"></button>
+              <input
+                hidden
+                id="journal-restore"
+                type="file"
+                accept=".json,application/json"
+              />
+              <button id="journal-clear" data-book="clear"></button>
+            </div>
+            <p class="journal-caution" data-book="privacy"></p>
+            <details id="journal-gallery">
+              <summary data-book="album"></summary>
+              <div id="journal-album"></div>
+            </details>
+            <ul id="journal-list" class="journal-list"></ul>
+          </div>
         </div>
       </section>
     </main>
+    <dialog id="journal-dialog" aria-labelledby="share-label">
+      <h2 id="share-label" data-book="share"></h2>
+      <p data-book="check"></p>
+      <pre id="share-preview"></pre>
+      <div class="journal-actions">
+        <button id="share-copy" data-book="copy"></button>
+        <button id="share-close" data-book="close"></button>
+      </div>
+      <p id="share-status" role="status"></p>
+    </dialog>
+    <dialog id="journal-viewer" aria-labelledby="journal-gallery-title">
+      <h2 id="journal-gallery-title" data-book="album"></h2>
+      <div id="journal-photo"></div>
+      <button id="photo-close" class="quiet-button" data-book="close"></button>
+    </dialog>
+    <div id="journal-paper"></div>
     <footer>
-      <span>Roamry · <a href="../../releases/b80f8835130cae630b14b3db6959130ea36aad2f/LICENSE.txt">AGPL-3.0</a></span>
+      <span>Roamry · <a href="../../releases/31666fcf2b0de0ce399739b6eb7564355dfab7dc/LICENSE.txt">AGPL-3.0</a></span>
       <div>
-        <a href="https://github.com/jliing/Roamry/tree/b80f8835130cae630b14b3db6959130ea36aad2f" data-copy="source"
+        <a href="https://github.com/jliing/Roamry/tree/31666fcf2b0de0ce399739b6eb7564355dfab7dc" data-copy="source"
           >Corresponding source</a
-        ><a href="../../releases/b80f8835130cae630b14b3db6959130ea36aad2f/NOTICES.txt" data-copy="notices"
+        ><a href="../../releases/31666fcf2b0de0ce399739b6eb7564355dfab7dc/NOTICES.txt" data-copy="notices"
           >Data and credits</a
         >
       </div>
     </footer>
-    <script type="module" src="../../releases/b80f8835130cae630b14b3db6959130ea36aad2f/app.mjs"></script>
+    <script type="module" src="../../releases/31666fcf2b0de0ce399739b6eb7564355dfab7dc/app.mjs"></script>
   </body>
 </html>
