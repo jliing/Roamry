@@ -281,3 +281,65 @@ export async function explanationStyle(model, signal, days = 1) {
     session.destroy();
   }
 }
+
+// A proposal replaces one optional visit in place. Never reuse a matrix
+// calculated for another set of stops or mutate the reviewed itinerary.
+export async function weatherAlternative(
+  plan,
+  day,
+  category,
+  findPlaces,
+  matrix,
+  signal,
+) {
+  if (!["museums", "parks"].includes(category)) return null;
+  const visits = plan.visits[day];
+  const parks = ["parks", "outdoors"];
+  const indoor = ["museums"];
+  const preferred = category === "museums" ? parks : indoor;
+  const eligible = visits
+    .filter(
+      (p) =>
+        !p.must &&
+        !(category === "museums" ? indoor : parks).includes(p.category),
+    )
+    .sort(
+      (a, b) =>
+        Number(preferred.includes(b.category)) -
+        Number(preferred.includes(a.category)),
+    );
+  if (!eligible.length) return null;
+  signal.throwIfAborted();
+  const hits = await findPlaces(plan.destination, category, signal);
+  signal.throwIfAborted();
+  const used = [plan.center, ...plan.must, ...plan.visits.flat()];
+  for (const hit of hits) {
+    if (hit?.category !== category) continue;
+    const place = candidate(hit, category);
+    if (
+      !place ||
+      conflicts(place, used) ||
+      separation(plan.destination, place) > 1100
+    )
+      continue;
+    for (const previous of eligible) {
+      const next = visits.map((p) => (p === previous ? place : p));
+      const input = { ...options(plan, day, next), keepOrder: true };
+      let result = scheduleDay(input);
+      if (result.omitted.length) continue;
+      let seconds;
+      if (matrix) {
+        seconds = await matrix([plan.center, ...next], plan.mode, signal);
+        signal.throwIfAborted();
+        result = scheduleDay({ ...input, seconds });
+        if (result.omitted.length) return null;
+      }
+      return {
+        place,
+        previous,
+        result: { ...result, seconds, kind: seconds ? "matrix" : "local" },
+      };
+    }
+  }
+  return null;
+}

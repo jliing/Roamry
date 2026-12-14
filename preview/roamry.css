@@ -440,15 +440,24 @@ input[type="checkbox"] {
   color: var(--muted);
   font-size: 0.9rem;
 }
-.status-chip {
-  display: inline-block;
-  margin-top: 0.5rem;
-  padding: 0.3rem 0.55rem;
+#weather-alerts,
+[data-day-weather],
+[data-weather-proposal] {
+  overflow-wrap: anywhere;
+}
+#weather-refresh,
+#check-nws {
+  margin-top: 0.45rem;
+}
+[data-weather-proposal] {
+  padding: 0.7rem;
   border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--chip);
-  color: var(--chip-text);
-  font-size: 0.9rem;
+  border-radius: 0.55rem;
+  background: var(--paper);
+}
+[data-weather-proposal] p,
+[data-day-weather] {
+  margin: 0;
 }
 #weather-panel {
   margin-top: 0.55rem;
@@ -478,6 +487,24 @@ input[type="checkbox"] {
 .weather-message {
   color: var(--muted);
   font-size: 0.9rem;
+}
+#weather-panel .weather-hour {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  align-items: baseline;
+  padding-block: 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+.weather-hour .weather-time {
+  font-weight: 650;
+}
+.weather-hour-temperature,
+.weather-snow {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.weather-probability {
+  grid-column: 2;
 }
 .weather-title {
   margin-top: 0.45rem;
@@ -604,9 +631,6 @@ footer div {
   .side {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-  }
-  .transit-card {
-    grid-column: 1 / -1;
   }
   #map {
     height: clamp(22rem, 58vh, 36rem);

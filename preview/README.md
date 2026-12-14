@@ -11,9 +11,21 @@ node preview/build.mjs
 
 The build copies the pinned BSD-3-Clause MapLibre and BSD-2-Clause Leaflet assets and licenses from the installed workspace. The standalone bundle ships the preview UI and its map engines. The footer links to the exact source commit and bundled notices. Build from a clean commit into a new empty output directory for a deployable artifact.
 
-OpenFreeMap serves live vector tiles with map attribution. Browsers without WebGL2 use attributed standard OpenStreetMap raster tiles for interactive viewing. The build obtains the CC BY 4.0 GeoNames city archive from its official download and records the input checksum in the index. City queries run locally against that index. Weather requests send rounded selected coordinates to Open-Meteo, whose free endpoint is limited to non-commercial use. The forecast panel labels modelled current conditions separately from future hours. The transport panel reports that live data is unavailable. [OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
+OpenFreeMap serves live vector tiles with map attribution. Browsers without WebGL2 use attributed standard OpenStreetMap raster tiles for interactive viewing. The build obtains the CC BY 4.0 GeoNames city archive from its official download and records the input checksum in the index. City queries run locally against that index. Weather requests send rounded selected coordinates to Open-Meteo, whose free endpoint is limited to non-commercial use. The forecast panel labels modelled current conditions separately from future hours. [OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 
 See the [deployment guide](../docs/DEPLOY.md) for the current hosted entry, GitHub Pages and Cloudflare Pages setup, and rollback. The full Nest and SQLite application requires a separate persistent host and review of its shipped licenses and assets. [Source audit](../docs/roamry/audit.md) · [Provider research](../docs/roamry/providers.md)
+
+## Weather and itinerary changes
+
+Choose the trip destination on the map, then build a dated plan. The weather card separates modelled current conditions from the next six hourly forecasts. One [Open-Meteo forecast](https://open-meteo.com/en/docs) request sends the point rounded to three decimal places. Results are cached for five minutes. Refresh manually after that. The view expires within 15 minutes, or sooner for an old current reading. No background requests run. Data © Open-Meteo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [free service](https://open-meteo.com/en/terms) is for non-commercial use and has quotas.
+
+Each day displays the destination forecast on its local date, including low and high temperatures, the maximum hourly precipitation probability (including snow), and total snowfall. Open-Meteo can return up to 16 dates including today. Availability varies by variable and model. Days beyond the first week carry a caution. Missing dates stay unavailable. Never extrapolate a current reading or an adjacent day. Re-select the destination after browsing a different point.
+
+Rain, snow or at least 60% peak precipitation probability suggest a museum. Clear conditions with a known probability below 40% suggest a park. Storms, fog and applicable NWS bulletins take priority. These thresholds are planning preferences. Check the venue for indoor access. **Preview a weather alternative** requests a nearby mapped place. A configured operator matrix checks the new sequence. **Confirm change** replaces a single optional visit. **Keep my plan** cancels. Other dates, required visits and the lodging anchor stay intact. Editing a day or changing the weather invalidates the preview. Recalculate affected legs before relying on times.
+
+For potential US coverage, **Check US alerts** sends a four-decimal point to the [National Weather Service](https://www.weather.gov/documentation/services-web-api) on demand. Geographic bounds only decide when to offer the lookup. NWS provides the original English headlines and instructions. Bulletin times are UTC. An empty result cannot establish safety. Check the [WMO warning portal](https://severeweather.wmo.int/) and local authorities, particularly outside NWS coverage. No push alerts are provided.
+
+Run the offline browser test with `ROAMRY_WEATHER_TEST_DIST=preview/dist node --test preview/tests/weather.browser.mjs`. All synthetic records remain inside the test.
 
 ## Place and address search
 

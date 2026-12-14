@@ -2,6 +2,10 @@
 
 [Public home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [Backup](https://roamry-travel.surekite130.chatgpt.site/) · [Deploy and roll back](DEPLOY.md)
 
+## V0.2 · Destination weather
+
+[Weather and confirmation](../preview/README.md#weather-and-itinerary-changes) · [Release history](https://github.com/jliing/Roamry/commits/gh-pages/) · [Verification log](../DEVELOPMENT_LOG.md). The previous planner release `9c0a236` remains available for rollback. Check the source link and test both layouts against the served version. Preserve the distinction between model forecasts, planning advice and official alerts.
+
 ## V0.2 · Deterministic day planner
 
 [Planner](../preview/README.md#day-planner) · [Release history](https://github.com/jliing/Roamry/commits/gh-pages/) · [Evaluation](roamry/planner-evaluation.md)
@@ -63,5 +67,5 @@ Discovery work resumed after delegated tasks hit their usage limits. The remaini
 The Cloud workspace was interrupted after the local [Monaco run](roamry/regional-benchmark.md). The raw report and source survived, so the browser checks and release resumed without another import. The regional benchmark is complete. The public site can sort by proximity and request each road leg on demand. GitHub Pages has no persistent operator service for time matrices. Do not automate matrix queries against public providers.
 
 1. Resume with a quota-controlled same-origin relay on operator infrastructure. Review access, retention and OSM licensing for the chosen region, then exercise graph replacement, out-of-region failures and rollback before enabling [the two operator paths](../preview/README.md#hotel-returns-and-travel-time-ordering). No paid service is required to replay the local checks.
-2. Expand the supported opening-hours subset only after checking calendar exceptions and venue evidence. Improve cost coverage and trip-date forecasts. Preserve the distinction between listed prices and the user's allowance. Current weather only informs advice.
+2. Expand the supported opening-hours subset only after checking calendar exceptions and venue evidence. Improve cost coverage and trip-date forecasts. Preserve the distinction between listed prices and the user's allowance. Only a confirmed change to a dated suggestion may alter a day.
 3. Follow [DEPLOY.md](DEPLOY.md) to create a new versioned build, check desktop and mobile before and after publication, and update the [release log](../DEVELOPMENT_LOG.md). Keep the map style and existing journal intact.

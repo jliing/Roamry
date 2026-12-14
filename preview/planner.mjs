@@ -2,10 +2,17 @@ import { copy } from "./copy.mjs";
 import { plannerCopy } from "./planner-copy.mjs";
 import { separation } from "./planner-order.mjs";
 import { categoryLabel, filters } from "./place-categories.mjs";
+import {
+  localDate,
+  dayForecast,
+  describeForecast,
+  tripWeatherCopy,
+} from "./trip-weather.mjs";
 import { addDays } from "./day-schedule.mjs";
 import { samePlace } from "./route-order.mjs";
 import {
   allowance,
+  weatherAlternative,
   lookupPlan,
   editedDay,
   regenerateDay,
@@ -67,6 +74,98 @@ export function createPlanner({
     message,
     style = "brief";
   const must = new Set();
+  let dateEdited = false;
+  let forecast,
+    alerts = [],
+    suggestion;
+  function outlook(day) {
+    return dayForecast(
+      forecast,
+      plan.destination,
+      addDays(plan.date, day),
+      alerts,
+    );
+  }
+
+  function displayWeather(card, day) {
+    const lang = getLanguage(),
+      t = tripWeatherCopy[lang];
+    const info = outlook(day);
+    const row = element(
+      "p",
+      describeForecast(info, lang, copy[lang].forecast),
+      "fine-print",
+    );
+    row.dataset.dayWeather = "";
+    if (["severe", "alert"].includes(info.advice))
+      row.dataset.state = "warning";
+    card.append(row);
+    if (suggestion?.day === day) {
+      const item = suggestion;
+      const box = element("div", "", "route-form");
+      box.dataset.weatherProposal = "";
+      box.setAttribute("role", "status");
+      if (item.note) box.append(element("p", t[item.note], "fine-print"));
+      else {
+        const { place, previous, result } = item.change;
+        const source = element(
+          "a",
+          place.label +
+            " · " +
+            category(place.category) +
+            " · " +
+            place.provider,
+        );
+        source.href = place.source;
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        const confirm = action(t.apply, () => {
+          if (active || suggestion !== item) return;
+          if (
+            item.base !== plan.schedules[day] ||
+            item.forecast !== forecast ||
+            outlook(day).category !== item.category
+          ) {
+            suggestion = { day, note: "stale" };
+          } else {
+            replaceDay(day, result);
+            suggestion = { day, note: "updated" };
+          }
+          renderPlan();
+        });
+        confirm.dataset.weatherApply = "";
+        confirm.className = "action";
+        const cancel = action(t.cancel, () => {
+          suggestion = undefined;
+          renderPlan();
+        });
+        cancel.dataset.weatherCancel = "";
+        box.append(
+          element("p", t.replace + " · " + previous.label),
+          element("strong", t.with),
+          source,
+          element(
+            "p",
+            [
+              place.details.hours || text().hoursUnknown,
+              text().price + " · " + (place.details.price || text().unknown),
+              t.warning,
+            ].join(" · "),
+            "fine-print",
+          ),
+          confirm,
+          cancel,
+        );
+      }
+      card.append(box);
+      if (!item.note) return;
+    }
+    if (info.category && plan.visits[day].some((p) => !p.must)) {
+      const preview = action(t.preview, () => run("weather", day));
+      preview.dataset.weatherPreview = "";
+      card.append(preview);
+    }
+  }
   const preferences = {
     date: tripDate(),
     party: 1,
@@ -94,7 +193,15 @@ export function createPlanner({
         : "check";
     weather.textContent =
       center && condition
-        ? [text().weather, condition, text()[advice]].join(" · ")
+        ? [
+            text().weather,
+            condition,
+            alerts.length
+              ? text().severe
+              : key === "sun" && !forecast?.weather.current?.night
+                ? tripWeatherCopy[getLanguage()].outdoor
+                : text()[advice],
+          ].join(" · ")
         : "";
     weather.dataset.state = advice === "severe" ? "warning" : "";
     weather.hidden = !weather.textContent;
@@ -111,6 +218,7 @@ export function createPlanner({
   }
 
   function replaceDay(day, result) {
+    suggestion = undefined;
     clearDay(day);
     plan.visits[day] = result.visits;
     plan.schedules[day] = result;
@@ -177,6 +285,7 @@ export function createPlanner({
           ? "第 " + (day + 1) + " 天"
           : t.day + " " + (day + 1);
       card.append(element("h3", heading + " · " + addDays(plan.date, day)));
+      displayWeather(card, day);
       const regen = action(t.regen, () => run("day", day));
       regen.dataset.regenerate = "";
       regen.setAttribute("aria-label", t.regen + " · " + heading);
@@ -294,12 +403,36 @@ export function createPlanner({
   async function run(kind, day) {
     if (active) return;
     const task = new AbortController();
+    suggestion = undefined;
     active = task;
     message = "loading";
     render();
     const timer = setTimeout(() => task.abort(), kind === "ai" ? 5000 : 45000);
     try {
-      if (kind === "ai") {
+      if (kind === "weather") {
+        const snapshot = forecast,
+          base = plan.schedules[day],
+          category = outlook(day).category;
+        const change = await weatherAlternative(
+          plan,
+          day,
+          category,
+          findPlaces,
+          matrix,
+          task.signal,
+        );
+        task.signal.throwIfAborted();
+        const current =
+          snapshot === forecast &&
+          base === plan.schedules[day] &&
+          category === outlook(day).category;
+        suggestion = !current
+          ? { day, note: "stale" }
+          : change
+            ? { day, category, base, forecast: snapshot, change }
+            : { day, note: "none" };
+        message = "";
+      } else if (kind === "ai") {
         const explanation = await explanationStyle(
           globalThis.LanguageModel,
           task.signal,
@@ -343,7 +476,10 @@ export function createPlanner({
     } catch {
       if (active === task) {
         if (kind === "ai") style = "brief";
-        message = kind === "ai" ? "noAI" : "failed";
+        if (kind === "weather") {
+          suggestion = { day, note: "error" };
+          message = "";
+        } else message = kind === "ai" ? "noAI" : "failed";
       }
     } finally {
       clearTimeout(timer);
@@ -380,6 +516,7 @@ export function createPlanner({
       input.value = preferences[key];
       input.disabled = !!active;
       input.addEventListener(event, () => {
+        if (key === "date") dateEdited = true;
         preferences[key] = ["days", "party"].includes(key)
           ? Number(input.value)
           : input.value;
@@ -508,10 +645,33 @@ export function createPlanner({
   return {
     render,
     refreshWeather,
+    setForecast(place, data, expires) {
+      suggestion = undefined;
+      forecast = data ? { place, weather: data, expires } : undefined;
+      if (
+        data?.daily.length &&
+        !dateEdited &&
+        !plan &&
+        !active &&
+        samePlace(place, center)
+      ) {
+        preferences.date = localDate(data.timeZone, Date.now());
+        form.querySelector("#planner-date").value = preferences.date;
+      }
+      refreshWeather();
+      renderPlan();
+    },
+    setAlerts(items) {
+      alerts = items;
+      refreshWeather();
+      suggestion = undefined;
+      renderPlan();
+    },
     applyRoute(points, mode, legs) {
       if (!plan || active || selectedDay === undefined) return;
       const result = withRoute(plan, selectedDay, points, mode, legs);
       if (result === undefined) return;
+      suggestion = undefined;
       if (result) plan.schedules[selectedDay] = result;
       message = result ? "" : "conflict";
       render();
@@ -519,6 +679,7 @@ export function createPlanner({
     select(place) {
       active?.abort();
       active = undefined;
+      forecast = suggestion = undefined;
       center = place;
       message = "";
       render();
