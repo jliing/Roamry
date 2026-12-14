@@ -223,7 +223,14 @@ describe('RealtimeGateway handshake', () => {
         throw new Error('db exploded');
       },
     } as unknown as UsersRepository;
-    const gw = new RealtimeGateway(new TripAccessService(db), tokens, journeys, throwingUsers, appSettings, secondFactor);
+    const gw = new RealtimeGateway(
+      new TripAccessService(db),
+      tokens,
+      journeys,
+      throwingUsers,
+      appSettings,
+      secondFactor,
+    );
     const ws = socket();
 
     await gw.handleConnection(ws, { url: '/ws?token=x' } as never);
@@ -238,7 +245,14 @@ describe('RealtimeGateway handshake', () => {
         throw 'db string';
       }, // non-Error throw, pinning the ternary's String(err) fallback
     } as unknown as UsersRepository;
-    const gw = new RealtimeGateway(new TripAccessService(db), tokens, journeys, throwingUsers, appSettings, secondFactor);
+    const gw = new RealtimeGateway(
+      new TripAccessService(db),
+      tokens,
+      journeys,
+      throwingUsers,
+      appSettings,
+      secondFactor,
+    );
     const ws = socket();
 
     await gw.handleConnection(ws, { url: '/ws?token=x' } as never);

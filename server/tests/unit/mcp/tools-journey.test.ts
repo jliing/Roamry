@@ -11,7 +11,7 @@ import { JourneyTrips } from '../../../src/db/entities/JourneyTrips.entity';
 import { Journeys } from '../../../src/db/entities/Journeys.entity';
 import { TrekPhotos } from '../../../src/db/entities/TrekPhotos.entity';
 import { addJourneyContributor } from '../../helpers/factories/journeys';
-import { createRow, findRow, insertRow } from '../../helpers/factories/rows';
+import { countRows, createRow, findRow, insertRow } from '../../helpers/factories/rows';
 import { setAddonEnabled } from '../../helpers/factories/settings';
 import { makeTrip } from '../../helpers/factories/trips';
 import { makeUser } from '../../helpers/factories/users';
