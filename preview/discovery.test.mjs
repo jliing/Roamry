@@ -78,7 +78,7 @@ test("restricts Overpass query radius, filters, memory, time and count", () => {
     query,
     /nwr\(around:1000,3.159,101.712\).*\["amenity"~"\^cafe\$"\]/,
   );
-  assert.match(query, /out center 20;$/);
+  assert.match(query, /out meta center 20;$/);
   assert.throws(() => makeOverpassQuery("__proto__", center));
   assert.throws(() =>
     makeOverpassQuery("cafes", { ...center, latitude: "0;out;" }),

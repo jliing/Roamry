@@ -25,6 +25,11 @@ test("matches diacritics and localized aliases while preserving source coordinat
   assert.equal(searchCities(cities, "zurich")[0].name, "Zürich");
   assert.deepEqual(searchCities(cities, "吉隆坡", "zh-CN")[0], {
     name: "Kuala Lumpur",
+    category: "city",
+    provider: "GeoNames",
+    id: "geonames:1",
+    source: "https://www.geonames.org/1/",
+    updatedAt: undefined,
     country: "马来西亚",
     latitude: 3.1412,
     longitude: 101.68653,

@@ -1,3 +1,5 @@
+import { searchWorld } from "./world-search.mjs";
+import { extractDetails } from "./poi-details.mjs";
 const defaultMessages = {
   locale: "en",
   loading: "Loading the GeoNames city directory…",
@@ -45,7 +47,17 @@ export function indexCities(raw) {
     const aliases = [
       ...new Set(alternateNames.split(",").map(normalize)),
     ].filter((alias) => alias && alias !== key);
-    return { name, code, latitude, longitude, population, key, aliases };
+    return {
+      id,
+      updatedAt: entry[7],
+      name,
+      code,
+      latitude,
+      longitude,
+      population,
+      key,
+      aliases,
+    };
   });
 }
 
@@ -90,6 +102,11 @@ export function searchCities(index, query, locale = "en") {
     .sort((a, b) => b.rank - a.rank || b.city.population - a.city.population)
     .slice(0, 8)
     .map(({ city, country }) => ({
+      id: "geonames:" + city.id,
+      provider: "GeoNames",
+      updatedAt: city.updatedAt,
+      source: "https://www.geonames.org/" + city.id + "/",
+      category: "city",
       name: city.name,
       country,
       latitude: city.latitude,
@@ -104,8 +121,17 @@ export function mountCitySearch({
   status,
   onSelect,
   messages = {},
+  scope,
+  photonUrl,
 }) {
-  let catalog;
+  let catalog, active;
+  function reset() {
+    request++;
+    active?.abort();
+    results.replaceChildren();
+    status.textContent = "";
+    status.dataset.state = "";
+  }
   let request = 0;
   const controller = new AbortController();
 
@@ -127,7 +153,10 @@ export function mountCitySearch({
 
   async function submit(event) {
     event.preventDefault();
-    const id = ++request;
+    reset();
+    const id = request;
+    const remote = scope.value === "world";
+    active = new AbortController();
     const labels = {
       ...defaultMessages,
       ...(typeof messages === "function" ? messages() : messages),
@@ -142,7 +171,9 @@ export function mountCitySearch({
     status.dataset.state = "loading";
     status.textContent = labels.loading;
     try {
-      const cities = searchCities(await loadCities(), query, labels.locale);
+      const cities = remote
+        ? await searchWorld(photonUrl, query, active.signal)
+        : searchCities(await loadCities(), query, labels.locale);
       if (id !== request) return;
       const document = results.ownerDocument;
       for (const city of cities) {
@@ -152,9 +183,19 @@ export function mountCitySearch({
         const button = document.createElement("button");
         button.type = "button";
         button.className = "city-result";
-        button.textContent = `${city.name}, ${city.country}`;
+        button.textContent = remote
+          ? [city.label, city.context].filter(Boolean).join(", ")
+          : `${city.name}, ${city.country}`;
         button.addEventListener("click", () => {
-          onSelect(city);
+          onSelect(
+            remote
+              ? city
+              : {
+                  ...city,
+                  label: button.textContent,
+                  details: extractDetails({ "name:en": city.name }),
+                },
+          );
           button.setAttribute("aria-current", "location");
         });
         item.append(button);
@@ -166,18 +207,18 @@ export function mountCitySearch({
           ? labels.results(cities.length)
           : labels.results
         : labels.empty;
-    } catch {
+    } catch (error) {
       if (id === request) {
         status.dataset.state = "error";
-        status.textContent = labels.unavailable;
+        status.textContent =
+          remote && error instanceof RangeError
+            ? labels.wait
+            : labels.unavailable;
       }
     }
   }
 
   form.addEventListener("submit", submit);
-  return () => {
-    request += 1;
-    controller.abort();
-    form.removeEventListener("submit", submit);
-  };
+  input.addEventListener("input", reset);
+  return reset;
 }

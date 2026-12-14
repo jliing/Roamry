@@ -28,6 +28,9 @@ test("only keeps bounded mapped facts and eligible name aliases", () => {
     website: "invalid",
   });
   assert.deepEqual(details, {
+    address: "",
+    website: "",
+    price: "",
     hours: "Mo-Fr 09:00-12:00",
     intro: "A green park",
     names: ["Park"],
@@ -39,7 +42,15 @@ test("only keeps bounded mapped facts and eligible name aliases", () => {
       description: "a".repeat(801),
       wikidata: "Q42;Q55",
     }),
-    { hours: "", intro: "", names: [], qid: "" },
+    {
+      address: "",
+      website: "",
+      price: "",
+      hours: "",
+      intro: "",
+      names: [],
+      qid: "",
+    },
   );
 });
 
