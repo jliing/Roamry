@@ -120,7 +120,7 @@ export const copy = {
       empty: "No journal entries yet.",
       saved: "Entry saved.",
       deleted: "Entry deleted.",
-      required: "Enter a title and a note.",
+      required: "Enter a title.",
       tooLong: "The title or note is too long.",
       storageUnavailable:
         "Browser storage is unavailable. Your text is still in the form.",
@@ -250,7 +250,7 @@ export const copy = {
       empty: "还没有手账记录。",
       saved: "已保存手账。",
       deleted: "已删除手账。",
-      required: "请输入标题和笔记。",
+      required: "请输入标题。",
       tooLong: "标题或笔记超出长度限制。",
       storageUnavailable: "浏览器存储不可用，输入的文字仍在表单里。",
       limit: "此浏览器的手账已达到记录上限。",
@@ -383,7 +383,7 @@ export const copy = {
       empty: "Belum ada catatan jurnal.",
       saved: "Catatan disimpan.",
       deleted: "Catatan dipadam.",
-      required: "Masukkan tajuk dan nota.",
+      required: "Masukkan tajuk.",
       tooLong: "Tajuk atau nota terlalu panjang.",
       storageUnavailable:
         "Storan pelayar tidak tersedia. Teks anda masih dalam borang.",

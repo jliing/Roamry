@@ -1,5 +1,11 @@
 # Roamry changelog
 
+## 2026-12-14 · V0.7 private travel journal
+
+- Save daily notes, destinations, itinerary snapshots, compressed photos and travel stamps. Browse an album, recorded visits and offline stop maps with available route geometry.
+- Print an itinerary or the full journal to PDF. Review and copy visit-only text separately.
+- Keep existing browser records intact. Export, restore or delete local records. No automatic cloud upload.
+
 ## 2026-12-14 · Weather and trip dates
 
 - Show current rain and snowfall, hourly temperature, precipitation probability and snow, and dated Open-Meteo forecasts. Missing dates remain unavailable.

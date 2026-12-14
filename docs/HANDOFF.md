@@ -58,6 +58,10 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 ## Stopping point and next action
 
+The V0.7 journal keeps legacy keys readable, stores new records in IndexedDB and supports manual private transfers. [Verification log](../DEVELOPMENT_LOG.md) · [Access gates](roamry/journal-sync.md). Use the last weather release `b9ded31` for rollback. Preserve both stores. Next, test owner-only storage on an isolated, persistent deployment with two accounts before enabling any sync. Never send guest records to a collaborative trip by default.
+
+### Previous weather checkpoint
+
 Weather work concluded after [release b9ded31](https://github.com/jliing/Roamry/commit/b9ded31d93ff8f279a394c9ea76061d8855facf4) passed the public desktop and mobile browser checks. No deployment approval is pending. US alerts are opt-in. Next, evaluate an authorized regional warning source outside NWS coverage. Test expired, cancelled and out-of-region warnings before enabling it. Keep itinerary changes subject to confirmation and preserve the WMO link.
 
 ### Previous planner checkpoint

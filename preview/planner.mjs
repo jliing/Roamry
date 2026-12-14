@@ -1,3 +1,4 @@
+import { snapshotPlan } from "./journal-plan.mjs";
 import { copy } from "./copy.mjs";
 import { plannerCopy } from "./planner-copy.mjs";
 import { separation } from "./planner-order.mjs";
@@ -667,12 +668,13 @@ export function createPlanner({
       suggestion = undefined;
       renderPlan();
     },
-    applyRoute(points, mode, legs) {
+    snapshot: () => (!active && plan ? snapshotPlan(plan) : null),
+    applyRoute(points, mode, legs, line) {
       if (!plan || active || selectedDay === undefined) return;
       const result = withRoute(plan, selectedDay, points, mode, legs);
       if (result === undefined) return;
       suggestion = undefined;
-      if (result) plan.schedules[selectedDay] = result;
+      if (result) plan.schedules[selectedDay] = { ...result, line };
       message = result ? "" : "conflict";
       render();
     },

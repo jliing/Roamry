@@ -433,6 +433,8 @@ const planner = createPlanner({
     ),
 });
 const journal = mountJournal({
+  getLanguage: () => language,
+  getPlan: planner.snapshot,
   form: get("journal-form"),
   titleInput: get("note-title"),
   noteInput: get("note-text"),

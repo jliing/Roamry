@@ -203,16 +203,52 @@ for (const mobile of [false, true]) {
     await get("route-clear").click();
     assert(await button("Calculate route").isDisabled());
     await checkWidth();
-    await get("note-title").fill("Roamry 0.2 QA");
+    await get("note-title").fill("Roamry 0.7 QA");
     await get("note-text").fill("Exploring Kuala Lumpur.");
+    await get("journal-city").fill("Kuala Lumpur");
+    await get("journal-country").fill("Malaysia");
+    await get("journal-stamp").selectOption("visit");
+    await get("journal-plan").check();
     await button("Save entry").click();
-    await shot("plan", true);
+    const record = get("journal-list").locator(".journal-entry").first();
+    await record.waitFor();
+    await record.locator("summary").click();
+    await checkWidth();
+    await record.screenshot({ path: directory + "/" + label + "-journal.png" });
+    await record.locator(".journal-share").click();
+    const share = await get("share-preview").innerText();
+    assert.doesNotMatch(share, /Exploring Kuala Lumpur|Roamry 0.7 QA/);
+    assert(!share.includes(hotel));
+    await get("share-close").click();
+    // Capture actual Chromium print output instead of opening a system dialog.
+    await page.evaluate(() => {
+      window.print = () => {
+        window.printReady = true;
+      };
+    });
+    for (const [name, control] of [
+      ["itinerary", record.locator(".journal-print-plan")],
+      ["journal", get("journal-print")],
+    ]) {
+      await control.click();
+      await page.waitForFunction(() => window.printReady);
+      const pdf = await page.pdf({
+        path: directory + "/" + label + "-" + name + ".pdf",
+        format: "A4",
+        printBackground: true,
+      });
+      assert.equal(pdf.subarray(0, 4).toString(), "%PDF");
+      await page.evaluate(() => {
+        window.printReady = false;
+        window.dispatchEvent(new Event("afterprint"));
+      });
+    }
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.getByRole("heading", { name: "Roamry 0.2 QA" }).waitFor();
+    await page.getByRole("heading", { name: "Roamry 0.7 QA" }).waitFor();
     page.once("dialog", (dialog) => dialog.accept());
-    await button("Delete · Roamry 0.2 QA").click();
+    await button("Delete · Roamry 0.7 QA").click();
     await page
-      .getByRole("heading", { name: "Roamry 0.2 QA" })
+      .getByRole("heading", { name: "Roamry 0.7 QA" })
       .waitFor({ state: "hidden" });
     await get("language").selectOption("zh");
     await get("planner").locator("summary").click();

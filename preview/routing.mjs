@@ -580,7 +580,8 @@ export function mountRouting({
   function display(route, points) {
     result = route;
     onRoute(route.line, points);
-    if (planner && !saved) onEstimate?.(points, mode.value, route.legs);
+    if (planner && !saved)
+      onEstimate?.(points, mode.value, route.legs, route.line);
     render();
     summary.closest("section").scrollIntoView({ block: "nearest" });
   }

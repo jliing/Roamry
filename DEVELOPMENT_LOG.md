@@ -1,5 +1,11 @@
 # Roamry development log
 
+## 2026-12-14 · V0.7 journal
+
+[Usage and limits](preview/README.md#private-journal--v07) · [Access review](docs/roamry/journal-sync.md). The existing collaborative sharing model can grant linked members access. Keep personal entries local and transfer only through an explicit private backup.
+
+25 focused Node checks passed across storage, planner snapshots, route geometry, routing, weather and share text. Offline Chromium verified original v1 bytes on reload, read-only fallback, a two-day saved plan, photos and stamps, album enlargement, print isolation, clipboard review, a separate clean profile, deletion, JSON round trip and rejection of conflicting or external image records. The test intercepted all requests and checked for private data. Test fixtures stay outside the release.
+
 ## 2026-12-14 · Weather release verification
 
 [PR #19](https://github.com/jliing/Roamry/pull/19) merged as `45ec992` after five applicable checks passed. [Pages b9ded31](https://github.com/jliing/Roamry/commit/b9ded31d93ff8f279a394c9ea76061d8855facf4) served [source b80f883](https://github.com/jliing/Roamry/tree/b80f8835130cae630b14b3db6959130ea36aad2f) at [Home](https://jliing.github.io/Roamry/) and [Explore](https://jliing.github.io/Roamry/public/explore/). Both paths returned HTTP 200 and linked the expected source in Chromium before and after publication. Checks covered [desktop](docs/roamry/verification/weather/desktop-weather.png) at 1365 × 850 with WebGL and [phone emulation](docs/roamry/verification/weather/mobile-weather.png) at 390 × 844 without WebGL. Map, discovery, route editing, planning, budget, journal and language checks passed. [Rollback to 9c0a236](docs/DEPLOY.md#roll-back-github-pages)

@@ -4,7 +4,7 @@
 
 **[Open Roamry](https://jliing.github.io/Roamry/) · [Explore without an account](https://jliing.github.io/Roamry/public/explore/)**
 
-Roamry is an open-source travel app based on [TREK](https://github.com/liketrek/TREK). Find a city, explore nearby places, check [hourly and trip-date forecasts](preview/README.md#weather-and-itinerary-changes), or save a journal entry in this browser. V0.2 supports real route requests, map-area discovery and editable daily plans. See the [development log](DEVELOPMENT_LOG.md) and [service limits](docs/roamry/navigation-v02.md).
+Roamry is an open-source travel app based on [TREK](https://github.com/liketrek/TREK). Find a city, explore nearby places, check [hourly and trip-date forecasts](preview/README.md#weather-and-itinerary-changes), or keep a [private V0.7 travel journal](preview/README.md#private-journal--v07) with photos, daily maps and PDF export. Roamry supports real route requests, map-area discovery and editable daily plans. See the [development log](DEVELOPMENT_LOG.md) and [service limits](docs/roamry/navigation-v02.md).
 
 - See the [browser checks and screenshots](docs/HANDOFF.md) and [deployment and rollback guide](docs/DEPLOY.md).
 - Open `/public/explore` on a full Roamry instance for the guest map. The signed-in app keeps TREK's trip planning, sharing and travel journal workflows.
