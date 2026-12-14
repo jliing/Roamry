@@ -1,10 +1,14 @@
-# Roamry handoff · 2026-12-13
+# Roamry handoff · 2026-12-14
 
 [Public home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [Backup](https://roamry-travel.surekite130.chatgpt.site/) · [Deploy and roll back](DEPLOY.md)
 
-## V0.2 · Public theme
+## V0.2 · Regional routing
 
-[PR #10](https://github.com/jliing/Roamry/pull/10) merged as `af203b3`. GitHub Pages serves [artifact 57a4182](https://github.com/jliing/Roamry/commit/57a4182e3f63f661278a46acc5b3cd0ed3873283) from [source b0fab50](https://github.com/jliing/Roamry/tree/b0fab509922e87a2b4bbec86aac225a086ea34b5). Both entry points returned HTTP 200 with the matching source. Desktop and phone browser regressions passed. [Verification log](../DEVELOPMENT_LOG.md) · [Theme](design/THEME.md) · [Rollback to ba708a1](DEPLOY.md#roll-back-github-pages)
+[PR #12](https://github.com/jliing/Roamry/pull/12) merged as `ad7f74e`. GitHub Pages serves [artifact f6ff32a](https://github.com/jliing/Roamry/commit/f6ff32a3ee26000832849d808b88fbabe4775c87) from [source 34eca07](https://github.com/jliing/Roamry/tree/34eca07ae8987e4918e40048cc7d587fc1b4dce5). [Rollback to the theme release](DEPLOY.md#roll-back-github-pages). Review the [availability table](roamry/routing-operations.md#availability-and-failure-behavior) before changing either routing endpoint.
+
+## Previous release · Public theme
+
+[PR #10](https://github.com/jliing/Roamry/pull/10) merged as `af203b3`. GitHub Pages previously served [artifact 57a4182](https://github.com/jliing/Roamry/commit/57a4182e3f63f661278a46acc5b3cd0ed3873283) from [source b0fab50](https://github.com/jliing/Roamry/tree/b0fab509922e87a2b4bbec86aac225a086ea34b5). Both entry points returned HTTP 200 with the matching source. Desktop and phone browser regressions passed. [Verification log](../DEVELOPMENT_LOG.md) · [Theme](design/THEME.md)
 
 This update covers the public Pages app. The signed-in client and separate backup were left unchanged. Keep versioned assets available for cached pages.
 
@@ -38,10 +42,8 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 ## Stopping point and next action
 
-The theme release and browser verification are complete. No deployment action is pending. Resume accessibility work by testing keyboard navigation and screen reader announcements for route feedback and journal controls in English, Chinese and Malay.
+The Cloud workspace was interrupted after the local [Monaco run](roamry/regional-benchmark.md). The raw report and source survived, so the browser checks and release resumed without another import. The regional benchmark is complete. The public site can sort by proximity and request each road leg on demand. GitHub Pages has no persistent operator service for time matrices. Do not automate matrix queries against public providers.
 
-V0.2 can route stops on demand and create editable drafts. Further automation of road-time ordering is constrained by public service capacity and the Transitous usage policy. Proximity ordering works locally. Do not use the public endpoint for unattended matrices or bulk planning. A compatible browser may classify interests with an already available local model. The day builder works without it.
-
-1. Benchmark a regional self-hosted Valhalla graph or MOTIS instance on existing infrastructure. Check routable pairs, memory, travel times and limits before enabling travel-time matrices. Coordinate higher usage with Transitous first if its public service will remain involved.
+1. Resume with a quota-controlled same-origin relay on operator infrastructure. Review access, retention and OSM licensing for the chosen region, then exercise graph replacement, out-of-region failures and rollback before enabling [the two operator paths](../preview/README.md#hotel-returns-and-travel-time-ordering). No paid service is required to replay the local checks.
 2. Check verified opening hours, actual cost sources and trip-date forecasts before applying time or money constraints. The current budget setting affects the number and diversity of stops. Current conditions only inform advice.
 3. Follow [DEPLOY.md](DEPLOY.md) to create a new versioned build, check desktop and mobile before and after publication, and update the [release log](../DEVELOPMENT_LOG.md). Keep the map style and existing journal intact.
