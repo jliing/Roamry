@@ -10,12 +10,12 @@
     <title>Roamry · Trip journal</title>
     <link
       rel="icon"
-      href="./releases/34eca07ae8987e4918e40048cc7d587fc1b4dce5/roamry-icon.svg"
+      href="./releases/0240af5265081db70baf2b030ddd6011ce6d2925/roamry-icon.svg"
       type="image/svg+xml"
     />
-    <link rel="stylesheet" href="./releases/34eca07ae8987e4918e40048cc7d587fc1b4dce5/vendor/maplibre-gl.css" />
-    <link rel="stylesheet" href="./releases/34eca07ae8987e4918e40048cc7d587fc1b4dce5/tokens.css" />
-    <link rel="stylesheet" href="./releases/34eca07ae8987e4918e40048cc7d587fc1b4dce5/roamry.css" />
+    <link rel="stylesheet" href="./releases/0240af5265081db70baf2b030ddd6011ce6d2925/vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="./releases/0240af5265081db70baf2b030ddd6011ce6d2925/tokens.css" />
+    <link rel="stylesheet" href="./releases/0240af5265081db70baf2b030ddd6011ce6d2925/roamry.css" />
   </head>
   <body>
     <header class="masthead">
@@ -74,6 +74,23 @@
         <aside class="side">
           <section class="card search-card" aria-labelledby="search-heading">
             <h2 id="search-heading" data-copy="cities">Find a city</h2>
+            <select
+              class="quiet-button"
+              id="city-scope"
+              aria-labelledby="search-heading"
+            >
+              <option value="city" data-copy="cityInput">City name</option>
+              <option value="world" data-copy="worldLabel">
+                Address or place
+              </option>
+            </select>
+            <div id="world-credit" hidden>
+              <p class="fine-print" data-copy="worldPrivacy"></p>
+              <a class="credit" href="https://photon.komoot.io/">Photon</a>
+              <a class="credit" href="https://www.openstreetmap.org/copyright"
+                >© OpenStreetMap contributors · ODbL</a
+              >
+            </div>
             <form id="city-form" class="search-form" role="search">
               <input
                 id="city-query"
@@ -112,40 +129,22 @@
                 <input type="checkbox" id="discovery-viewport" />
                 <span data-copy="discoveryViewport">Search visible map</span>
               </label>
+              <label
+                for="discovery-radius"
+                class="fine-print"
+                data-copy="radius"
+              ></label>
+              <select id="discovery-radius" class="quiet-button">
+                <option value="0" data-copy="defaultRadius"></option>
+                <option value="250">250 m</option>
+                <option value="500">500 m</option>
+                <option value="1000">1 km</option>
+              </select>
               <div class="search-form">
                 <select
                   id="discovery-category"
                   aria-labelledby="discovery-heading"
-                >
-                  <option value="attractions" data-copy="discoveryAttractions">
-                    Attractions
-                  </option>
-                  <option value="restaurants" data-copy="discoveryRestaurants">
-                    Restaurants
-                  </option>
-                  <option value="cafes" data-copy="discoveryCafes">
-                    Cafés
-                  </option>
-                  <option value="bars" data-copy="discoveryBars">Bars</option>
-                  <option value="hotels" data-copy="discoveryHotels">
-                    Hotels
-                  </option>
-                  <option
-                    value="nightMarkets"
-                    data-copy="discoveryNightMarkets"
-                  >
-                    Night markets
-                  </option>
-                  <option value="shopping" data-copy="discoveryShopping">
-                    Shopping
-                  </option>
-                  <option value="outdoors" data-copy="discoveryOutdoors">
-                    Outdoors
-                  </option>
-                  <option value="all" data-copy="discoveryAll">
-                    All categories
-                  </option>
-                </select>
+                ></select>
                 <button
                   class="action"
                   type="submit"
@@ -169,6 +168,17 @@
             <p id="discovery-status" class="status" role="status"></p>
             <ul id="discovery-results" class="results"></ul>
             <div id="discovery-details"></div>
+            <button
+              type="button"
+              class="quiet-button"
+              id="favorite-toggle"
+              hidden
+            ></button>
+            <details id="favorites">
+              <summary data-copy="favorites"></summary>
+              <p id="favorite-notice" role="status" class="fine-print"></p>
+              <ul id="favorite-list" class="results"></ul>
+            </details>
           </section>
           <section class="card" aria-labelledby="weather-heading">
             <div class="card-heading">
@@ -370,15 +380,15 @@
       </section>
     </main>
     <footer>
-      <span>Roamry · <a href="./releases/34eca07ae8987e4918e40048cc7d587fc1b4dce5/LICENSE.txt">AGPL-3.0</a></span>
+      <span>Roamry · <a href="./releases/0240af5265081db70baf2b030ddd6011ce6d2925/LICENSE.txt">AGPL-3.0</a></span>
       <div>
-        <a href="https://github.com/jliing/Roamry/tree/34eca07ae8987e4918e40048cc7d587fc1b4dce5" data-copy="source"
+        <a href="https://github.com/jliing/Roamry/tree/0240af5265081db70baf2b030ddd6011ce6d2925" data-copy="source"
           >Corresponding source</a
-        ><a href="./releases/34eca07ae8987e4918e40048cc7d587fc1b4dce5/NOTICES.txt" data-copy="notices"
+        ><a href="./releases/0240af5265081db70baf2b030ddd6011ce6d2925/NOTICES.txt" data-copy="notices"
           >Data and credits</a
         >
       </div>
     </footer>
-    <script type="module" src="./releases/34eca07ae8987e4918e40048cc7d587fc1b4dce5/app.mjs"></script>
+    <script type="module" src="./releases/0240af5265081db70baf2b030ddd6011ce6d2925/app.mjs"></script>
   </body>
 </html>

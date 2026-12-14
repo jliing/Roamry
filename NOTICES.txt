@@ -1,11 +1,12 @@
 Roamry durable preview
-Corresponding source: https://github.com/jliing/Roamry/tree/34eca07ae8987e4918e40048cc7d587fc1b4dce5
+Corresponding source: https://github.com/jliing/Roamry/tree/0240af5265081db70baf2b030ddd6011ce6d2925
 Roamry is based on TREK (https://github.com/liketrek/TREK), distributed under AGPL-3.0.
 
 MapLibre GL JS 6.19.0 is licensed under BSD-3-Clause. See vendor/LICENSE.txt for its notices.
 Basemap from OpenFreeMap (https://openfreemap.org/).
 Map data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).
 Map attribution is also visible inside the map.
+Address and named-place results from Photon (https://github.com/komoot/photon), data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright). Wikidata identifiers are CC0 (https://www.wikidata.org/wiki/Wikidata:Licensing).
 Nearby places from OpenFreeMap's OpenMapTiles POI layer (OpenStreetMap contributors, ODbL) or a configured Overpass interpreter. Distances are calculated from rounded search coordinates.
 Tile decoding uses @mapbox/vector-tile (BSD-3-Clause), @mapbox/point-geometry (ISC) and pbf (BSD-3-Clause). See vendor/vector-tile-LICENSE.txt, vendor/point-geometry-LICENSE.txt and vendor/pbf-LICENSE.txt. The vector-tile module uses a local import path.
 Default routing and schedules by Transitous (https://transitous.org/sources/), subject to individual source licences. Map data © OpenStreetMap contributors (ODbL).
