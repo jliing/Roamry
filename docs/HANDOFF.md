@@ -4,11 +4,13 @@
 
 ## V0.2 · Place discovery
 
+Published [4aadca6](https://github.com/jliing/Roamry/commit/4aadca64eac0283a12dea66027de7d26bac273bd) from [163430c](https://github.com/jliing/Roamry/tree/163430ca85b01e22c669aff3f791e7d9130a8ec5). The requested discovery release and browser verification are complete. No deployment approval is pending. Resume with the regional geocoder evaluation below before increasing search traffic.
+
 [Current public site](https://jliing.github.io/Roamry/) · [Deployment history](https://github.com/jliing/Roamry/commits/gh-pages/) · [Source and browser checks](../DEVELOPMENT_LOG.md) · [Data coverage](roamry/discovery-sources.md). Use the corresponding source link on the live site to identify the running build. Keep the previous discovery release `76ba5a7` available for rollback.
 
 ## Previous release · Regional routing
 
-[PR #12](https://github.com/jliing/Roamry/pull/12) merged as `ad7f74e`. GitHub Pages previously served [artifact f6ff32a](https://github.com/jliing/Roamry/commit/f6ff32a3ee26000832849d808b88fbabe4775c87) from [source 34eca07](https://github.com/jliing/Roamry/tree/34eca07ae8987e4918e40048cc7d587fc1b4dce5).  Review the [availability table](roamry/routing-operations.md#availability-and-failure-behavior) before changing either routing endpoint.
+[PR #12](https://github.com/jliing/Roamry/pull/12) merged as `ad7f74e`. GitHub Pages previously served [artifact f6ff32a](https://github.com/jliing/Roamry/commit/f6ff32a3ee26000832849d808b88fbabe4775c87) from [source 34eca07](https://github.com/jliing/Roamry/tree/34eca07ae8987e4918e40048cc7d587fc1b4dce5). Review the [availability table](roamry/routing-operations.md#availability-and-failure-behavior) before changing either routing endpoint.
 
 ## Previous release · Public theme
 
