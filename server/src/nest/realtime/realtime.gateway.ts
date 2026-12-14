@@ -6,6 +6,7 @@ import type { UsersRepository } from '../../db/repositories/Users.repository';
 import { User } from '../../types';
 import { logError } from '../audit/audit-log.logger';
 import { EphemeralTokenService } from '../auth-core/ephemeral-token.service';
+import { SecondFactorService } from '../auth-core/second-factor.service';
 import { readAppSetting } from '../common/app-settings.registry';
 import { toRowId } from '../common/row-id';
 import { TripAccessService } from '../trip-membership/trip-access.service';
@@ -80,6 +81,9 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     @Inject(JOURNEY_ACCESS) private readonly journeys: JourneyAccess,
     @InjectRepository(Users) private readonly users: UsersRepository,
     @InjectRepository(AppSettings) private readonly appSettings: AppSettingsRepository,
+    // Whether a passkey counts as the second factor, the same answer the REST
+    // policy guard gets.
+    private readonly secondFactor: SecondFactorService,
     // Room membership, behind its port. The container's provider, which
     // RealtimeGatewayModule also installs for the broadcast functions in
     // ws-state.ts; a hand-built gateway takes the installed one.
@@ -162,7 +166,10 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
       // Don't leak password_version beyond the handshake.
       const { password_version: _pv, ...user } = row;
       const requireMfa = (await readAppSetting(this.appSettings, 'require_mfa')) === 'true';
-      const mfaOk = user.mfa_enabled === 1 || user.mfa_enabled === true;
+      const mfaOk =
+        user.mfa_enabled === 1 ||
+        user.mfa_enabled === true ||
+        (requireMfa && (await this.secondFactor.passkeyCountsAsSecondFactor(user.id)));
       if (requireMfa && !mfaOk) {
         socket.close(4403, 'MFA required');
         return;

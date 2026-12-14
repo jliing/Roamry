@@ -9,7 +9,7 @@
  */
 import { buildApp } from '../../src/bootstrap';
 import { StorageService } from '../../src/nest/storage/storage.service';
-import { authCookie, generateToken } from '../helpers/auth';
+import { authCookie, generateToken, withSameOrigin } from '../helpers/auth';
 import type { FactoryOrm } from '../helpers/factories/context';
 import { makePlace } from '../helpers/factories/places';
 import { makeReservation } from '../helpers/factories/reservations';
@@ -66,6 +66,7 @@ async function uploadFile(tripId: number, userId: number, fixturePath = FIXTURE_
   const res = await request(app)
     .post(`/api/trips/${tripId}/files`)
     .set('Cookie', authCookie(userId))
+    .use(withSameOrigin)
     .attach('file', fixturePath);
   return res;
 }
@@ -97,6 +98,7 @@ describe('Upload file', () => {
       const res = await request(app)
         .post(`/api/trips/${trip.id}/files`)
         .set('Cookie', authCookie(user.id))
+        .use(withSameOrigin)
         .attach('file', svgPath);
       expect(res.status).toBe(400);
       // The error is an i18n key the client resolves via t() (issue #1363).
@@ -142,6 +144,7 @@ describe('Upload file', () => {
     const res = await request(app)
       .post(`/api/trips/${trip.id}/files`)
       .set('Cookie', authCookie(user.id))
+      .use(withSameOrigin)
       .attach('file', Buffer.alloc(BIG), { filename: 'big.pdf', contentType: 'application/pdf' });
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('File is too large');
@@ -156,6 +159,7 @@ describe('Upload file', () => {
     const res = await request(app)
       .post(`/api/trips/${trip.id}/files`)
       .set('Cookie', authCookie(user.id))
+      .use(withSameOrigin)
       .attach('file', Buffer.from('utf8 name test'), { filename: 'résumé.pdf', contentType: 'application/pdf' });
     expect(res.status).toBe(201);
     expect(res.body.file.original_name).toBe('résumé.pdf');
@@ -169,6 +173,7 @@ describe('Upload file', () => {
     const res = await request(app)
       .post(`/api/trips/${trip.id}/files`)
       .set('Cookie', authCookie(other.id))
+      .use(withSameOrigin)
       .attach('file', FIXTURE_PDF);
     expect(res.status).toBe(404);
   });
@@ -421,6 +426,7 @@ describe('Cross-trip link isolation', () => {
     const res = await request(app)
       .post(`/api/trips/${attackerTrip.id}/files`)
       .set('Cookie', authCookie(attacker.id))
+      .use(withSameOrigin)
       .field('reservation_id', String(victimReservation.id))
       .attach('file', FIXTURE_PDF);
     expect(res.status).toBe(400);
@@ -477,6 +483,7 @@ describe('Cross-trip link isolation', () => {
     const upload = await request(app)
       .post(`/api/trips/${trip.id}/files`)
       .set('Cookie', authCookie(user.id))
+      .use(withSameOrigin)
       .field('reservation_id', String(resv.id))
       .attach('file', FIXTURE_PDF);
     expect(upload.status).toBe(201);
@@ -569,6 +576,7 @@ describe('File download', () => {
       const upload = await request(app)
         .post(`/api/trips/${trip.id}/files`)
         .set('Cookie', authCookie(user.id))
+        .use(withSameOrigin)
         .attach('file', Buffer.from('PK-wallet-bytes'), `pass.${ext}`);
       expect(upload.status).toBe(201);
 
