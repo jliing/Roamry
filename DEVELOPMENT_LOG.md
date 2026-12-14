@@ -1,5 +1,11 @@
 # Roamry development log
 
+## 2026-12-14 · Public discovery verification and follow-up
+
+[PR #14](https://github.com/jliing/Roamry/pull/14) merged into develop. [Pages 76ba5a7](https://github.com/jliing/Roamry/commit/76ba5a7f61dec74f4a1ac18de9a43abbad956a1f) served [source 0240af5](https://github.com/jliing/Roamry/tree/0240af5265081db70baf2b030ddd6011ce6d2925) at [Home](https://jliing.github.io/Roamry/) and [Explore](https://jliing.github.io/Roamry/public/explore/). Both returned HTTP 200 in desktop Chromium and phone emulation. GeoNames city search, nearby hotels, weather, itinerary editing, journal persistence and languages passed. The public global search returned distinct OSM records for Trafalgar Square. A favorite survived reload and was removed. No Wikipedia excerpt or image was shown when the lookup was inconclusive.
+
+A separate lookup found the British Museum and matching Wikipedia article. Its Commons record used a historical HTTP license identifier. The follow-up displays distinguishing source types and coordinates for ambiguous matches and checks legacy Commons metadata against the same strict CC allowlist. Thirteen focused checks passed, including mismatched license and hostname rejection. [Source rules](docs/roamry/discovery-sources.md) · [Deployment and rollback](docs/DEPLOY.md)
+
 ## 2026-12-14 · Place discovery and favorites
 
 Expanded the three-language catalogue to fourteen discovery categories plus a hotel shortcut. [Source review](docs/roamry/discovery-sources.md) covers availability, record dates and licensing. The map error overlay no longer intercepts zoom controls. An isolated mobile Chromium test covers distance and visible-map searches, missing fields, credits, and favorite persistence and removal. A separate mobile check submitted a public London address once, received a Photon result and verified local save, reload and deletion. No paid account or extra quota was used.

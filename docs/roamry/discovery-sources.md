@@ -28,3 +28,9 @@ Nearby searches rank by straight-line distance from the rounded point. Map searc
 A card shows name, coordinates, category, address, hours, website, price, description, image, source and source edit date. Preserve explicit currency and amount. Never turn a fee flag into a price, assume unknown means free, infer hours, or use request time as the source date. Missing facts display an unavailable label. A record edit can concern an unrelated field. Check business details with the venue before travel.
 
 Favorites are local snapshots in this browser, capped at 60. Reopen a saved record to remove it. No search history, device location or account is required for saving a result. Opening a place selects it on the map and triggers the existing weather lookup. Wikimedia checks are optional. Browser storage is visible to other people using the same browser profile.
+
+## Same-name results and license verification
+
+A square, station and street may share a name. The global result list shows a localized category when possible and otherwise the mapped OSM key and value when available. Coordinates distinguish matching names within the same locality. These are separate source objects. Never count them as independent recommendations.
+
+Some Commons records still identify a CC license using its historical HTTP URL. Roamry compares the exact official host, license family and version with the reported license name, then emits a canonical HTTPS link. A different host, mismatched version, unsupported license, missing author or usage restriction still excludes the image.

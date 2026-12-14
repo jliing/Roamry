@@ -1,3 +1,4 @@
+import { placeResultLabel } from "./city-search.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { categoryLabel, classify, filters } from "./place-categories.mjs";
@@ -177,4 +178,25 @@ test("global search sends only explicit query and limit, caches hits, throttles 
   });
   assert.equal(opts.credentials, "omit");
   assert.equal(opts.redirect, "error");
+});
+
+test("like-named features keep type and coordinates without a guessed category", () => {
+  const square = {
+    ...feature,
+    properties: {
+      ...feature.properties,
+      osm_id: 10,
+      osm_key: "place",
+      osm_value: "square",
+    },
+    geometry: { type: "Point", coordinates: [101, 3.01] },
+  };
+  const hits = parsePhoton(collection(feature, square));
+  assert.equal(hits.length, 2);
+  assert.equal(hits[1].category, "");
+  assert.match(
+    placeResultLabel(hits[1], hits, "en"),
+    /place=square · 3.01000, 101.00000/,
+  );
+  assert.match(placeResultLabel(hits[0], hits, "zh-CN"), /咖啡馆 · 3.00000/);
 });

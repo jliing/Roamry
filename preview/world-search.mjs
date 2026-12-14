@@ -87,6 +87,13 @@ export function parsePhoton(data) {
       latitude,
       longitude,
       provider: "Photon",
+      sourceType:
+        /^[a-z_]{1,40}$/.test(p.osm_key) &&
+        /^[a-z_0-9-]{1,55}$/.test(p.osm_value) &&
+        typeof p.osm_key === "string" &&
+        typeof p.osm_value === "string"
+          ? p.osm_key + "=" + p.osm_value
+          : "",
       source: "https://www.openstreetmap.org/" + kind + "/" + p.osm_id,
       details,
       context: [

@@ -1,3 +1,4 @@
+import { categoryLabel } from "./place-categories.mjs";
 import { searchWorld } from "./world-search.mjs";
 import { extractDetails } from "./poi-details.mjs";
 const defaultMessages = {
@@ -114,6 +115,28 @@ export function searchCities(index, query, locale = "en") {
     }));
 }
 
+// A square, station and street can all have the same name. Keep distinct
+// OSM records selectable and use provider facts to disambiguate them.
+export function placeResultLabel(place, results, locale) {
+  const label = [place.label, place.context].filter(Boolean).join(", ");
+  const type =
+    categoryLabel(place.category, locale.split("-")[0]) || place.sourceType;
+  const repeated = results.some(
+    (p) =>
+      p.id !== place.id &&
+      p.label === place.label &&
+      p.context === place.context,
+  );
+  return [
+    label,
+    type,
+    repeated &&
+      [place.latitude.toFixed(5), place.longitude.toFixed(5)].join(", "),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export function mountCitySearch({
   form,
   input,
@@ -184,7 +207,7 @@ export function mountCitySearch({
         button.type = "button";
         button.className = "city-result";
         button.textContent = remote
-          ? [city.label, city.context].filter(Boolean).join(", ")
+          ? placeResultLabel(city, cities, labels.locale)
           : `${city.name}, ${city.country}`;
         button.addEventListener("click", () => {
           onSelect(

@@ -249,8 +249,15 @@ export function readPhoto(data, file) {
   let licenseUrl;
   if (match) {
     licenseUrl = `https://creativecommons.org/licenses/${match[1].toLowerCase()}/${match[2]}/`;
-    // Commons returns both spellings of the same canonical CC license.
-    if (![licenseUrl, licenseUrl.slice(0, -1)].includes(meta.LicenseUrl?.value))
+    // Legacy Commons metadata may use HTTP. Never follow that URL. Require
+    // an exact match to the expected CC license and emit our HTTPS URL.
+    const reported = meta.LicenseUrl?.value;
+    if (
+      typeof reported !== "string" ||
+      ![licenseUrl, licenseUrl.slice(0, -1)].includes(
+        reported.replace(/^http:/, "https:"),
+      )
+    )
       return;
   } else if (license === "CC0" || license === "Public domain") {
     licenseUrl =
@@ -489,7 +496,10 @@ export function mountDetails(container, place, language) {
     load.hidden = Boolean(article.pageId);
     container.replaceChildren(
       title,
-      field("category", categoryLabel(place.category, lang)),
+      field(
+        "category",
+        categoryLabel(place.category, lang) || plain(place.sourceType, 100),
+      ),
       field("coordinates", coordinates),
       field("address", plain(details.address, 500)),
       field("hours", plain(details.hours, 500)),

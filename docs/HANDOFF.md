@@ -2,9 +2,13 @@
 
 [Public home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [Backup](https://roamry-travel.surekite130.chatgpt.site/) · [Deploy and roll back](DEPLOY.md)
 
-## V0.2 · Regional routing
+## V0.2 · Place discovery
 
-[PR #12](https://github.com/jliing/Roamry/pull/12) merged as `ad7f74e`. GitHub Pages serves [artifact f6ff32a](https://github.com/jliing/Roamry/commit/f6ff32a3ee26000832849d808b88fbabe4775c87) from [source 34eca07](https://github.com/jliing/Roamry/tree/34eca07ae8987e4918e40048cc7d587fc1b4dce5). [Rollback to the theme release](DEPLOY.md#roll-back-github-pages). Review the [availability table](roamry/routing-operations.md#availability-and-failure-behavior) before changing either routing endpoint.
+[Current public site](https://jliing.github.io/Roamry/) · [Deployment history](https://github.com/jliing/Roamry/commits/gh-pages/) · [Source and browser checks](../DEVELOPMENT_LOG.md) · [Data coverage](roamry/discovery-sources.md). Use the corresponding source link on the live site to identify the running build. Keep the previous discovery release `76ba5a7` available for rollback.
+
+## Previous release · Regional routing
+
+[PR #12](https://github.com/jliing/Roamry/pull/12) merged as `ad7f74e`. GitHub Pages previously served [artifact f6ff32a](https://github.com/jliing/Roamry/commit/f6ff32a3ee26000832849d808b88fbabe4775c87) from [source 34eca07](https://github.com/jliing/Roamry/tree/34eca07ae8987e4918e40048cc7d587fc1b4dce5).  Review the [availability table](roamry/routing-operations.md#availability-and-failure-behavior) before changing either routing endpoint.
 
 ## Previous release · Public theme
 
@@ -41,6 +45,8 @@ Fresh Chromium contexts at 1365 × 850 and 390 × 844 opened both hosts without 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Vector maps use [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/). City data © [GeoNames](https://www.geonames.org/), weather by [Open-Meteo](https://open-meteo.com/), both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Routing service terms](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/#english-version)
 
 ## Stopping point and next action
+
+Discovery work resumed after delegated tasks hit their usage limits. The remaining tests and source review were completed in the main session without additional purchases. The next step before sustained address-search traffic is to configure a managed Photon endpoint or disable external geocoding. [Build settings](../preview/README.md#place-and-address-search). Avoid sending private addresses. Keep Overture and Wikivoyage ingestion disabled pending a licensed regional evaluation.
 
 The Cloud workspace was interrupted after the local [Monaco run](roamry/regional-benchmark.md). The raw report and source survived, so the browser checks and release resumed without another import. The regional benchmark is complete. The public site can sort by proximity and request each road leg on demand. GitHub Pages has no persistent operator service for time matrices. Do not automate matrix queries against public providers.
 
