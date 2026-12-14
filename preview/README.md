@@ -15,9 +15,15 @@ OpenFreeMap serves live vector tiles with map attribution. Browsers without WebG
 
 See the [deployment guide](../docs/DEPLOY.md) for the current hosted entry, GitHub Pages and Cloudflare Pages setup, and rollback. The full Nest and SQLite application requires a separate persistent host and review of its shipped licenses and assets. [Source audit](../docs/roamry/audit.md) · [Provider research](../docs/roamry/providers.md)
 
+## Place and address search
+
+Choose the local city index or **Address or place**. Global search sends the submitted text to [Photon](https://github.com/komoot/photon#demo-server). Never send private addresses. The public demo is for very occasional searches. Set `ROAMRY_PHOTON_URL` to an operator's credential-free HTTPS or same-origin API path for sustained use, or set it to `off`. All build-time URLs are public. Search and provider failures stay separate from empty results.
+
+See the [filters, evidence and attribution guide](../docs/roamry/discovery-sources.md). Select a result to see its details, then save to favorites on this device. The 250 m, 500 m and 1 km filters apply locally. Test a built directory using `ROAMRY_DISCOVERY_TEST_DIST=preview/dist node --test preview/tests/discovery.browser.mjs` with Playwright Chromium installed. The test intercepts all network requests.
+
 ## Nearby places
 
-The standalone preview reads OpenFreeMap's OpenMapTiles POI layer on demand for attractions, restaurants, cafés, bars, hotels, explicitly identified night markets, shops and outdoor places. A search uses up to nine zoom-14 tiles around a point rounded to three decimals. Both map engines support this search. Coverage depends on mapped features in the returned tiles, especially at high latitudes. Results link to their map coordinates. The search ranks up to 20 named places by straight-line distance within one kilometre. [OpenFreeMap](https://openfreemap.org/) · [OpenMapTiles schema](https://openmaptiles.org/schema/#poi)
+The standalone preview reads OpenFreeMap's OpenMapTiles POI layer on demand for the [discovery categories](./place-categories.mjs). A search uses up to nine zoom-14 tiles around a point rounded to three decimals. Both map engines support this search. Coverage depends on mapped features in the returned tiles, especially at high latitudes. Results link to their map coordinates. The search ranks up to 20 named places by straight-line distance within one kilometre. [OpenFreeMap](https://openfreemap.org/) · [OpenMapTiles schema](https://openmaptiles.org/schema/#poi)
 
 Set `ROAMRY_OVERPASS_URL` at build time to a same-origin path such as `/api/overpass` or an HTTPS interpreter operated or approved by the deployer. The endpoint must accept an Overpass form POST and return Overpass JSON. Cross-origin interpreters must grant CORS to the preview origin. The endpoint is public configuration, so keep it free of credentials.
 

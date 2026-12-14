@@ -2,6 +2,11 @@
 
 Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/TREK). Prioritize a public web MVP and carry forward the signed-in planner, journal, and offline workflows.
 
+## 2026-12-14 · Global discovery
+
+- [Place discovery](docs/roamry/discovery-sources.md) now includes multilingual categories, address and named-place search, map and distance filtering, local favorites and source-aware details.
+- Next, evaluate a managed regional Photon index for sustained demand. Compare source completeness against a licensed regional sample before importing additional datasets. Keep ambiguous records separate and preserve all credits.
+
 ## Regional routing · 2026-12-14
 
 - Completed the [Monaco benchmark](docs/roamry/regional-benchmark.md), hotel returns, optional operator matrices, deterministic ordering and alternative selection. [Availability by deployment](docs/roamry/routing-operations.md#availability-and-failure-behavior).

@@ -97,6 +97,7 @@ for (const line of data.trimEnd().split("\n")) {
     longitude,
     population,
     [...names].join(","),
+    fields[18]?.trim() || "",
   ]);
 }
 
@@ -112,7 +113,7 @@ writeFileSync(
       source,
       license: "https://creativecommons.org/licenses/by/4.0/",
       changes:
-        "Converted to a compact search index with names, alternate names, coordinates and population.",
+        "Converted to a compact search index with names, alternate names, coordinates, modification dates and population.",
       archiveSha256: createHash("sha256")
         .update(readFileSync(archive))
         .digest("hex"),

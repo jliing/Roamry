@@ -1,6 +1,14 @@
+import { categoryLabel } from "./place-categories.mjs";
+
 // Only contact Wikimedia on demand, using a mapped POI rather than device location.
 const text = {
   en: {
+    coordinates: "Coordinates",
+    category: "Category",
+    address: "Address",
+    website: "Website",
+    price: "Listed price",
+    updated: "Source record updated",
     hours: "Opening hours",
     intro: "About",
     photo: "Photo",
@@ -13,6 +21,12 @@ const text = {
     source: "Map source",
   },
   zh: {
+    coordinates: "坐标",
+    category: "类别",
+    address: "地址",
+    website: "网站",
+    price: "标明价格",
+    updated: "来源记录更新时间",
     hours: "营业时间",
     intro: "简介",
     photo: "照片",
@@ -25,6 +39,12 @@ const text = {
     source: "地图来源",
   },
   ms: {
+    coordinates: "Koordinat",
+    category: "Kategori",
+    address: "Alamat",
+    website: "Laman web",
+    price: "Harga tertera",
+    updated: "Rekod sumber dikemas kini",
     hours: "Waktu operasi",
     intro: "Pengenalan",
     photo: "Foto",
@@ -43,8 +63,84 @@ function plain(value, limit) {
   return value.replace(/\s+/gu, " ").trim();
 }
 
+function address(tags) {
+  const field = (key) => plain(tags["addr:" + key], 150);
+  const full = plain(tags["addr:full"], 500);
+  if (full) return full;
+  const street = field("street") || field("place");
+  // Do not present the city or postcode alone as the property's address.
+  if (!street && !field("housename")) return "";
+  return plain(
+    [
+      field("housename"),
+      [field("housenumber"), street].filter(Boolean).join(" "),
+      field("suburb"),
+      field("city") || field("town") || field("village"),
+      field("state"),
+      field("postcode"),
+      field("country"),
+    ]
+      .filter(Boolean)
+      .join(", "),
+    500,
+  );
+}
+
+function website(value) {
+  if (typeof value !== "string" || value.length > 2048) return "";
+  const raw = value.trim();
+  if (
+    !/^https?:\/\/[^/]/i.test(raw) ||
+    /[\s\\\p{Cc}\p{Bidi_Control}]/u.test(raw)
+  )
+    return "";
+  const url = URL.parse(raw);
+  if (
+    !url ||
+    url.username ||
+    url.password ||
+    url.port ||
+    !url.hostname.includes(".") ||
+    /(?:\.localhost\.?|\.local\.?|\.\d+)$/.test(url.hostname)
+  )
+    return "";
+  return url.href;
+}
+
+// Keep an amount and its reported currency together. Fee and payment flags
+// alone do not establish a price. Do not infer currency from the location.
+function price(value) {
+  const amount = plain(value, 100);
+  return /^(?:[A-Z]{3}\s*|\p{Sc}\s*)\d+(?:[.,]\d+)?(?:\s*\/\s*[\p{L} ]+)?$|^\d+(?:[.,]\d+)?\s*(?:[A-Z]{3}|\p{Sc})(?:\s*\/\s*[\p{L} ]+)?$/u.test(
+    amount,
+  )
+    ? amount
+    : "";
+}
+
+function sourceDate(value) {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d\d-\d\d(?:T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d))?$/.test(
+      value,
+    )
+  )
+    return "";
+  const day = value.slice(0, 10);
+  const time = Date.parse(value);
+  return Number.isFinite(time) &&
+    time <= Date.now() &&
+    new Date(day).toISOString().slice(0, 10) === day
+    ? value
+    : "";
+}
+
 export function extractDetails(tags = {}) {
+  if (!tags || typeof tags !== "object") tags = {};
   return {
+    address: address(tags),
+    website: website(tags.website) || website(tags["contact:website"]),
+    price: price(tags.charge) || price(tags.price),
     hours: plain(tags.opening_hours, 500),
     intro: plain(tags.description, 800),
     qid: /^Q[1-9]\d{0,12}$/.test(plain(tags.wikidata, 14))
@@ -283,24 +379,81 @@ export function mountDetails(container, place, language) {
   const link = (name, url) => {
     const item = create("a", name, "credit");
     item.href = url;
+    item.rel = "noopener noreferrer";
+    item.target = "_blank";
     return item;
   };
+  function field(key, value) {
+    return create("p", copy[key] + " · " + (value || copy.unavailable));
+  }
+  function attribution() {
+    const url = URL.parse(place.source);
+    const geo = place.provider === "GeoNames";
+    const source = field("source", "");
+    if (!url || url.username || url.password) return source;
+    const trusted = geo
+      ? url.origin === "https://www.geonames.org" &&
+        /^\/[1-9]\d*(?:\/|$)/.test(url.pathname)
+      : url.origin === "https://www.openstreetmap.org" &&
+        (url.pathname === "/" ||
+          /^\/(node|way|relation)\/[1-9]\d*$/.test(url.pathname));
+    if (!trusted) return source;
+    source.replaceChildren(
+      copy.source + " · ",
+      link(geo ? "© GeoNames" : "© OpenStreetMap contributors", url.href),
+      link(
+        geo ? "CC BY 4.0" : "ODbL",
+        geo
+          ? "https://creativecommons.org/licenses/by/4.0/"
+          : "https://www.openstreetmap.org/copyright",
+      ),
+    );
+    if (place.provider === "OpenFreeMap")
+      source.append(
+        link("OpenFreeMap", "https://openfreemap.org/"),
+        link("OpenMapTiles", "https://openmaptiles.org/"),
+      );
+    if (place.provider === "Photon")
+      source.append(link("Photon", "https://photon.komoot.io/"));
+    if (place.provider === "Overpass")
+      source.append(
+        link(
+          "Overpass API",
+          "https://wiki.openstreetmap.org/wiki/Overpass_API",
+        ),
+      );
+    const qid = place.details?.qid;
+    if (/^Q[1-9]\d{0,12}$/.test(qid))
+      source.append(
+        link(
+          "Wikidata · " + qid + " (CC0)",
+          "https://www.wikidata.org/wiki/" + qid,
+        ),
+      );
+    return source;
+  }
   const status = create("p", "");
   status.setAttribute("role", "status");
   const load = create("button", copy.load, "quiet-button");
   load.type = "button";
   function render(article = {}) {
-    const title = create("strong", place.label);
-    const hours = create(
-      "p",
-      copy.hours + " · " + (place.details?.hours || copy.unavailable),
-    );
-    const intro = create(
-      "p",
-      copy.intro +
-        " · " +
-        (article.intro || place.details?.intro || copy.unavailable),
-    );
+    const { latitude, longitude, details = {} } = place;
+    const title = create("strong", plain(place.label, 250) || copy.unavailable);
+    const coordinates =
+      Number.isFinite(latitude) &&
+      Math.abs(latitude) <= 90 &&
+      Number.isFinite(longitude) &&
+      Math.abs(longitude) <= 180
+        ? latitude.toFixed(5) + ", " + longitude.toFixed(5)
+        : "";
+    const site = field("website", "");
+    const url = website(details.website);
+    if (url)
+      site.replaceChildren(
+        copy.website + " · ",
+        link(new URL(url).hostname, url),
+      );
+    const intro = field("intro", article.intro || plain(details.intro, 800));
     if (article.intro)
       intro.append(
         " ",
@@ -311,7 +464,7 @@ export function mountDetails(container, place, language) {
         " · ",
         link("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"),
       );
-    const photo = create("p", copy.photo + " · " + copy.unavailable);
+    const photo = field("photo", "");
     const image = article.photo;
     if (image) {
       const img = create("img", "");
@@ -336,10 +489,16 @@ export function mountDetails(container, place, language) {
     load.hidden = Boolean(article.pageId);
     container.replaceChildren(
       title,
-      hours,
+      field("category", categoryLabel(place.category, lang)),
+      field("coordinates", coordinates),
+      field("address", plain(details.address, 500)),
+      field("hours", plain(details.hours, 500)),
+      site,
+      field("price", price(details.price)),
       intro,
       photo,
-      link(copy.source, place.source),
+      attribution(),
+      field("updated", sourceDate(place.updatedAt)),
       ...(article.pageId ? [] : [create("p", copy.notice)]),
       load,
       status,

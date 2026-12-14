@@ -1,5 +1,10 @@
 # Roamry changelog
 
+## 2026-12-14 · Place discovery
+
+- Search for addresses and named places by explicit submission, or keep city lookup local. Added multilingual categories, distance filters and browser-local favorites.
+- Show source links and record dates, mapped addresses, websites, prices, hours and verified Wikimedia content when available. Explicitly label unknown fields. Keep map controls usable during a tile outage.
+
 ## 2026-12-14 · Regional routing
 
 - Start and finish each day at a selected hotel, reorder visits with fixed endpoints and switch among validated two-point alternatives.

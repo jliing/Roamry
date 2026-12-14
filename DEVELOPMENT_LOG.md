@@ -1,5 +1,9 @@
 # Roamry development log
 
+## 2026-12-14 · Place discovery and favorites
+
+Expanded the three-language catalogue to fourteen discovery categories plus a hotel shortcut. [Source review](docs/roamry/discovery-sources.md) covers availability, record dates and licensing. The map error overlay no longer intercepts zoom controls. An isolated mobile Chromium test covers distance and visible-map searches, missing fields, credits, and favorite persistence and removal. A separate mobile check submitted a public London address once, received a Photon result and verified local save, reload and deletion. No paid account or extra quota was used.
+
 ## 2026-12-14 · Regional routing and hotel returns
 
 [Home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [PR #12](https://github.com/jliing/Roamry/pull/12) · [Source 34eca07](https://github.com/jliing/Roamry/tree/34eca07ae8987e4918e40048cc7d587fc1b4dce5) · [Pages f6ff32a](https://github.com/jliing/Roamry/commit/f6ff32a3ee26000832849d808b88fbabe4775c87) · [Rollback](docs/DEPLOY.md#roll-back-github-pages)

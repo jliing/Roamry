@@ -6,7 +6,8 @@ import {
 } from "./vendor/maplibre-gl.mjs";
 import { mountCitySearch } from "./city-search.mjs";
 import { copy } from "./copy.mjs";
-import { discoveryUrl } from "./discovery-config.mjs";
+import { discoveryUrl, photonUrl } from "./discovery-config.mjs";
+import { mountFavorites } from "./favorites.mjs";
 import { createPlanner } from "./planner.mjs";
 import { discoverPlaces, mountDiscovery } from "./discovery.mjs";
 import { mountJournal } from "./journal.mjs";
@@ -124,6 +125,7 @@ function selectPlace(place, recenter = false) {
     ?.removeAttribute("aria-current");
   selected = place;
   discovery.setCenter(place);
+  renderFavorites(place);
   const label = place.label || coordinates(place);
   const candidate = { ...place, label };
   routing.choosePlace(candidate);
@@ -252,15 +254,45 @@ get("locate").addEventListener("click", () => {
   );
 });
 
-mountCitySearch({
+const scope = get("city-scope");
+scope.querySelector('[value="world"]').disabled = !photonUrl;
+const resetSearch = mountCitySearch({
+  scope,
+  photonUrl,
   form: get("city-form"),
   input: get("city-query"),
   results: get("city-results"),
   status: get("city-status"),
-  messages: () => ({ ...copy[language].city, locale: copy[language].locale }),
-  onSelect: (city) => {
-    const place = { ...city, label: `${city.name}, ${city.country}` };
+  messages: () => ({
+    ...copy[language].city,
+    ...(scope.value === "world" ? copy[language].world : {}),
+    locale: copy[language].locale,
+  }),
+  onSelect: (place) => selectPlace(place, true),
+});
+function renderSearch() {
+  const t = copy[language],
+    world = scope.value === "world";
+  resetSearch();
+  get("world-credit").hidden = !world;
+  get("city-query").setAttribute(
+    "aria-label",
+    world ? t.worldLabel : t.cityInput,
+  );
+  get("city-query").placeholder = world ? t.worldLabel : t.cityExample;
+}
+scope.addEventListener("change", () => {
+  get("city-query").value = "";
+  renderSearch();
+});
+const renderFavorites = mountFavorites({
+  toggle: get("favorite-toggle"),
+  notice: get("favorite-notice"),
+  list: get("favorite-list"),
+  messages: () => copy[language].favorite,
+  onSelect: (place) => {
     selectPlace(place, true);
+    get("discovery-details").scrollIntoView({ block: "nearest" });
   },
 });
 
@@ -407,12 +439,9 @@ function renderLanguage() {
   }
   get("language").value = language;
   get("language").setAttribute("aria-label", text.language);
-  get("city-query").setAttribute("aria-label", text.cityInput);
-  get("city-query").placeholder = text.cityExample;
+  renderSearch();
+  renderFavorites();
   get("map").setAttribute("aria-label", text.mapLabel);
-  get("city-results").replaceChildren();
-  get("city-status").dataset.state = "";
-  get("city-status").textContent = "";
   get("journal-status").textContent = "";
   renderTheme();
   renderMapStatus();

@@ -3,10 +3,15 @@ import {
   tilePlaces,
   inArea,
   areaForBounds,
-  nightMarket,
   matchesKeyword,
 } from "./nearby-tiles.mjs";
 
+import {
+  categories,
+  classify,
+  categoryLabel,
+  filters,
+} from "./place-categories.mjs";
 const RADIUS_METRES = 1_000;
 const LIMIT = 20;
 const MAX_RESPONSE_BYTES = 128_000;
@@ -14,32 +19,6 @@ const TIMEOUT_MS = 8_000;
 const RETRY_MS = 3_000;
 const CACHE_MS = 60_000;
 const TYPES = new Set(["node", "way", "relation"]);
-
-const categories = {
-  attractions: [
-    [
-      "tourism",
-      /^(attraction|museum|gallery|artwork|viewpoint|zoo|theme_park)$/,
-    ],
-  ],
-  restaurants: [["amenity", /^(restaurant|fast_food|food_court)$/]],
-  bars: [["amenity", /^(bar|pub|biergarten)$/]],
-  hotels: [["tourism", /^hotel$/]],
-  nightMarkets: [["amenity", /^marketplace$/]],
-  cafes: [["amenity", /^cafe$/]],
-  shopping: [
-    ["shop", /^(no|vacant|yes|ticket)$/, true],
-    ["amenity", /^marketplace$/],
-  ],
-  outdoors: [
-    ["leisure", /^(park|nature_reserve|garden)$/],
-    ["natural", /^(peak|beach)$/],
-  ],
-};
-
-categories.all = Object.entries(categories)
-  .filter(([key]) => key !== "nightMarkets")
-  .flatMap(([, values]) => values);
 
 export function overpassEndpoint(value) {
   if (!value) return null;
@@ -79,7 +58,7 @@ export function makeOverpassQuery(category, { latitude, longitude }, area) {
       `nwr(${bounds})["name"]["${key}"]` +
       `["${key}"${exclude ? "!" : ""}~"${value.source}"];`,
   );
-  return `[out:json][timeout:6][maxsize:8388608];(${statements.join("")});out center ${LIMIT};`;
+  return `[out:json][timeout:6][maxsize:8388608];(${statements.join("")});out meta center ${LIMIT};`;
 }
 
 function distanceTo(center, latitude, longitude) {
@@ -114,24 +93,20 @@ export function parseOverpassPlaces(
     }
     const label =
       typeof row.tags?.name === "string" ? row.tags.name.trim() : "";
-    const matches = categories[category].some(([key, value, exclude]) => {
-      const tag = row.tags?.[key];
-      return typeof tag === "string" && value.test(tag) !== Boolean(exclude);
-    });
+    const matches = classify(row.tags, category);
     const { lat, lon } = row.type === "node" ? row : (row.center ?? {});
     if (!label || label.length > 200 || !matches || !validLocation(lat, lon))
       continue;
     const distance = distanceTo(center, lat, lon);
-    if (
-      !matchesKeyword(row.tags, keyword) ||
-      (category === "nightMarkets" && !nightMarket(row.tags))
-    )
-      continue;
+    if (!matchesKeyword(row.tags, keyword)) continue;
     if (area ? !inArea(area, lat, lon) : distance > RADIUS_METRES) continue;
     const id = `osm:${row.type}:${row.id}`;
     places.set(id, {
       id,
       label,
+      category: matches,
+      provider: "Overpass",
+      updatedAt: row.timestamp,
       details: extractDetails(row.tags),
       latitude: lat,
       longitude: lon,
@@ -231,6 +206,8 @@ export function mountDiscovery({
 }) {
   form.hidden = false;
   const button = form.querySelector("button");
+  const radius = form.querySelector("#discovery-radius");
+  category.replaceChildren(...filters.map((key) => new Option(key, key)));
   const keyword = form.querySelector("#discovery-keyword");
   const viewport = form.querySelector("#discovery-viewport");
   const details = results.ownerDocument.getElementById("discovery-details");
@@ -249,6 +226,10 @@ export function mountDiscovery({
     viewport.disabled = keyword.disabled = state === "loading";
     category.disabled = state === "loading";
     const text = messages();
+    for (const option of category.options)
+      option.textContent = categoryLabel(option.value, text.language);
+    const max = Number(radius.value);
+    const visible = max ? places.filter((p) => p.distance <= max) : places;
     button.textContent = viewport.checked ? text.findInMap : text.findNearby;
     keyword.placeholder = text.keyword;
     keyword.setAttribute("aria-label", text.keyword);
@@ -268,9 +249,13 @@ export function mountDiscovery({
         loading: "loading",
       }[state] ?? "";
     status.textContent =
-      state === "ready" ? labels.results(places.length) : labels[state];
+      state === "ready"
+        ? max
+          ? text.filtered(visible.length)
+          : labels.results(visible.length)
+        : labels[state];
     results.replaceChildren(
-      ...places.map((place) => {
+      ...visible.map((place) => {
         const doc = results.ownerDocument;
         const item = doc.createElement("li");
         const select = doc.createElement("button");
@@ -283,7 +268,7 @@ export function mountDiscovery({
         source.textContent = text.source;
         const distance = doc.createElement("span");
         distance.className = "fine-print";
-        distance.textContent = `≈ ${Math.round(place.distance)} m · `;
+        distance.textContent = `${categoryLabel(place.category, text.language)} · ≈ ${Math.round(place.distance)} m`;
         item.append(select, distance, source);
         return item;
       }),
@@ -295,6 +280,7 @@ export function mountDiscovery({
     state = center || viewport.checked ? "idle" : "choose";
     render();
   }
+  radius.addEventListener("change", render);
   category.addEventListener("change", reset);
   viewport.addEventListener("change", reset);
   keyword.addEventListener("input", reset);

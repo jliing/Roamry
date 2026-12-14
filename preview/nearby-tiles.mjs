@@ -1,4 +1,5 @@
 // OpenFreeMap's worldwide OpenMapTiles POI layer has full detail at z14.
+import { classify, matchesKeyword } from "./place-categories.mjs";
 import { extractDetails } from "./poi-details.mjs";
 
 const ZOOM = 14;
@@ -7,40 +8,11 @@ const METRES_PER_DEGREE = 111_195;
 const SOURCE = "https://tiles.openfreemap.org/planet";
 const TILE_LIMIT = 2 * 1024 * 1024;
 
-const types = {
-  attractions: new Set([
-    "attraction",
-    "museum",
-    "zoo",
-    "castle",
-    "gallery",
-    "art_gallery",
-    "monument",
-    "theme_park",
-    "viewpoint",
-  ]),
-  restaurants: new Set(["restaurant", "fast_food", "food_court"]),
-  cafes: new Set(["cafe"]),
-  bars: new Set(["bar", "pub", "biergarten"]),
-  hotels: new Set(["hotel"]),
-  shopping: new Set([
-    "shop",
-    "mall",
-    "clothing_store",
-    "grocery",
-    "supermarket",
-    "marketplace",
-    "department_store",
-  ]),
-  outdoors: new Set([
-    "park",
-    "garden",
-    "nature_reserve",
-    "beach",
-    "peak",
-    "viewpoint",
-  ]),
-};
+export {
+  matchesCategory,
+  matchesKeyword,
+  nightMarket,
+} from "./place-categories.mjs";
 
 function tileY(latitude, width = WIDTH) {
   const lat = Math.max(-85.05112878, Math.min(85.05112878, latitude));
@@ -188,58 +160,6 @@ async function tileTemplate(signal) {
   return url;
 }
 
-function names(tags) {
-  return Object.entries(tags)
-    .filter(
-      ([key, value]) =>
-        /^name($|:|_)/.test(key) &&
-        typeof value === "string" &&
-        value.length <= 200,
-    )
-    .map(([, value]) => value);
-}
-
-function normalize(value) {
-  return value
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim();
-}
-
-export function matchesKeyword(tags, keyword) {
-  if (!keyword) return true;
-  const target = normalize(keyword);
-  return names(tags).some((name) => normalize(name).includes(target));
-}
-
-export function nightMarket(tags) {
-  // A generic marketplace, even if it opens late, is not evidence of a night market.
-  return names(tags).some((name) =>
-    /\b(night[ -]?market|pasar malam|marché de nuit|mercado nocturno|chợ đêm)\b|夜市|야시장|ตลาดกลางคืน/iu.test(
-      name,
-    ),
-  );
-}
-
-export function matchesCategory(properties, category) {
-  if (category === "all")
-    return Object.keys(types).some((type) => matchesCategory(properties, type));
-  if (category === "nightMarkets")
-    return (
-      [properties.class, properties.subclass].includes("marketplace") &&
-      nightMarket(properties)
-    );
-  if (!Object.hasOwn(types, category)) return false;
-  const allowed = types[category];
-  if (
-    category === "shopping" &&
-    ["ticket", "vacant", "no"].includes(properties.subclass)
-  )
-    return false;
-  return allowed.has(properties.class) || allowed.has(properties.subclass);
-}
-
 export async function tilePlaces(
   category,
   center,
@@ -270,10 +190,11 @@ export async function tilePlaces(
         typeof name !== "string" ||
         !name.trim() ||
         name.length > 200 ||
-        !matchesCategory(feature.properties, category) ||
         !matchesKeyword(feature.properties, keyword)
       )
         continue;
+      const actual = classify(feature.properties, category, true);
+      if (!actual) continue;
       const geometry = feature.toGeoJSON(x, y, zoom).geometry;
       if (geometry.type !== "Point") continue;
       const [longitude, latitude] = geometry.coordinates;
@@ -288,6 +209,8 @@ export async function tilePlaces(
       places.set(id, {
         id,
         label: name.trim(),
+        provider: "OpenFreeMap",
+        category: actual,
         details: extractDetails(feature.properties),
         latitude,
         longitude,

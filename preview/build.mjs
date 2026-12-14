@@ -10,6 +10,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { overpassEndpoint } from "./discovery.mjs";
+import { photonEndpoint } from "./world-search.mjs";
 import { matrixConfig } from "./route-order.mjs";
 import { normalizeRouteEndpoint } from "./routing.mjs";
 
@@ -56,6 +57,7 @@ if (
   throw new Error("Install the locked BSD-2-Clause Leaflet package.");
 }
 const source = `https://github.com/jliing/Roamry/tree/${revision}`;
+const photonUrl = photonEndpoint(process.env.ROAMRY_PHOTON_URL);
 const discoveryUrl = overpassEndpoint(process.env.ROAMRY_OVERPASS_URL);
 const routeEndpoint = normalizeRouteEndpoint(
   process.env.ROAMRY_VALHALLA_ROUTE_URL,
@@ -75,6 +77,9 @@ const siteFiles = [
   "city-search.mjs",
   "copy.mjs",
   "discovery.mjs",
+  "place-categories.mjs",
+  "favorites.mjs",
+  "world-search.mjs",
   "nearby-tiles.mjs",
   "journal.mjs",
   "kuala-lumpur-route.json",
@@ -96,7 +101,7 @@ for (const name of siteFiles)
   cpSync(join(preview, name), join(destination, name));
 writeFileSync(
   join(destination, "discovery-config.mjs"),
-  `export const discoveryUrl = ${JSON.stringify(discoveryUrl)};\n`,
+  `export const discoveryUrl = ${JSON.stringify(discoveryUrl)};\nexport const photonUrl = ${JSON.stringify(photonUrl)};\n`,
 );
 for (const name of [
   "maplibre-gl.mjs",
@@ -169,6 +174,7 @@ writeFileSync(
     "Basemap from OpenFreeMap (https://openfreemap.org/).",
     "Map data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).",
     "Map attribution is also visible inside the map.",
+    "Address and named-place results from Photon (https://github.com/komoot/photon), data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright). Wikidata identifiers are CC0 (https://www.wikidata.org/wiki/Wikidata:Licensing).",
     "Nearby places from OpenFreeMap's OpenMapTiles POI layer (OpenStreetMap contributors, ODbL) or a configured Overpass interpreter. Distances are calculated from rounded search coordinates.",
     "Tile decoding uses @mapbox/vector-tile (BSD-3-Clause), @mapbox/point-geometry (ISC) and pbf (BSD-3-Clause). See vendor/vector-tile-LICENSE.txt, vendor/point-geometry-LICENSE.txt and vendor/pbf-LICENSE.txt. The vector-tile module uses a local import path.",
     "Default routing and schedules by Transitous (https://transitous.org/sources/), subject to individual source licences. Map data © OpenStreetMap contributors (ODbL).",

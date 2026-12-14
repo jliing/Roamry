@@ -207,8 +207,9 @@ h2 {
 .map-status {
   position: absolute;
   top: 0.75rem;
-  left: 0.75rem;
+  left: 3.5rem;
   right: 3.5rem;
+  pointer-events: none;
   z-index: 2;
   padding: 0.65rem 0.85rem;
   background: var(--card);
@@ -760,4 +761,28 @@ input[type="checkbox"]:focus-visible,
 #map .maplibregl-ctrl-attrib-button {
   background-color: var(--ice-silver);
   border-radius: 50%;
+}
+#city-scope,
+#discovery-radius {
+  margin-block: 0.45rem;
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+#favorites,
+#favorite-toggle {
+  margin-block-start: 0.65rem;
+}
+#favorites summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#favorite-toggle[aria-pressed="true"] {
+  background: var(--secondary);
+  box-shadow: inset 4px 0 var(--selected);
+}
+#favorites,
+#discovery-details,
+.search-card {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
