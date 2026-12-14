@@ -117,11 +117,35 @@ for (const mobile of [false, true]) {
       assert(await get("map-route-summary").isHidden());
     }
     await get("planner").locator("summary").click();
-    await get("planner").locator("select").first().selectOption("2");
+    await get("planner-days").selectOption("2");
+    await get("planner-party").fill("2");
+    await get("planner-budgetAmount").fill("480");
+    await get("planner-currency").fill("MYR");
     await get("planner-round-trip").check();
     await button("Build itinerary").click();
     await get("planner").locator("h3").first().waitFor();
     assert.equal(await get("planner").locator("h3").count(), 2);
+    const days = get("planner").locator("[data-plan-day]");
+    const firstDay = await days.first().innerText();
+    assert.match(await get("planner").innerText(), /120 MYR/);
+    assert.match(firstDay, /Meal break/);
+    assert.match(firstDay, /Travel times unavailable/);
+    const sources = await days
+      .locator("[data-visit]")
+      .evaluateAll((links) => links.map((a) => a.href));
+    assert(
+      sources.length &&
+        sources.every((url) =>
+          url.startsWith("https://www.openstreetmap.org/"),
+        ),
+    );
+    assert.equal(sources.length, new Set(sources).size);
+    await days
+      .first()
+      .screenshot({ path: directory + "/" + label + "-day.png" });
+    await days.last().locator("[data-regenerate]").click();
+    await days.last().locator("[data-regenerate]:enabled").waitFor();
+    assert.equal(await days.first().innerText(), firstDay);
     await button("Review stops in route planner").first().click();
     assert((await get("route-waypoints").locator("li").count()) >= 4);
     const hotel = await get("route-origin").innerText();

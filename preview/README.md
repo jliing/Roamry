@@ -33,7 +33,13 @@ Search the current viewport by checking **Use visible map area**. The preview ch
 
 ## Day planner
 
-Select a point and expand **Plan my days**. Choose 1–7 days, a budget preference, mode and up to three interests. Budget affects stop count and variety. Prices and opening hours need independent verification. A compatible, already installed browser LanguageModel may turn a short description into a constrained set of interests. No cloud model, downloads or stored prompts are needed. Edit stops or reorder by proximity, then review the day in the route form. Weather suggestions concern current conditions at the selected point.
+Choose a destination on the map and expand **Plan my days**. Save accommodation and must-visit places to favorites first. Set the local start date, 1–7 days, party size, budget and currency, travel mode, pace and up to three interests. Companion and diet notes stay on the device. A dietary reminder at lunch cannot confirm that a restaurant meets a restriction. The budget is divided across people and days. Mapped charges retain their reported units and currencies. There is no guessed total or exchange rate.
+
+Rebuild all days for new inputs. Regenerating one day uses the original trip settings and candidate pool, prefers unused alternatives and preserves the other days. Required visits that cannot fit remain listed. Manual reordering checks the revised sequence. Review the stops in the route planner and calculate every leg to return estimated times to that day. Changing the stop order or mode invalidates those leg estimates. Drafts last until reload.
+
+The planner uses 09:00–21:00 destination-local hours, up to three visits per day, suggested visits of 90, 60 or 45 minutes by pace, a 45-minute lunch and 15 minutes of rest. It handles mapped 24/7, day ranges, split hours, explicit dates and closed days. Unsupported holiday rules, overnight ranges and missing data leave hours unknown. A match against mapped data is not confirmation from a venue. The static site orders visits by proximity. Without travel times it can reject impossible windows but cannot confirm arrival. With a [configured operator matrix](#hotel-returns-and-travel-time-ordering) planning sends at most one matrix request per nonempty day. Failure stops automatic matrix calls for the rest of that build.
+
+[Solver and local model assessment](../docs/roamry/planner-evaluation.md). No model is required. An optional browser model may select reviewed explanation wording only. Run the isolated browser checks with `ROAMRY_PLANNER_TEST_DIST=preview/dist node --test preview/tests/planner.browser.mjs`.
 
 ## Route service
 

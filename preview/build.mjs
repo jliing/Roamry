@@ -90,6 +90,8 @@ const siteFiles = [
   "planner.mjs",
   "planner-copy.mjs",
   "planner-order.mjs",
+  "planner-engine.mjs",
+  "day-schedule.mjs",
   "poi-details.mjs",
   "raster-map.mjs",
   "weather.mjs",

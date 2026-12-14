@@ -2,6 +2,11 @@
 
 Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/TREK). Prioritize a public web MVP and carry forward the signed-in planner, journal, and offline workflows.
 
+## 2026-12-14 · Deterministic day planner
+
+- Implemented [dated itineraries](preview/README.md#day-planner) with source checks, meal and rest time, supported opening windows, editable visits, single-day regeneration and optional directed travel matrices. [OR-Tools and local model assessment](docs/roamry/planner-evaluation.md).
+- Next, exercise a quota-controlled regional matrix relay and measure feasible visits across multiple days. Test date exceptions against venue records before expanding opening-hours support. Keep unverified dietary suitability and missing prices unknown.
+
 ## 2026-12-14 · Global discovery
 
 - [Place discovery](docs/roamry/discovery-sources.md) now includes multilingual categories, address and named-place search, map and distance filtering, local favorites and source-aware details.

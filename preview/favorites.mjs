@@ -42,7 +42,14 @@ export function validFavorite(place) {
       "https://www.openstreetmap.org/" + place.id.slice(4).replace(":", "/")
   );
 }
-export function mountFavorites({ toggle, list, notice, onSelect, messages }) {
+export function mountFavorites({
+  toggle,
+  list,
+  notice,
+  onSelect,
+  messages,
+  onChange,
+}) {
   let items = [],
     current,
     error = "";
@@ -92,6 +99,7 @@ export function mountFavorites({ toggle, list, notice, onSelect, messages }) {
     try {
       localStorage.setItem(STORAGE, JSON.stringify(next));
       items = next;
+      onChange?.();
       error = "";
     } catch {
       error = "storage";
@@ -99,5 +107,6 @@ export function mountFavorites({ toggle, list, notice, onSelect, messages }) {
     render();
   });
   render();
+  render.items = () => items.slice();
   return render;
 }
