@@ -1,5 +1,5 @@
 Roamry durable preview
-Corresponding source: https://github.com/jliing/Roamry/tree/0240af5265081db70baf2b030ddd6011ce6d2925
+Corresponding source: https://github.com/jliing/Roamry/tree/163430ca85b01e22c669aff3f791e7d9130a8ec5
 Roamry is based on TREK (https://github.com/liketrek/TREK), distributed under AGPL-3.0.
 
 MapLibre GL JS 6.19.0 is licensed under BSD-3-Clause. See vendor/LICENSE.txt for its notices.
