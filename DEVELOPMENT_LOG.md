@@ -1,5 +1,13 @@
 # Roamry development log
 
+## 2026-12-14 · Phase 7 decisions
+
+The founder permanently cancelled Transport Status. Remove the backlog item and leave only distance and estimated journey time based on the engine's default speed model. The project will not implement live congestion, delay, disruption or closure reporting.
+
+The old V0.1 Sites deployment was retired from public use. Sites access policy revision 3 was read back as custom with only the owner, no groups and zero external visitors. No Site version or journal was deleted. Browser storage is per origin. Closing the public endpoint prevents other users revisiting that origin until access is arranged.
+
+Started from `develop` at `b5e23b5` and [Pages 15cbac1](https://github.com/jliing/Roamry/commit/15cbac1355dd6c519c464d7d8d119bea8ba85de2). The cloud executor failed initialization. Isolated GitHub branches preserved local work. [Security backport and CI](https://github.com/jliing/Roamry/pull/23) · [Dependency register](docs/roamry/audit.md). The current static release has no authenticated server and no server database migration.
+
 ## 2026-12-14 · V0.7 release verification
 
 [PR #21](https://github.com/jliing/Roamry/pull/21) merged as `3c3cea9` after all five applicable checks passed. [Pages 15cbac1](https://github.com/jliing/Roamry/commit/15cbac1355dd6c519c464d7d8d119bea8ba85de2) serves [source 31666fc](https://github.com/jliing/Roamry/tree/31666fcf2b0de0ce399739b6eb7564355dfab7dc). [Home](https://jliing.github.io/Roamry/) and [Explore](https://jliing.github.io/Roamry/public/explore/) returned HTTP 200 and linked the expected source in Chromium on [desktop](docs/roamry/verification/journal/desktop-journal.png) and [mobile emulation](docs/roamry/verification/journal/mobile-journal.png) before and after deployment. [Rollback to b9ded31](docs/DEPLOY.md#roll-back-github-pages).
