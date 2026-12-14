@@ -1,5 +1,11 @@
 # Roamry changelog
 
+## 2026-12-14 · Deterministic day planner
+
+- Plan a dated trip from sourced nearby places and favorites. Reserve meals and breaks, check supported opening windows and show required visits that could not fit.
+- Edit visits, refresh one day without replacing others, or rebuild the trip. Use operator travel matrices when configured. Apply manually calculated route times only to the matching order and mode.
+- Separate reported charges from the group budget and per-person allowance. Keep companion and dietary reminders local. Optional device AI can select an explanation style only.
+
 ## 2026-12-14 · Place discovery
 
 - Distinguish similarly named global results and recognize legacy Creative Commons license identifiers while keeping HTTPS credit links.

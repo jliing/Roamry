@@ -42,20 +42,20 @@ After Pages finishes building, repeat the check with `https://jliing.github.io/R
 
 ### Roll back GitHub Pages
 
-Use a clean, up-to-date checkout of `gh-pages`. Choose a previously verified **artifact commit**. The last verified version before the same-name search and Commons license update is [76ba5a7](https://github.com/jliing/Roamry/commit/76ba5a7f61dec74f4a1ac18de9a43abbad956a1f). The commands below switch the entry pages and credits back to that version. Keep the original root assets for this rollback and retain versioned resources for visitors with cached HTML. Run them from the artifact checkout root, and stop if the branch or clean status check fails.
+Use a clean, up-to-date checkout of `gh-pages`. Choose a previously verified **artifact commit**. The last verified version before the deterministic planning update is [4aadca6](https://github.com/jliing/Roamry/commit/4aadca64eac0283a12dea66027de7d26bac273bd). The commands below switch the entry pages and credits back to that version. Keep the original root assets for this rollback and retain versioned resources for visitors with cached HTML. Run them from the artifact checkout root, and stop if the branch or clean status check fails.
 
 ```sh
 test "$(git branch --show-current)" = gh-pages &&
   test -z "$(git status --porcelain)" &&
   git pull --ff-only origin gh-pages &&
-  git restore --source=76ba5a7f61dec74f4a1ac18de9a43abbad956a1f --staged --worktree -- index.html public/explore/index.html LICENSE.txt NOTICES.txt &&
+  git restore --source=4aadca64eac0283a12dea66027de7d26bac273bd --staged --worktree -- index.html public/explore/index.html LICENSE.txt NOTICES.txt &&
   git diff --cached --stat
 ```
 
 Once the staged changes match the intended rollback, publish the restore commit.
 
 ```sh
-git commit -m "Restore verified Roamry Pages artifact 76ba5a7" &&
+git commit -m "Restore verified Roamry Pages artifact 4aadca6" &&
 git push origin gh-pages
 ```
 

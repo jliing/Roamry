@@ -2,6 +2,12 @@
 
 [Public home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [Backup](https://roamry-travel.surekite130.chatgpt.site/) · [Deploy and roll back](DEPLOY.md)
 
+## V0.2 · Deterministic day planner
+
+[Planner](../preview/README.md#day-planner) · [Release history](https://github.com/jliing/Roamry/commits/gh-pages/) · [Evaluation](roamry/planner-evaluation.md)
+
+The planner works with AI disabled. The static host has no persistent road graph. Check the live footer and [verification log](../DEVELOPMENT_LOG.md) for the published revision. Keep the last verified discovery artifact `4aadca6` for rollback. Next, verify a same-origin Valhalla relay with private regional infrastructure before enabling automatic travel-time sorting. Never use public services to synthesize a matrix. No model download or paid subscription is required.
+
 ## V0.2 · Place discovery
 
 Published [4aadca6](https://github.com/jliing/Roamry/commit/4aadca64eac0283a12dea66027de7d26bac273bd) from [163430c](https://github.com/jliing/Roamry/tree/163430ca85b01e22c669aff3f791e7d9130a8ec5). The requested discovery release and browser verification are complete. No deployment approval is pending. Resume with the regional geocoder evaluation below before increasing search traffic.

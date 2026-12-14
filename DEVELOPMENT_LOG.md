@@ -1,5 +1,13 @@
 # Roamry development log
 
+## 2026-12-14 · Deterministic planning
+
+[Planner guide](preview/README.md#day-planner) · [Solver, deployment and model evaluation](docs/roamry/planner-evaluation.md)
+
+The isolated phone test disabled AI, generated a two-day plan from attributed fixture records, edited and regenerated one day without changing the other, and rebuilt the original plan. A separate operator configuration in the same test checked a directed matrix, updated the schedule after calculating a route and invalidated leg times after an edit. Synthetic records stay in the test harness. The planner rejects missing provenance and renders no generated place facts.
+
+The scheduler replayed the [local Monaco measurements](docs/roamry/regional-benchmark.md). The directed matrices reproduced A → D → B → C → A, costing 916 s driving, 1,960 s cycling and 5,180 s walking, including the return. These are offline benchmark probes. Public Pages has no matrix service. It keeps absent travel times unknown and consumes manually calculated route estimates. No external model or paid service was enabled.
+
 ## 2026-12-14 · Discovery release verification
 
 [PR #15](https://github.com/jliing/Roamry/pull/15) merged as `5ad5b43` after all five applicable checks passed. [Pages 4aadca6](https://github.com/jliing/Roamry/commit/4aadca64eac0283a12dea66027de7d26bac273bd) serves [source 163430c](https://github.com/jliing/Roamry/tree/163430ca85b01e22c669aff3f791e7d9130a8ec5) at [Home](https://jliing.github.io/Roamry/) and [Explore](https://jliing.github.io/Roamry/public/explore/). Both returned HTTP 200 with versioned assets. [Rollback instructions](docs/DEPLOY.md#roll-back-github-pages) · [Previous release](https://github.com/jliing/Roamry/commit/76ba5a7f61dec74f4a1ac18de9a43abbad956a1f)

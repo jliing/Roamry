@@ -8,6 +8,7 @@ import { mountCitySearch } from "./city-search.mjs";
 import { copy } from "./copy.mjs";
 import { discoveryUrl, photonUrl } from "./discovery-config.mjs";
 import { mountFavorites } from "./favorites.mjs";
+import { travelTimes } from "./route-order.mjs";
 import { createPlanner } from "./planner.mjs";
 import { discoverPlaces, mountDiscovery } from "./discovery.mjs";
 import { mountJournal } from "./journal.mjs";
@@ -287,6 +288,7 @@ scope.addEventListener("change", () => {
 });
 const renderFavorites = mountFavorites({
   toggle: get("favorite-toggle"),
+  onChange: () => planner.render(),
   notice: get("favorite-notice"),
   list: get("favorite-list"),
   messages: () => copy[language].favorite,
@@ -334,6 +336,7 @@ const routing = mountRouting({
   endpoint: routeEndpoint,
   matrixEndpoint,
   language: () => language,
+  onEstimate: (...args) => planner.applyRoute(...args),
   onRoute(line) {
     routeLine = line;
     updateMapEffect();
@@ -386,6 +389,11 @@ const discovery = mountDiscovery({
 });
 
 const planner = createPlanner({
+  favorites: renderFavorites.items,
+  matrix: matrixEndpoint
+    ? (points, mode, signal) =>
+        travelTimes(routeEndpoint, matrixEndpoint, points, mode, signal)
+    : null,
   getLanguage: () => language,
   getWeather: () => weatherPanel.dataset.condition,
   loadStops: routing.loadStops,

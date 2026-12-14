@@ -1,4 +1,5 @@
 // Read only real, local outputs from scripts/roamry-benchmark.py. No network.
+import { scheduleDay } from "../day-schedule.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -22,6 +23,20 @@ for (const mode of ["auto", "pedestrian", "bicycle"]) {
   const order = reorderStops([...probes, probes[0]], (a, b) => times[a.i][b.i]);
   assert.equal(order.stops.map((p) => "ABCD"[p.i]).join(""), data.order);
   assert.equal(order.cost, data.ordered_matrix_s);
+  const day = scheduleDay({
+    date: "2026-12-14",
+    start: probes[0],
+    visits: probes.slice(1),
+    roundTrip: true,
+    seconds: (a, b) => times[a.i][b.i],
+  });
+  assert.deepEqual(day.visits, order.stops.slice(1, -1));
+  assert.deepEqual(
+    day.events.filter((e) => e.place).map((e) => e.travel),
+    order.stops
+      .slice(1)
+      .map((p, i) => Math.ceil(times[order.stops[i].i][p.i] / 60)),
+  );
   const loop = parseRouteOptions(load(mode + "-loop"), order.stops, mode);
   assert.equal(loop.distance, data.route_km);
   assert.equal(loop.duration, data.route_s);

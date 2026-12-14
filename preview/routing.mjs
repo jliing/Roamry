@@ -367,6 +367,7 @@ export function mountRouting({
   matrixEndpoint,
   language,
   onRoute,
+  onEstimate,
 }) {
   const get = (id) => root.querySelector("#route-" + id);
   const form = get("form"),
@@ -579,6 +580,7 @@ export function mountRouting({
   function display(route, points) {
     result = route;
     onRoute(route.line, points);
+    if (planner && !saved) onEstimate?.(points, mode.value, route.legs);
     render();
     summary.closest("section").scrollIntoView({ block: "nearest" });
   }

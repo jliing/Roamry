@@ -116,7 +116,7 @@ export function readTimes(data, count) {
   });
 }
 
-export async function orderByTime(
+export async function travelTimes(
   routeEndpoint,
   matrixEndpoint,
   stops,
@@ -161,5 +161,22 @@ export async function orderByTime(
   }
   const times = readTimes(await readRouteJson(response), unique.length);
   signal.throwIfAborted();
-  return reorderStops(stops, (a, b) => times[index(a)][index(b)]);
+  return (a, b) => times[index(a)]?.[index(b)];
+}
+
+export async function orderByTime(
+  routeEndpoint,
+  matrixEndpoint,
+  stops,
+  mode,
+  signal,
+) {
+  const seconds = await travelTimes(
+    routeEndpoint,
+    matrixEndpoint,
+    stops,
+    mode,
+    signal,
+  );
+  return reorderStops(stops, seconds);
 }
