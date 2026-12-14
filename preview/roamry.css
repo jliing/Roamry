@@ -650,6 +650,7 @@ footer div {
   margin: 0;
   padding-inline-start: 1.3rem;
 }
+#route-order-hint[hidden],
 #routing ol:empty {
   display: none;
 }

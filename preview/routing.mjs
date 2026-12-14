@@ -442,7 +442,7 @@ export function mountRouting({
         ? "loading"
         : orderStatus === "ordered"
           ? "success"
-          : orderStatus
+          : orderStatus === "orderFailed"
             ? "warning"
             : "";
     orderNotice.textContent = orderStatus

@@ -85,7 +85,7 @@ for (const mobile of [false, true]) {
     await get("weather-panel").locator(".weather-temp").waitFor();
     await button("Zoom in").click();
     assert(tiles.length > 0);
-    await get("discovery-category").selectOption("cafes");
+    await get("discovery-category").selectOption("hotels");
     await button("Find nearby").click();
     const first = get("discovery-results").locator("button").first();
     await first.waitFor();
@@ -131,6 +131,7 @@ for (const mobile of [false, true]) {
     await get("route-order-status")
       .filter({ hasText: "Local proximity" })
       .waitFor();
+    assert(await get("route-order-hint").isHidden());
     assert.equal(hotel, await get("route-origin").innerText());
     assert.equal(hotel, await get("route-destination").innerText());
     assert.equal(
