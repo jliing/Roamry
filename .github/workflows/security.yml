@@ -62,31 +62,8 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .nvmrc
-      # Report the complete workspace graph, including build tools. Retain the
-      # stricter server and SDK runtime gates above. Also gate the five packages
-      # directly distributed by the preview builder.
-      - name: Report complete graph and check static runtime packages
-        shell: bash
-        run: |
-          set -euo pipefail
-          report="$RUNNER_TEMP/roamry-dependencies.json"
-          status=0
-          npm audit --json --package-lock-only --include=dev > "$report" || status=$?
-          test "$status" -le 1
-          node - "$report" <<'NODE'
-          const { readFileSync } = require('node:fs');
-          const data = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-          if (data.error || !data.metadata?.vulnerabilities || !data.vulnerabilities) {
-            throw Error('Registry audit did not return a complete report');
-          }
-          console.log('Workspace package counts', data.metadata.vulnerabilities);
-          const bundled = new Set(['maplibre-gl', 'leaflet', 'pbf', '@mapbox/vector-tile', '@mapbox/point-geometry']);
-          for (const [name, result] of Object.entries(data.vulnerabilities)) {
-            if (!['critical', 'high'].includes(result.severity)) continue;
-            console.log(result.severity, name, result.range);
-            if (bundled.has(name)) process.exitCode = 1;
-          }
-          NODE
+      - name: Check all workspaces including client and development tools
+        run: npm audit --package-lock-only --include=dev --audit-level=high
 
   scout:
     # Docker Hub secrets are not exposed to pull requests from forks, so the
