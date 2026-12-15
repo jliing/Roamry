@@ -1,6 +1,6 @@
 # Roamry handoff · 2026-12-14
 
-[Public home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [Backup](https://roamry-travel.surekite130.chatgpt.site/) · [Deploy and roll back](DEPLOY.md)
+[Public home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [Deploy and roll back](DEPLOY.md)
 
 ## V0.2 · Destination weather
 
@@ -44,7 +44,7 @@ GitHub Pages previously served [artifact 51ba58d](https://github.com/jliing/Roam
 
 The GitHub Pages project URL returned GitHub's “Site not found” response and the Pages API returned 404. There was no published Pages site. The integration received 403 attempting to configure Pages via the API. Pushing the dedicated artifact branch activated branch publishing. GitHub then reported the site built from `gh-pages` at `/`. Both entry points use project-relative assets and physical index files.
 
-The old forwarded port 3000 and owner-only backup returned 401 to anonymous requests. The backup now has public access. No trace identifies the URL of the original user-reported 404. Owner access blocked the previous public browser check and a separate HEAD investigation reached its usage limit. The available records do not establish the cause of the entire earlier idle period.
+The old forwarded port 3000 and owner-only backup returned 401 to anonymous requests. That temporary public backup was retired in Phase 7. No trace identifies the URL of the original user-reported 404. Owner access blocked the previous public browser check and a separate HEAD investigation reached its usage limit. The available records do not establish the cause of the entire earlier idle period.
 
 ## V0.1 browser evidence
 
@@ -57,6 +57,10 @@ Fresh Chromium contexts at 1365 × 850 and 390 × 844 opened both hosts without 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Vector maps use [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/). City data © [GeoNames](https://www.geonames.org/), weather by [Open-Meteo](https://open-meteo.com/), both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Routing service terms](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/#english-version)
 
 ## Stopping point and next action
+
+Phase 7 is the only active scope. The Sites backup is now owner-only. Preserve V0.7 on Pages. The local executor failed its startup handshake. Inspect [PR #23](https://github.com/jliing/Roamry/pull/23) for regression status before any merge. Do not deploy the server or run migrations on real data. [Audit and remaining gates](roamry/audit.md).
+
+### Previous journal checkpoint
 
 [V0.7 release 15cbac1](https://github.com/jliing/Roamry/commit/15cbac1355dd6c519c464d7d8d119bea8ba85de2) completed both public browser checks and PDF verification. This local journal phase is complete. No deployment approval is pending. The static host has no private account service. Do not treat its browser storage as account isolation.
 

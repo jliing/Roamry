@@ -1,5 +1,10 @@
 # Roamry changelog
 
+## Phase 7 · 2026-12-14
+
+- Retire public access to the obsolete backup. Preserve the V0.7 Pages application and its versioned rollback.
+- Document the upstream security delta, locked npm licenses, network source obligations and full-app release gates.
+
 ## 2026-12-14 · V0.7 private travel journal
 
 - Save daily notes, destinations, itinerary snapshots, compressed photos and travel stamps. Browse an album, recorded visits and offline stop maps with available route geometry.
