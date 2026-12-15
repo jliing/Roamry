@@ -42,14 +42,28 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # The client's dependencies end up in a browser bundle, not in the
-      # image, and are audited by hand until maplibre-gl's fix (a major) lands.
       - name: Audit the image's runtime dependencies
         run: npm audit --package-lock-only --omit=dev --audit-level=high --workspace=server --workspace=shared
 
       - name: Audit trek-plugin-sdk
         working-directory: plugin-sdk
         run: npm audit --package-lock-only --omit=dev --audit-level=high
+
+  lock-inventory:
+    name: Review all npm workspaces
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+      - name: Check all workspaces including client and development tools
+        run: npm audit --package-lock-only --include=dev --audit-level=high
 
   scout:
     # Docker Hub secrets are not exposed to pull requests from forks, so the

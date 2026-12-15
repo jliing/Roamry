@@ -119,6 +119,7 @@ const UNNUMBERED = [
   'Migration20200101046500_an_address_moved_before_an_admin_saved_the_account',
   'Migration20200101046510_a_session_knows_its_provider_session',
   'Migration20200101046520_a_reset_link_belongs_to_the_address_it_was_sent_to',
+  'Migration20200101046680_a_signup_address_is_one_the_account_typed_in',
 ];
 // The last step the positional runner ever had; planLegacyBaseline refuses a
 // schema_version past it.

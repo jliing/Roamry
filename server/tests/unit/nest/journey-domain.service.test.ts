@@ -2833,7 +2833,7 @@ describe('addTripToJourney guards', () => {
     expect(links).toHaveLength(0);
   });
 
-  it('JOURNEY-SVC-101: a contributor may still link, the owner obviously too', async () => {
+  it('JOURNEY-SVC-101: an editor can link a trip they can access', async () => {
     const { user: owner } = createUser(testDb);
     const { user: helper } = createUser(testDb);
     const journey = createJourney(testDb, owner.id, { title: 'Shared journey' });

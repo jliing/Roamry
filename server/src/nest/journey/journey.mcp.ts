@@ -325,15 +325,17 @@ export class JourneyMcp {
 
   @Tool({
     name: 'add_journey_trip',
-    description: 'Link a trip to a journey. Syncs skeleton entries for all places in the trip.',
+    description:
+      'Link a trip you can access to a journey you can edit. Syncs skeleton entries for all places in the trip.',
     inputSchema: { journeyId: idSchema, tripId: idSchema },
     annotations: TOOL_ANNOTATIONS_NON_IDEMPOTENT,
     when: journeyAddonOn,
     access: { group: 'journey', mode: 'write' },
   })
   async addJourneyTrip({ journeyId, tripId }: { journeyId: number; tripId: number }, ctx: McpContext) {
-    if (!(await this.journey.canAccessJourney(journeyId, ctx.userId)))
-      return notFound('Journey not found or access denied.');
+    // Linking writes to the journey, so a viewer is refused here the way the
+    // REST route answers 403, instead of getting a quiet success: false.
+    if (!(await this.journey.canEdit(journeyId, ctx.userId))) return notFound('Journey not found or access denied.');
     return ok({ success: await this.journey.addTripToJourney(journeyId, tripId, ctx.userId) });
   }
 

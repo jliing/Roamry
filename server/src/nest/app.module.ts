@@ -7,6 +7,7 @@ import {
   trekMcpAccessPolicy,
   trekMcpErrorMapper,
   trekMcpInputMapper,
+  trekMcpUndeclaredAccess,
   trekMcpValidateAccess,
 } from '../mcp/nest-mcp-policy';
 import mikroOrmConfig from '../mikro-orm.config';
@@ -25,6 +26,7 @@ import { AtlasModule } from './atlas/atlas.module';
 import { AuditModule } from './audit/audit.module';
 import { GlobalAuthGuard } from './auth-core/global-auth.guard';
 import { MfaPolicyGuard } from './auth-core/mfa-policy.guard';
+import { SecondFactorModule } from './auth-core/second-factor.module';
 import { AuthModule } from './auth/auth.module';
 import { SessionRenewalInterceptor } from './auth/session-renewal.interceptor';
 import { BackupModule } from './backup/backup.module';
@@ -134,6 +136,7 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
     McpModule.forRoot({
       accessPolicy: trekMcpAccessPolicy,
       validateAccess: trekMcpValidateAccess,
+      undeclaredAccess: trekMcpUndeclaredAccess,
       // The demo write block first, then whether the addon of a tool applies
       // to the trip the call names (trekTripAddonToolGate).
       toolGate: {
@@ -228,6 +231,8 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
     AiConnectionsModule,
     AssistantModule,
     ManagedExtModule,
+    // MfaPolicyGuard below asks it whether a passkey counts as the second factor.
+    SecondFactorModule,
     // registerRequestContext off: bootstrap.ts mounts the per-request fork as a
     // pathless middleware instead, because the module's own '{*all}' route
     // turned a malformed %-escape into a 400 before any handler ran (UPLOADS-P16).
