@@ -1,6 +1,12 @@
-# Roamry handoff · 2026-12-14
+# Roamry handoff · 2026-12-15
 
 [Public home](https://jliing.github.io/Roamry/) · [Explore](https://jliing.github.io/Roamry/public/explore/) · [Deploy and roll back](DEPLOY.md)
+
+## Phase 7 stop point
+
+Stop at the founder's requested phase boundary. [Security changes](https://github.com/jliing/Roamry/pull/23) merged into develop at `4011f271`. See [validation](../DEVELOPMENT_LOG.md) and the [audit](roamry/audit.md). Production remains the same static V0.7 Pages artifact `15cbac1` with public source `31666fc`. The old backup is owner-only. No private records moved.
+
+On authorized resumption, fetch the latest develop and check for new work. Resolve React Leaflet and Mapbox distribution terms and review the remaining moderate npm findings before an authenticated release. Complete target-specific native and image license inventories and rehearse signup migration and restore on an isolated copy before operating an account server. Keep secrets out of the source offer. No new host was provisioned.
 
 ## V0.2 · Destination weather
 

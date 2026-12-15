@@ -1,5 +1,13 @@
 # Roamry development log
 
+## 2026-12-15 · Phase 7 verification
+
+The executor recovered. Rechecked develop and the feature head before integrating [#24](https://github.com/jliing/Roamry/pull/24) into [#23](https://github.com/jliing/Roamry/pull/23). The final security head `4e66240e` declares Playwright directly, patches React Router and scopes tar 8.1.8 to Capacitor. The [license ledger](docs/roamry/npm-licenses.tsv) now covers 1,917 third-party npm paths. [Security Scan](https://github.com/jliing/Roamry/actions/runs/49436819834) found no high or critical npm findings. [Android and iOS](https://github.com/jliing/Roamry/actions/runs/49436819972) built successfully. Watch screenshots and widget previews were outside this run.
+
+[Full regression](https://github.com/jliing/Roamry/actions/runs/49436819900) passed on the PR merge candidate, including all 20 client and server test shards, coverage, PostgreSQL 14 and 18, S3, both end-to-end shards, Docker and Helm. 40 jobs passed and Sonar was skipped. [Lint](https://github.com/jliing/Roamry/actions/runs/49436819870) passed. Merged #23 into develop at [4011f271](https://github.com/jliing/Roamry/commit/4011f2717e9737ad25ad39d2083e44fe3e24c644) with the same tree. Docker Scout did not run on develop.
+
+The [Pages check](https://github.com/jliing/Roamry/actions/runs/49343693510/job/151845612251) passed 89 unit tests and three isolated browser suites. Public home and Explore returned 200 in Chromium at 1365 × 850 and 390 × 844 with both themes, three languages, license and exact source links. The live smoke check blocks external data requests. Static runtime files were unchanged. Keep Pages at `15cbac1` and preserve [rollback](docs/DEPLOY.md). No backend deployment, live migration or purchases.
+
 ## 2026-12-14 · Phase 7 decisions
 
 The founder permanently cancelled Transport Status. Remove the backlog item and leave only distance and estimated journey time based on the engine's default speed model. The project will not implement live congestion, delay, disruption or closure reporting.
