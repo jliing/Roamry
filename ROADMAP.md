@@ -4,7 +4,7 @@ Roamry is an open-source travel app built on [TREK](https://github.com/liketrek/
 
 ## Phase 7 · Security, licensing and baseline
 
-[Audit](docs/roamry/audit.md) · [TREK security backport](https://github.com/jliing/Roamry/pull/23). Verify CI, private-server permissions, distribution terms and exact corresponding source before any authenticated release. Keep the deployed V0.7 static build available. Show route distance and estimated time using the engine's default speed model.
+[Audit](docs/roamry/audit.md) · [TREK security backport](https://github.com/jliing/Roamry/pull/23). Before any authenticated release, resolve React Leaflet and Mapbox licensing, review remaining moderate advisories, verify private-server permissions and rehearse migration and restore in staging. Confirm the exact corresponding source link. Keep the deployed V0.7 static build available. Show route distance and estimated time using the engine's default speed model.
 
 ## V0.7 · Private travel journal
 

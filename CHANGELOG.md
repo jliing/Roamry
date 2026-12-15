@@ -1,5 +1,11 @@
 # Roamry changelog
 
+## Phase 7 · 2026-12-15
+
+- Backport applicable TREK 5.3.0 access, identity, plugin, file and backup protections onto the 5.2.2 base. Review the [migration and restore checklist](docs/roamry/audit.md#security-delta) before upgrading a server.
+- Patch React Router and the archive reader used by Capacitor. Check tracked credentials and both npm license inventories in CI. Fail workspace scans on high and critical findings.
+- Run the Pages browser checks on changes to the root npm manifests or Node version.
+
 ## Phase 7 · 2026-12-14
 
 - Retire public access to the obsolete backup. Preserve the V0.7 Pages application and its versioned rollback.

@@ -2,7 +2,7 @@
 
 ## Phase 7 review · 2026-12-14
 
-This review distinguishes the deployed static [V0.7 source](https://github.com/jliing/Roamry/tree/31666fcf2b0de0ce399739b6eb7564355dfab7dc) and the proposed [full application backport](https://github.com/jliing/Roamry/pull/23). No signed-in server, migration or plugin process runs on Pages. Keep the authenticated build out of public service until its CI, permissions, migration rehearsal and distribution gates are met.
+This review distinguishes the deployed static [V0.7 source](https://github.com/jliing/Roamry/tree/31666fcf2b0de0ce399739b6eb7564355dfab7dc) and the [full application backport](https://github.com/jliing/Roamry/pull/23). No signed-in server, migration or plugin process runs on Pages. Keep the authenticated build out of public service until its CI, permissions, migration rehearsal and distribution gates are met.
 
 ### Security delta
 
@@ -36,7 +36,9 @@ Before upgrading an existing server, back up database and media, restore into a 
 
 The December 15 root lock audit including development tools reported 13 moderate, zero high and zero critical findings. [React Router 7.18.7](https://registry.npmjs.org/react-router/7.18.7) retains MIT. Only the Capacitor CLI overrides [tar 8.1.8](https://registry.npmjs.org/tar/8.1.8) under BlueOak-1.0.0. It requires Node 22 or newer. Verified the registry integrity and extracted the CLI Android template with its CommonJS extract API on Node 24. Keep native release testing separate. [Playwright 1.65.1](https://registry.npmjs.org/playwright/1.65.1) is now a direct development dependency at the previously locked Apache-2.0 version. These local packages carry no metered API entitlement or subscription.
 
-The [per-path npm ledger](npm-licenses.tsv) covers both lockfiles proposed in PR #23. It identifies the lockfile, full dependency path, version, license expression and development classification. There are **1,764** third-party paths in the root lock (935 dev-only) and **153** in the SDK (93 dev-only). Linked first-party workspaces are excluded. These are paths, including optional platforms, not unique packages or a statement that every component ships. The server adapter change from 1.19.17 to 1.19.19 follows [upstream](https://github.com/liketrek/TREK/commit/4ad926aafcd6bdfceeda7d15072bcfeb5ed6c5a4) under MIT. The baseline already locks cross-spawn 7.1.2, DOMPurify 3.5.1 and ws 8.23.2. Six tarball determinations and Mapbox product terms are marked separately in the ledger using the earlier package evidence below. Preserve notices, copyright and license choices. A declaration alone does not establish compatibility.
+[GitHub audit on the same revision](https://github.com/jliing/Roamry/actions/runs/49436819834) counted 12 moderate across the root lock, five in the server/shared runtime subset and zero in SDK runtime. Do not add overlapping scopes. Registry results can differ between runs. Track the Hono adapter, glob, minimatch and terser trees before releasing the full application. Review upgrades against the MCP adapter and archive, lint and PWA tooling. The workflow exits unsuccessfully on high or critical findings. Branch protection is a separate repository setting.
+
+The [per-path npm ledger](npm-licenses.tsv) covers both lockfiles in PR #23. It identifies the lockfile, full dependency path, version, license expression and development classification. There are **1,764** third-party paths in the root lock (935 dev-only) and **153** in the SDK (93 dev-only). Linked first-party workspaces are excluded. These are paths, including optional platforms, not unique packages or a statement that every component ships. The server adapter change from 1.19.17 to 1.19.19 follows [upstream](https://github.com/liketrek/TREK/commit/4ad926aafcd6bdfceeda7d15072bcfeb5ed6c5a4) under MIT. The baseline already locks cross-spawn 7.1.2, DOMPurify 3.5.1 and ws 8.23.2. Six tarball determinations and Mapbox product terms are marked separately in the ledger using the earlier package evidence below. Preserve notices, copyright and license choices. A declaration alone does not establish compatibility.
 
 | Surface | Verified scope and limits |
 | --- | --- |
@@ -47,6 +49,20 @@ The [per-path npm ledger](npm-licenses.tsv) covers both lockfiles proposed in PR
 | Security tools | npm audit gates high and critical findings across the entire root lock including client and development tools, with separate server/shared and SDK runtime checks. The Node/Git snapshot check detects recognizable provider tokens and PEM key bodies without printing matches or sending files off-site. The public Firebase Android metadata is pinned to its exact unmodified upstream Git blob `9615c54`. No directory exemption. This does not scan history, arbitrary passwords or encoded data. |
 | Alternatives | [Gitleaks CLI 8.30.1](https://github.com/gitleaks/gitleaks/blob/v8.30.1/LICENSE) is MIT and can scan locally without a hosted quota. Its [Action terms](https://github.com/gitleaks/gitleaks-action/blob/bcfb9cce635345aac9996cedc19b2de8e01b894f/LICENSE.txt) are distinct. Neither was installed. OSV, Trivy, CodeQL, CycloneDX, Syft, REUSE, ORT and ScanCode remain unevaluated candidates. No new service, keys or spending authorized. |
 
+### Native and container dependencies outside the static release
+
+Review scope includes [Android coordinates](../../client/android/app/build.gradle), [versions](../../client/android/variables.gradle), [Swift packages](../../client/ios/App/CapApp-SPM/Package.swift) and the [image recipe](../../Dockerfile). These are direct declarations. Native dependency resolution, OS packages and their notices depend on the built targets.
+
+| Components | License evidence and release condition |
+| --- | --- |
+| AndroidX appcompat, coordinatorlayout, core-splashscreen, browser, biometric, core-ktx, Glance appwidget and material3, Compose BOM, material3, material-icons-extended, ui-tooling-preview, activity-compose, window, sharetarget, test ext JUnit and Espresso core | [AndroidX Apache-2.0](https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt). Retain component notices. Check resolved BOM versions before shipping. |
+| Android Gradle plugin 8.13.0, Kotlin Gradle and Compose compiler plugins 2.2.21, Cordova Android 14.0.1 | Apache-2.0. Preserve tool and bundled notices. Inspect any generated Cordova plugin dependencies separately. |
+| Firebase Messaging 24.1.2 and Play Billing 8.3.0 | [Firebase SDK Apache-2.0](https://github.com/firebase/firebase-android-sdk). Google service terms are separate. Play Billing is proprietary. No authorization to enable billing or assume a free service entitlement. Block native distribution pending terms review. |
+| Android test JUnit 4.13.2 and org.json 20250517 | [JUnit EPL-1.0](https://github.com/junit-team/junit4/tree/r4.13.2) and [JSON-java public domain dedication](https://github.com/stleary/JSON-java/tree/20250517). Test scope. |
+| Capacitor Android, Swift PM 8.5.2 and action-sheet, app, dialog, filesystem, haptics, keyboard, share, splash-screen, status-bar | MIT under the [Swift package](https://github.com/ionic-team/capacitor-swift-pm/tree/8.5.2) and npm ledger. Keep bundled notices. |
+| Node 24, Go 1.26, gosu, dumb-init, wget, SQLite and PostgreSQL client 18 | MIT plus bundled notices, BSD-3-Clause, Apache-2.0, MIT, GPL-3.0-or-later, public domain and PostgreSQL License respectively. Preserve corresponding source access for redistributed GPL binaries. |
+| Alpine and Debian bases, tzdata, CA certificates, libkitinerary-bin and test storage image | Multiple component terms. Capture exact image digests and package copyright files and verify MinIO test image terms before reuse. No blanket distribution approval. |
+
 ### AGPL network release checklist
 
 - [x] Preserve upstream copyright, AGPL-3.0 and third-party notices. Keep Roamry changes public. Both Pages entry documents link to the exact source tree, license and credits.
@@ -54,7 +70,11 @@ The [per-path npm ledger](npm-licenses.tsv) covers both lockfiles proposed in PR
 - [ ] Before operating any modified account service, offer every remote user prominent no-charge access to the corresponding server and client source under [AGPL §13](https://www.gnu.org/licenses/agpl-3.0.html#section13). Include modifications, installation and build scripts, interface definitions and the exact deployed revision. Do not publish credentials or private data. Verify the link without logging in after each release.
 - [ ] Resolve full-app license conflicts and complete a target-specific inventory of native, OS, image and bundled font dependencies before distributing those artifacts.
 
-## Baseline
+## Historical Phase 1 findings
+
+All sections below describe the earlier snapshot. The Phase 7 register above supersedes those dependency counts and release decisions.
+
+### Baseline
 
 Roamry `main` and [TREK `main`](https://github.com/liketrek/TREK/tree/a4446f16bed419279182f02a2684d737cdb01b2e) pointed to `a4446f16bed419279182f02a2684d737cdb01b2e` at the start of Phase 1 (TREK 5.2.2). Roamry retains the upstream AGPL-3.0 license, copyright references, third-party notices, and trademark policy. The audit covers the checkout inventory, key feature and permission paths, pipeline configuration, and locked dependency metadata. Release acceptance also requires deployed-instance verification and review of distributed assets and licenses.
 
